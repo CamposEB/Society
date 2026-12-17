@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redefinir senha · Society MLBB</title>
+<meta name="description" content="Crie uma nova senha para sua conta da Society MLBB.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/social.css">
+</head>
+<body class="social-body">
+<header class="social-topbar">
+  <a class="social-brand" href="index.html"><span class="logo"><img src="img/logo.png" alt=""></span>Society <b>MLBB</b></a>
+  <nav class="social-nav" aria-label="Navegação principal">
+    <a href="index.html">Início</a>
+    <a href="herois.html">Heróis</a>
+    <a href="builds.html">Builds</a>
+    <a href="comunidade.html">Comunidade</a>
+    <a href="entrar.html" id="authNavLink">Entrar</a>
+  </nav>
+</header>
+
+<main class="social-wrap narrow">
+  <section class="social-card">
+    <h1>Redefinir senha</h1>
+    <p class="social-muted">O link deste email vale por <b>1 hora</b> e pode ser usado uma única vez.
+    Depois de trocar, você precisará entrar de novo em todos os aparelhos.</p>
+
+    <div id="semToken" class="social-note danger" hidden>
+      Este link de recuperação está incompleto. <a href="esqueci-senha.html" style="color:var(--accent)">Peça um novo link</a> informando seu email.
+    </div>
+
+    <form id="resetForm">
+      <label class="social-field">Nova senha <small>mínimo de 8 caracteres</small>
+        <input name="new_password" type="password" required minlength="8" autocomplete="new-password">
+      </label>
+      <label class="social-field">Confirme a nova senha
+        <input name="confirm" type="password" required autocomplete="new-password">
+      </label>
+      <button class="btn btn-gold" type="submit">Salvar nova senha</button>
+    </form>
+
+    <p class="social-msg" id="resetMsg" role="status"></p>
+    <div class="social-links" id="resetLinks" hidden>
+      <a href="entrar.html">Ir para entrar</a>
+      <a href="esqueci-senha.html">Pedir outro link</a>
+    </div>
+  </section>
+</main>
+
+<footer class="social-foot">
+  <a class="rei" data-rei-dos-coins href="https://exemplo.invalid/rei-dos-coins?utm_source=society&utm_medium=site">Recarregar diamantes</a>
+  · <a href="termos.html">Termos</a> · <a href="privacidade.html">Privacidade</a><br>
+  Projeto de fã, sem afiliação com a Moonton.
+</footer>
+
+<script src="js/social.js"></script>
+<script src="js/redefinir-senha.js"></script>
+</body>
+</html>

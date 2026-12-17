@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacidade · Society MLBB</title>
+<meta name="description" content="Política de privacidade da Society MLBB: o que coletamos, por quê, e como seus dados são protegidos.">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/social.css">
+</head>
+<body class="social-body">
+<header class="social-topbar">
+  <a class="social-brand" href="index.html"><span class="logo"><img src="img/logo.png" alt=""></span>Society <b>MLBB</b></a>
+  <nav class="social-nav" aria-label="Navegação principal">
+    <a href="index.html">Início</a>
+    <a href="herois.html">Heróis</a>
+    <a href="builds.html">Builds</a>
+    <a href="comunidade.html">Comunidade</a>
+    <a href="entrar.html" id="authNavLink">Entrar</a>
+  </nav>
+</header>
+
+<main class="social-wrap legal">
+  <section class="social-card">
+    <h1>Política de Privacidade</h1>
+    <p class="social-muted">Atualizado em 17 de dezembro de 2026. Projeto de fã, sem afiliação com a Moonton.</p>
+
+    <h2>1. Dados que coletamos</h2>
+    <ul>
+      <li><b>Conta:</b> nick, nome de exibição e, se você informar, email. A senha é guardada só como hash PBKDF2-SHA256 com salt único — nunca em texto puro.</li>
+      <li><b>Login social (Google/Discord):</b> identificador da conta no provedor, email (quando o provedor envia), nome e foto de perfil. Não recebemos sua senha do Google/Discord.</li>
+      <li><b>Perfil público:</b> o que você preencher (elo, rota, herói principal, ID no jogo, bio e URL de avatar) fica visível para outros jogadores. Seu email nunca aparece publicamente.</li>
+      <li><b>Conteúdo:</b> builds que você publica, curtidas e denúncias que você faz, e o registro de ações de moderação.</li>
+      <li><b>Sessão:</b> um cookie HttpOnly de login. No banco guardamos só o hash do token de sessão, com expiração.</li>
+      <li><b>Recuperação de senha:</b> quando você pede, guardamos só o hash de um token de uso único que vale por 1 hora, e usamos seu email apenas para enviar o link.</li>
+      <li><b>Limites de uso:</b> guardamos contadores temporários de tentativas (por IP e por conta) para bloquear abusos como força bruta.</li>
+    </ul>
+
+    <h2>2. Para que usamos</h2>
+    <p>Manter o login, publicar e moderar builds, processar curtidas e denúncias, recuperar senha quando pedida e proteger o site contra abuso. Não vendemos seus dados.</p>
+
+    <h2>3. Compartilhamento</h2>
+    <ul>
+      <li><b>Cloudflare:</b> hospedagem das páginas, funções e banco de dados (D1).</li>
+      <li><b>Provedor de email (Resend):</b> recebe seu email e o link de recuperação somente quando você solicita.</li>
+      <li><b>Google/Discord:</b> apenas no fluxo de login social, conforme as políticas deles.</li>
+    </ul>
+    <p>Não compartilhamos seu email com outros jogadores nem com parceiros de loja.</p>
+
+    <h2>4. Cookies</h2>
+    <p>Usamos um cookie de sessão essencial (HttpOnly, Secure, SameSite=Lax) para manter você logado. Ele pode ser apagado ao sair da conta ou ao limpar os dados do navegador. Não usamos cookies de publicidade próprios.</p>
+
+    <h2>5. Seus direitos</h2>
+    <p>Você pode pedir para ver, corrigir ou apagar os seus dados. Como somos um projeto de fã mantido pela comunidade, o canal para isso é a moderação no <a href="https://discord.gg/pXdxDDJWdk" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">Discord da comunidade</a>. Apagar a conta remove seu perfil e suas builds; registros de moderação podem ser mantidos de forma resumida para segurança da comunidade.</p>
+
+    <h2>6. Segurança</h2>
+    <p>Senhas com hash PBKDF2-SHA256 (100 mil iterações, salt único), sessões e tokens de recuperação guardados só como hash SHA-256, expiração curta, validação de tudo no servidor e limite de tentativas de login.
+    Nenhum sistema é perfeitamente seguro: se notar algo estranho na sua conta, troque a senha e avise a moderação.</p>
+  </section>
+</main>
+
+<footer class="social-foot">
+  <a class="rei" data-rei-dos-coins href="https://exemplo.invalid/rei-dos-coins?utm_source=society&utm_medium=site">Recarregar diamantes</a>
+  · <a href="termos.html">Termos</a> · <a href="privacidade.html">Privacidade</a><br>
+  Projeto de fã, sem afiliação com a Moonton.
+</footer>
+<script src="js/social.js"></script>
+</body>
+</html>

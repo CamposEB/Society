@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfil · Society MLBB</title>
+<meta name="description" content="Seu perfil na comunidade Society MLBB: nick, elo, rota, herói principal e suas builds.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/social.css">
+</head>
+<body class="social-body">
+<header class="social-topbar">
+  <a class="social-brand" href="index.html"><span class="logo"><img src="img/logo.png" alt=""></span>Society <b>MLBB</b></a>
+  <nav class="social-nav" aria-label="Navegação principal">
+    <a href="index.html">Início</a>
+    <a href="herois.html">Heróis</a>
+    <a href="builds.html">Builds</a>
+    <a href="comunidade.html">Comunidade</a>
+    <a href="entrar.html" id="authNavLink">Entrar</a>
+  </nav>
+</header>
+
+<main class="social-wrap">
+  <!-- Perfil público (?nick=...) -->
+  <section id="publicoBox" class="social-card" hidden>
+    <div id="publicoConteudo"></div>
+    <p class="social-msg" id="publicoMsg" role="status"></p>
+  </section>
+
+  <!-- Meu perfil -->
+  <div id="meuBox" hidden>
+    <section class="social-card" id="primeiroBox" hidden>
+      <h1>Escolha seu nick</h1>
+      <p class="social-muted">É com esse nome que você aparece na comunidade e publica builds.
+      Precisa ter de 3 a 14 caracteres, só letras, números e _ (sem diferenciar maiúsculas).</p>
+      <form id="nickForm">
+        <label class="social-field">Seu nick
+          <input name="nick" required maxlength="14" autocomplete="username" placeholder="ex.: campos9">
+        </label>
+        <button class="btn btn-gold" type="submit">Salvar nick</button>
+      </form>
+      <p class="social-msg" id="nickMsg" role="status"></p>
+    </section>
+
+    <section class="social-card">
+      <div class="profile-head">
+        <div class="avatar" id="meuAvatar" aria-hidden="true"></div>
+        <div>
+          <h1 id="meuNome">Meu perfil</h1>
+          <div class="profile-meta" id="meuMeta"></div>
+        </div>
+        <button class="btn btn-outline btn-small" id="logoutBtn" type="button" style="margin-inline-start:auto">Sair</button>
+      </div>
+
+      <form id="perfilForm">
+        <div class="grid-2">
+          <label class="social-field">Nome de exibição
+            <input name="display_name" required maxlength="40" autocomplete="name">
+          </label>
+          <label class="social-field">Elo atual
+            <input name="rank" maxlength="30" placeholder="ex.: Mítico, Lenda...">
+          </label>
+          <label class="social-field">Rota principal
+            <select name="lane">
+              <option value="">—</option>
+              <option value="EXP">EXP</option>
+              <option value="Jungle">Selva · Jungle</option>
+              <option value="Mid">Meio · Mid</option>
+              <option value="Gold">Ouro · Gold</option>
+              <option value="Roam">Roam · Suporte</option>
+            </select>
+          </label>
+          <label class="social-field">Herói principal
+            <input name="main_hero" maxlength="60" list="heroList" placeholder="Comece a digitar...">
+          </label>
+          <label class="social-field">ID no jogo
+            <input name="game_id" maxlength="30" placeholder="ex.: 123456789 (12345)">
+          </label>
+          <label class="social-field">URL do avatar <small>https:// — ou deixe vazio para usar a inicial do nick</small>
+            <input name="avatar_url" type="url" maxlength="500" placeholder="https://...">
+          </label>
+        </div>
+        <label class="social-field">Bio
+          <textarea name="bio" maxlength="500" placeholder="Sua rota, seu herói de confiança, seu horário de jogo..."></textarea>
+        </label>
+        <button class="btn btn-gold" type="submit" style="width:auto">Salvar perfil</button>
+      </form>
+      <p class="social-msg" id="perfilMsg" role="status"></p>
+      <p class="social-muted" id="contaInfo" style="margin-top:10px"></p>
+    </section>
+
+    <section class="social-card">
+      <h2 style="margin:0 0 6px">Minhas builds</h2>
+      <p class="social-muted">Build nova de autor novo fica em <b>pendente</b> até a moderação aprovar.
+      Quem já tem 3 builds aprovadas publica direto. Editar itens/herói de build aprovada volta para a fila.</p>
+      <div id="minhasBuilds" style="margin-top:12px"></div>
+      <p class="social-msg" id="buildsMsg" role="status"></p>
+    </section>
+  </div>
+
+  <section class="social-card" id="guestBox" hidden>
+    <h1>Você ainda não entrou</h1>
+    <p class="social-muted">Entre para ver e editar seu perfil e acompanhar suas builds.</p>
+    <div class="btn-stack"><a class="btn btn-gold" href="entrar.html">Entrar ou criar conta</a></div>
+  </section>
+</main>
+
+<datalist id="heroList"></datalist>
+
+<footer class="social-foot">
+  <a class="rei" data-rei-dos-coins href="https://exemplo.invalid/rei-dos-coins?utm_source=society&utm_medium=site">Recarregar diamantes</a>
+  · <a href="termos.html">Termos</a> · <a href="privacidade.html">Privacidade</a><br>
+  Projeto de fã, sem afiliação com a Moonton.
+</footer>
+
+<script src="js/social.js"></script>
+<script src="js/itens-catalog.js"></script>
+<script src="js/perfil.js"></script>
+</body>
+</html>

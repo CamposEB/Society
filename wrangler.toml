@@ -1,0 +1,13 @@
+name = "society"
+pages_build_output_dir = "docs"
+compatibility_date = "2026-12-17"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "society"
+database_id = "TODO-preencher-apos-criar-o-d1"
+migrations_dir = "migrations"
+
+# [[r2_buckets]]
+# binding = "AVATARS"
+# bucket_name = "society-avatars"

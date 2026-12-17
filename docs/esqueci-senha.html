@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esqueci minha senha · Society MLBB</title>
+<meta name="description" content="Peça um link por email para redefinir sua senha da Society MLBB.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/social.css">
+</head>
+<body class="social-body">
+<header class="social-topbar">
+  <a class="social-brand" href="index.html"><span class="logo"><img src="img/logo.png" alt=""></span>Society <b>MLBB</b></a>
+  <nav class="social-nav" aria-label="Navegação principal">
+    <a href="index.html">Início</a>
+    <a href="herois.html">Heróis</a>
+    <a href="builds.html">Builds</a>
+    <a href="comunidade.html">Comunidade</a>
+    <a href="entrar.html" id="authNavLink">Entrar</a>
+  </nav>
+</header>
+
+<main class="social-wrap narrow">
+  <section class="social-card">
+    <h1>Esqueci minha senha</h1>
+    <p class="social-muted">Informe o email da sua conta. Se ele estiver cadastrado com senha, enviaremos um link para você criar uma nova senha.
+    Conta só com nick (sem email) não tem recuperação por email — nesses casos, fale com a moderação no Discord.</p>
+    <form id="forgotForm">
+      <label class="social-field">Email da conta
+        <input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="voce@email.com">
+      </label>
+      <button class="btn btn-gold" type="submit">Enviar link de recuperação</button>
+    </form>
+    <p class="social-msg" id="forgotMsg" role="status"></p>
+    <div class="social-links"><a href="entrar.html">Voltar para entrar</a></div>
+  </section>
+</main>
+
+<footer class="social-foot">
+  <a class="rei" data-rei-dos-coins href="https://exemplo.invalid/rei-dos-coins?utm_source=society&utm_medium=site">Recarregar diamantes</a>
+  · <a href="termos.html">Termos</a> · <a href="privacidade.html">Privacidade</a><br>
+  Projeto de fã, sem afiliação com a Moonton.
+</footer>
+
+<script src="js/social.js"></script>
+<script src="js/esqueci-senha.js"></script>
+</body>
+</html>

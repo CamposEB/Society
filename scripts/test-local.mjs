@@ -1,0 +1,476 @@
+// Teste local ponta-a-ponta da API nova.
+// Sobe `wrangler pages dev` (porta 8788), aplica migrations locais e roda
+// os cenários. Uso:  node scripts/test-local.mjs
+// Requer .dev.vars (o script cria um arquivo de teste se não existir).
+import { spawn, execSync } from "node:child_process";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+
+const BASE = "http://localhost:8788";
+const SUFFIX = Date.now().toString(36);
+let passed = 0;
+let failed = 0;
+const failures = [];
+
+function check(name, cond, extra = "") {
+  if (cond) {
+    passed += 1;
+    console.log(`  ok ${name}`);
+  } else {
+    failed += 1;
+    failures.push(`${name} ${extra}`);
+    console.log(`  FALHOU ${name} ${extra}`);
+  }
+}
+
+function cookieFrom(res) {
+  const list = typeof res.headers.getSetCookie === "function" ? res.headers.getSetCookie() : [];
+  const found = list.length ? list : [res.headers.get("set-cookie") || ""];
+  for (const item of found) {
+    const m = String(item).match(/society_session=([^;]*)/);
+    if (m) return m[1];
+  }
+  return "";
+}
+
+async function api(method, path, { body, cookie } = {}) {
+  const headers = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (cookie) headers.Cookie = `society_session=${cookie}`;
+  const res = await fetch(BASE + path, {
+    method,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+    redirect: "manual",
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = JSON.parse(text); } catch { /* html */ }
+  return { status: res.status, data, text, headers: res.headers, cookie: cookieFrom(res) };
+}
+
+function ensureDevVars() {
+  const path = new URL("../.dev.vars", import.meta.url);
+  if (existsSync(path)) {
+    const content = readFileSync(path, "utf8");
+    if (!/APP_ORIGIN=http:\/\/localhost:8788/.test(content)) {
+      console.log("[test] .dev.vars existente sem APP_ORIGIN de teste; os cenários de email podem falhar.");
+    }
+    return;
+  }
+  writeFileSync(path, [
+    "GOOGLE_CLIENT_ID=",
+    "GOOGLE_CLIENT_SECRET=",
+    "DISCORD_CLIENT_ID=",
+    "DISCORD_CLIENT_SECRET=",
+    "SESSION_SECRET=segredo-de-teste-local-nao-usar-em-producao",
+    "APP_ORIGIN=http://localhost:8788",
+    "RESEND_API_KEY=",
+    "EMAIL_FROM=",
+    "",
+  ].join("\n"));
+  console.log("[test] .dev.vars de teste criado (está no .gitignore).");
+}
+
+async function waitForServer(child, getOutput, timeoutMs = 90000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    if (child.exitCode !== null) throw new Error(`wrangler encerrou cedo.\n${getOutput()}`);
+    try {
+      const res = await fetch(BASE + "/", { redirect: "manual" });
+      if (res.status < 500) return;
+    } catch { /* ainda subindo */ }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  throw new Error(`Tempo esgotado esperando o servidor.\n${getOutput()}`);
+}
+
+async function main() {
+  ensureDevVars();
+  console.log("[test] aplicando migrations locais...");
+  execSync("npx wrangler d1 migrations apply society --local", {
+    stdio: "inherit",
+    env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
+  });
+  // O banco local persiste entre execuções: limpa os limites para a
+  // janela de 1h não bloquear os cadastros/pedidos deste teste.
+  try {
+    execSync('npx wrangler d1 execute society --local --command "DELETE FROM rate_limits"', {
+      stdio: "ignore",
+      env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
+      cwd: new URL("..", import.meta.url),
+    });
+  } catch { /* tabela pode ainda não existir em banco novo */ }
+
+  let output = "";
+  // Sem --d1: o binding DB vem do wrangler.toml e usa o MESMO arquivo
+  // local das migrations (com --d1 DB o wrangler criava um banco vazio).
+  const child = spawn("npx wrangler pages dev docs --port 8788", {
+    shell: true,
+    env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
+    cwd: new URL("..", import.meta.url),
+  });
+  child.stdout.on("data", (d) => { output += d.toString(); });
+  child.stderr.on("data", (d) => { output += d.toString(); });
+
+  const tokensSeen = () => [...output.matchAll(/redefinir-senha\.html\?token=([A-Za-z0-9\-_]+)/g)].map((m) => m[1]);
+  async function waitForToken(count, timeoutMs = 15000) {
+    const start = Date.now();
+    while (Date.now() - start < timeoutMs) {
+      const found = tokensSeen();
+      if (found.length >= count) return found[count - 1];
+      await new Promise((r) => setTimeout(r, 300));
+    }
+    throw new Error("Token de recuperação não apareceu no console do dev.\n" + output.slice(-3000));
+  }
+
+  try {
+    await waitForServer(child, () => output);
+    console.log("[test] servidor no ar. Cenários:\n");
+
+    // ---------- Etapa 2: auth por senha ----------
+    console.log("Etapa 2 — auth senha");
+    const nick = `t2${SUFFIX}`.slice(0, 14);
+    const email = `teste${SUFFIX}@exemplo.com`;
+    const password = "senha12345";
+
+    let r = await api("POST", "/api/auth/register", { body: { nick, email, password } });
+    check("cadastro email+nick retorna 201", r.status === 201, `status=${r.status} ${r.text.slice(0, 200)}`);
+    check("cadastro devolve sessão (cookie)", Boolean(r.cookie));
+    check("usuário criado com nick", r.data?.user?.nick === nick);
+    const cookie1 = r.cookie;
+
+    r = await api("POST", "/api/auth/register", { body: { nick, email: `outro${SUFFIX}@exemplo.com`, password } });
+    check("nick duplicado retorna 409", r.status === 409, `status=${r.status}`);
+
+    r = await api("POST", "/api/auth/register", { body: { email, password } });
+    check("email duplicado retorna 409", r.status === 409, `status=${r.status}`);
+
+    r = await api("POST", "/api/auth/register", { body: { nick: `x${SUFFIX}y`, password: "curta" } });
+    check("senha fraca é rejeitada", r.status === 400, `status=${r.status}`);
+
+    r = await api("GET", "/api/me", { cookie: cookie1 });
+    check("GET /api/me com sessão retorna usuário", r.status === 200 && r.data?.user?.nick === nick);
+
+    r = await api("GET", "/api/me");
+    check("GET /api/me sem sessão retorna 401", r.status === 401);
+
+    r = await api("POST", "/api/auth/login", { body: { identifier: nick, password: "senha-errada" } });
+    check("senha errada retorna 401 genérico", r.status === 401 && r.data?.error === "Usuário ou senha incorretos.", `status=${r.status} ${r.text.slice(0, 160)}`);
+
+    r = await api("POST", "/api/auth/login", { body: { identifier: "ninguem", password } });
+    check("usuário inexistente retorna o mesmo erro genérico", r.status === 401 && r.data?.error === "Usuário ou senha incorretos.");
+
+    r = await api("POST", "/api/auth/logout", { cookie: cookie1 });
+    check("logout retorna ok", r.status === 200);
+
+    r = await api("GET", "/api/me", { cookie: cookie1 });
+    check("sessão antiga não funciona após logout", r.status === 401);
+
+    r = await api("POST", "/api/auth/login", { body: { identifier: email, password } });
+    check("login por email funciona", r.status === 200 && Boolean(r.cookie), `status=${r.status}`);
+    const cookie2 = r.cookie;
+
+    r = await api("POST", "/api/auth/login", { body: { identifier: nick.toUpperCase(), password } });
+    check("login por nick ignora maiúsculas", r.status === 200, `status=${r.status}`);
+
+    // Cadastro só com email (nick provisório) + criação do nick
+    const emailOnly = `soemail${SUFFIX}@exemplo.com`;
+    r = await api("POST", "/api/auth/register", { body: { email: emailOnly, password } });
+    check("cadastro só com email marca needs_nick", r.status === 201 && r.data?.user?.needs_nick === true, `status=${r.status} ${r.text.slice(0, 200)}`);
+    const cookieEmailOnly = r.cookie;
+    const nickNovo = `e${SUFFIX}`.slice(0, 14);
+    r = await api("POST", "/api/me/profile", { cookie: cookieEmailOnly, body: { nick: nickNovo } });
+    check("criar nick no 1º acesso funciona", r.status === 200 && r.data?.user?.nick === nickNovo && r.data?.user?.needs_nick === false, `status=${r.status} ${r.text.slice(0, 200)}`);
+
+    // ---------- Etapa 3: recuperação de senha ----------
+    console.log("Etapa 3 — recuperação de senha");
+    const resetUserEmail = `reset${SUFFIX}@exemplo.com`;
+    const resetNick = `r3${SUFFIX}`.slice(0, 14);
+    r = await api("POST", "/api/auth/register", { body: { nick: resetNick, email: resetUserEmail, password } });
+    check("usuário da recuperação criado", r.status === 201, `status=${r.status}`);
+    const resetCookie = r.cookie;
+
+    const forgotOk = await api("POST", "/api/auth/forgot-password", { body: { email: resetUserEmail } });
+    check("forgot com email cadastrado: 200 genérico", forgotOk.status === 200 && /Se houver uma conta/.test(forgotOk.data?.message || ""), `status=${forgotOk.status} ${forgotOk.text.slice(0, 160)}`);
+    const token1 = await waitForToken(1);
+    check("link de recuperação foi para o console local", Boolean(token1));
+
+    const tokensBefore = tokensSeen().length;
+    const forgotMissing = await api("POST", "/api/auth/forgot-password", { body: { email: `naoexiste${SUFFIX}@exemplo.com` } });
+    check("forgot com email inexistente: resposta idêntica", forgotMissing.status === forgotOk.status && forgotMissing.data?.message === forgotOk.data?.message, `status=${forgotMissing.status}`);
+    await new Promise((res2) => setTimeout(res2, 1200));
+    check("email inexistente não gera link", tokensSeen().length === tokensBefore);
+
+    r = await api("POST", "/api/auth/reset-password", { body: { token: token1, new_password: "curta" } });
+    check("senha nova fraca é rejeitada", r.status === 400 && /pelo menos 8/.test(r.data?.error || ""), `status=${r.status} ${r.text.slice(0, 160)}`);
+
+    r = await api("POST", "/api/auth/reset-password", { body: { token: token1, new_password: "nova-senha-123" } });
+    check("redefinir com token válido funciona", r.status === 200 && r.data?.ok === true, `status=${r.status} ${r.text.slice(0, 160)}`);
+
+    r = await api("GET", "/api/me", { cookie: resetCookie });
+    check("sessões antigas são derrubadas após a troca", r.status === 401);
+
+    r = await api("POST", "/api/auth/reset-password", { body: { token: token1, new_password: "outra-senha-123" } });
+    check("reusar o mesmo link falha", r.status === 400 && /inválido ou expirado/.test(r.data?.error || ""), `status=${r.status}`);
+
+    r = await api("POST", "/api/auth/login", { body: { identifier: resetUserEmail, password } });
+    check("senha antiga não entra mais", r.status === 401);
+    r = await api("POST", "/api/auth/login", { body: { identifier: resetUserEmail, password: "nova-senha-123" } });
+    check("login com a senha nova funciona", r.status === 200, `status=${r.status}`);
+
+    // Token expirado: pede outro e força expires_at no passado via SQL local.
+    const beforeExpiry = tokensSeen().length;
+    await api("POST", "/api/auth/forgot-password", { body: { email: resetUserEmail } });
+    const token2 = await waitForToken(beforeExpiry + 1);
+    execSync("npx wrangler d1 execute society --local --command \"UPDATE password_reset_tokens SET expires_at = 1 WHERE used_at IS NULL\"", {
+      stdio: "ignore",
+      env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
+      cwd: new URL("..", import.meta.url),
+    });
+    r = await api("POST", "/api/auth/reset-password", { body: { token: token2, new_password: "qualquer-123" } });
+    check("token expirado falha com erro genérico", r.status === 400 && /inválido ou expirado/.test(r.data?.error || ""), `status=${r.status} ${r.text.slice(0, 160)}`);
+
+    // Conta só com nick (sem email): resposta continua genérica, sem link.
+    const nickOnly = `n3${SUFFIX}`.slice(0, 14);
+    r = await api("POST", "/api/auth/register", { body: { nick: nickOnly, password } });
+    check("cadastro só com nick funciona", r.status === 201, `status=${r.status}`);
+    const tokensBeforeNickOnly = tokensSeen().length;
+    r = await api("POST", "/api/auth/forgot-password", { body: { email: nickOnly } });
+    check("forgot para conta sem email: genérico sem link", r.status === 200 && /Se houver uma conta/.test(r.data?.message || ""));
+    await new Promise((res2) => setTimeout(res2, 1000));
+    check("conta sem email não gera link", tokensSeen().length === tokensBeforeNickOnly);
+
+    // Rate limit do forgot: mesmo email, pedidos repetidos param de gerar link.
+    const rlEmail = `rl${SUFFIX}@exemplo.com`;
+    r = await api("POST", "/api/auth/register", { body: { nick: `rl${SUFFIX}`.slice(0, 14), email: rlEmail, password } });
+    check("usuário do rate-limit criado", r.status === 201, `status=${r.status}`);
+    const tokensBeforeRl = tokensSeen().length;
+    for (let i = 0; i < 6; i += 1) {
+      const attempt = await api("POST", "/api/auth/forgot-password", { body: { email: rlEmail } });
+      check(`forgot repetido #${i + 1} continua genérico`, attempt.status === 200 && /Se houver uma conta/.test(attempt.data?.message || ""));
+      await new Promise((res2) => setTimeout(res2, 500));
+    }
+    const rlTokens = tokensSeen().length - tokensBeforeRl;
+    check("rate limit barra links após 3 pedidos/hora por email", rlTokens >= 1 && rlTokens <= 3, `links=${rlTokens}`);
+
+    // ---------- Etapa 5: perfil ----------
+    console.log("Etapa 5 — perfil");
+    const profNick = `p5${SUFFIX}`.slice(0, 14);
+    r = await api("POST", "/api/auth/register", { body: { nick: profNick, email: `perfil${SUFFIX}@exemplo.com`, password } });
+    const profCookie = r.cookie;
+    check("usuário do perfil criado", r.status === 201);
+    r = await api("POST", "/api/me/profile", {
+      cookie: profCookie,
+      body: { display_name: "Jogador Teste", rank: "Mítico", lane: "EXP", main_hero: "chou", game_id: "12345678", bio: "Texto com <script>alert(1)</script> dentro" },
+    });
+    check("editar perfil valida e salva (herói canônico)", r.status === 200 && r.data?.user?.main_hero === "Chou" && r.data?.user?.rank === "Mítico", `status=${r.status} ${r.text.slice(0, 200)}`);
+    r = await api("POST", "/api/me/profile", { cookie: profCookie, body: { lane: "Top" } });
+    check("lane inválida no perfil é rejeitada", r.status === 400);
+    r = await api("GET", `/api/users/${profNick}`);
+    check("perfil público expõe dados públicos", r.status === 200 && r.data?.profile?.nick === profNick && r.data?.profile?.display_name === "Jogador Teste");
+    check("perfil público não vaza email", r.data?.profile?.email === undefined);
+    r = await api("GET", "/api/users/ninguem73");
+    check("perfil público inexistente retorna 404", r.status === 404);
+
+    // ---------- Etapa 6: builds ----------
+    console.log("Etapa 6 — builds");
+    const authorNick = `a6${SUFFIX}`.slice(0, 14);
+    r = await api("POST", "/api/auth/register", { body: { nick: authorNick, email: `autor${SUFFIX}@exemplo.com`, password } });
+    const authorCookie = r.cookie;
+    const modNick = `m6${SUFFIX}`.slice(0, 14);
+    r = await api("POST", "/api/auth/register", { body: { nick: modNick, email: `mod${SUFFIX}@exemplo.com`, password } });
+    const modCookie = r.cookie;
+    execSync(`npx wrangler d1 execute society --local --command "UPDATE users SET role = 'mod' WHERE lower(nick) = '${modNick.toLowerCase()}'"`, {
+      stdio: "ignore",
+      env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
+      cwd: new URL("..", import.meta.url),
+    });
+
+    const items3 = ["Botas Ligeiras", "Lâmina dos Sete Mares", "Batalha Infinita"];
+    r = await api("POST", "/api/builds", { cookie: authorCookie, body: { hero: "Chou", lane: "EXP", items: items3, patch: "S42" } });
+    check("build de autor novo nasce pending", r.status === 201 && r.data?.build?.status === "pending", `status=${r.status} ${r.text.slice(0, 200)}`);
+    const build1 = r.data?.build?.id;
+
+    r = await api("POST", "/api/builds", { cookie: authorCookie, body: { hero: "Herói Inventado", items: items3 } });
+    check("herói fora do catálogo é rejeitado", r.status === 400);
+    r = await api("POST", "/api/builds", { cookie: authorCookie, body: { hero: "Chou", items: ["Botas Ligeiras"] } });
+    check("build com menos de 3 itens é rejeitada", r.status === 400);
+    r = await api("POST", "/api/builds", { cookie: authorCookie, body: { hero: "Chou", items: [...items3, "Item Inventado"] } });
+    check("item fora do catálogo é rejeitado", r.status === 400);
+
+    r = await api("GET", "/api/builds");
+    check("build pending não aparece na listagem pública", r.status === 200 && !(r.data?.builds || []).some((b) => b.id === build1));
+    r = await api("GET", `/api/builds/${build1}`);
+    check("build pending some para visitante (404)", r.status === 404);
+    r = await api("GET", `/api/builds/${build1}`, { cookie: authorCookie });
+    check("autor vê a própria build pending", r.status === 200 && r.data?.build?.status === "pending");
+
+    r = await api("POST", "/api/mod/action", { cookie: authorCookie, body: { action: "approve", target_type: "build", target_id: build1 } });
+    check("usuário comum não modera (403)", r.status === 403, `status=${r.status}`);
+    r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "approve", target_type: "build", target_id: build1, note: "ok" } });
+    check("mod aprova a build", r.status === 200 && r.data?.status === "approved", `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("GET", "/api/builds?hero=Chou");
+    check("build aprovada aparece na listagem", r.status === 200 && (r.data?.builds || []).some((b) => b.id === build1));
+
+    // Curtidas: autor não curte a própria; outro usuário curte 1 vez (toggle).
+    r = await api("POST", `/api/builds/${build1}/like`, { cookie: authorCookie });
+    check("autor não curte a própria build", r.status === 400);
+    const likerNick = `l6${SUFFIX}`.slice(0, 14);
+    r = await api("POST", "/api/auth/register", { body: { nick: likerNick, password } });
+    const likerCookie = r.cookie;
+    r = await api("POST", `/api/builds/${build1}/like`, { cookie: likerCookie });
+    check("curtir conta 1", r.status === 200 && r.data?.liked === true && r.data?.likes_count >= 1, `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("POST", `/api/builds/${build1}/like`, { cookie: likerCookie });
+    check("curtir de novo desfaz (toggle)", r.status === 200 && r.data?.liked === false);
+    r = await api("POST", `/api/builds/${build1}/like`, { cookie: likerCookie });
+    check("curtir de novo volta a contar", r.status === 200 && r.data?.liked === true);
+
+    // Editar build aprovada mudando itens volta para pending; só notas, não.
+    r = await api("PATCH", `/api/builds/${build1}`, { cookie: authorCookie, body: { notes: "Ajuste fino" } });
+    check("editar só observações mantém approved", r.status === 200 && r.data?.build?.status === "approved", `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("PATCH", `/api/builds/${build1}`, { cookie: authorCookie, body: { items: [...items3, "Imortalidade"] } });
+    check("mudar itens de build aprovada volta para pending", r.status === 200 && r.data?.build?.status === "pending", `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("PATCH", `/api/builds/${build1}`, { cookie: likerCookie, body: { notes: "invadir" } });
+    check("outro usuário não edita build alheia", r.status === 403);
+
+    // Auto-aprovação após 3 aprovadas: aprova build1 + cria/aprova mais 2.
+    await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "approve", target_type: "build", target_id: build1 } });
+    for (let i = 0; i < 2; i += 1) {
+      const created = await api("POST", "/api/builds", { cookie: authorCookie, body: { hero: "Chou", lane: "EXP", items: items3 } });
+      const bid = created.data?.build?.id;
+      await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "approve", target_type: "build", target_id: bid } });
+    }
+    r = await api("POST", "/api/builds", { cookie: authorCookie, body: { hero: "Chou", lane: "EXP", items: items3 } });
+    check("autor com 3 aprovadas publica direto (approved)", r.status === 201 && r.data?.build?.status === "approved", `status=${r.status} ${r.text.slice(0, 160)}`);
+    const buildAuto = r.data?.build?.id;
+
+    // ---------- Etapa 7: moderação ----------
+    console.log("Etapa 7 — moderação");
+    r = await api("POST", "/api/reports", { cookie: likerCookie, body: { target_type: "build", target_id: buildAuto, reason: "Build com item errado para o herói" } });
+    check("denúncia de build é criada", r.status === 201, `status=${r.status} ${r.text.slice(0, 160)}`);
+    const reportId = r.data?.report?.id;
+    r = await api("POST", "/api/reports", { cookie: likerCookie, body: { target_type: "build", target_id: buildAuto, reason: "Build com item errado para o herói" } });
+    check("denúncia duplicada aberta retorna 409", r.status === 409);
+    r = await api("POST", "/api/reports", { cookie: authorCookie, body: { target_type: "build", target_id: buildAuto, reason: "minha própria build" } });
+    check("autor não denuncia a própria build", r.status === 400);
+
+    r = await api("GET", "/api/mod/queue", { cookie: likerCookie });
+    check("usuário comum não vê a fila (403)", r.status === 403);
+    r = await api("GET", "/api/mod/queue", { cookie: modCookie });
+    check("mod vê denúncias abertas na fila", r.status === 200 && (r.data?.open_reports || []).some((rep) => rep.id === reportId), `status=${r.status}`);
+
+    r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "dismiss_report", target_type: "report", target_id: reportId } });
+    check("mod arquiva denúncia improcedente", r.status === 200 && r.data?.status === "dismissed");
+    r = await api("GET", "/api/mod/queue", { cookie: modCookie });
+    check("denúncia arquivada sai da fila", r.status === 200 && !(r.data?.open_reports || []).some((rep) => rep.id === reportId));
+
+    // Mute impede publicar; unban libera.
+    r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "mute", target_type: "user", target_id: likerNick, hours: 2 } });
+    check("mod silencia usuário", r.status === 200 && r.data?.status === "muted" && r.data?.muted_until > 0, `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("POST", "/api/builds", { cookie: likerCookie, body: { hero: "Chou", items: items3 } });
+    check("usuário silenciado não publica build (403)", r.status === 403, `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "unban", target_type: "user", target_id: likerNick } });
+    check("mod tira o silêncio/banimento (unban)", r.status === 200 && r.data?.status === "active");
+
+    // Banimento derruba sessão e login; admin promove papel via action.
+    r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "ban", target_type: "user", target_id: likerNick } });
+    check("mod bane usuário", r.status === 200 && r.data?.status === "banned");
+    r = await api("GET", "/api/me", { cookie: likerCookie });
+    check("sessão de banido é derrubada", r.status === 401);
+    r = await api("POST", "/api/auth/login", { body: { identifier: likerNick, password } });
+    check("banido não loga (erro genérico)", r.status === 401 && r.data?.error === "Usuário ou senha incorretos.");
+
+    const adminNick = `adm${SUFFIX}`.slice(0, 14);
+    r = await api("POST", "/api/auth/register", { body: { nick: adminNick, password } });
+    const adminCookie = r.cookie;
+    execSync(`npx wrangler d1 execute society --local --command "UPDATE users SET role = 'admin' WHERE lower(nick) = '${adminNick.toLowerCase()}'"`, {
+      stdio: "ignore",
+      env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
+      cwd: new URL("..", import.meta.url),
+    });
+    r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "set_role", target_type: "user", target_id: likerNick, role: "mod" } });
+    check("mod não promove papel (403)", r.status === 403);
+    await api("POST", "/api/mod/action", { cookie: adminCookie, body: { action: "unban", target_type: "user", target_id: likerNick } });
+    r = await api("POST", "/api/mod/action", { cookie: adminCookie, body: { action: "set_role", target_type: "user", target_id: likerNick, role: "mod" } });
+    check("admin promove papel para mod", r.status === 200 && r.data?.role === "mod", `status=${r.status} ${r.text.slice(0, 160)}`);
+
+    // Excluir build pelo autor.
+    r = await api("DELETE", `/api/builds/${buildAuto}`, { cookie: authorCookie });
+    check("autor exclui a própria build", r.status === 200);
+    r = await api("GET", `/api/builds/${buildAuto}`, { cookie: authorCookie });
+    check("build excluída retorna 404", r.status === 404);
+
+    // ---------- Etapa 4: OAuth sem credenciais ----------
+    console.log("Etapa 4 — OAuth (sem credenciais configuradas)");
+    for (const provider of ["google", "discord"]) {
+      const res = await fetch(`${BASE}/api/auth/${provider}`, { redirect: "manual" });
+      const location = res.headers.get("location") || "";
+      check(`GET /api/auth/${provider} sem credenciais redireciona com erro claro`,
+        res.status === 302 && location.includes("/entrar.html") && location.includes("oauth-nao-configurado"),
+        `status=${res.status} location=${location}`);
+      const cb = await fetch(`${BASE}/api/auth/${provider}/callback?code=x&state=y`, { redirect: "manual" });
+      const cbLocation = cb.headers.get("location") || "";
+      check(`callback ${provider} sem sessão válida é rejeitado`,
+        cb.status === 302 && /erro=/.test(cbLocation), `status=${cb.status} location=${cbLocation}`);
+    }
+
+    // ---------- Etapa 8: páginas novas ----------
+    console.log("Etapa 8 — páginas");
+    const paginas = [
+      ["/entrar.html", "Entrar com Google"],
+      ["/entrar.html", "Esqueci minha senha"],
+      ["/entrar.html", "não há como recuperar a senha"],
+      ["/esqueci-senha.html", "Esqueci minha senha"],
+      ["/redefinir-senha.html?token=teste", "Redefinir senha"],
+      ["/perfil.html", "Minhas builds"],
+      ["/comunidade.html", "data-rei-dos-coins"],
+      ["/termos.html", "sem afiliação com a Moonton"],
+      ["/privacidade.html", "PBKDF2-SHA256"],
+      ["/index.html", 'data-shortcut="community"'],
+      ["/js/pages-config.js", "comunidade.html"],
+      ["/index.html", "Recarregar diamantes"],
+      ["/builds.html", "Recarregar diamantes"],
+      ["/", "Society"],
+    ];
+    for (const [path, trecho] of paginas) {
+      // Segue redirects: o Pages responde 308 tirando o ".html" da URL
+      // (mesmo comportamento das páginas atuais do site).
+      const res = await fetch(BASE + path);
+      const html = await res.text();
+      check(`GET ${path} responde e contém "${trecho.slice(0, 28)}"`, res.status === 200 && html.includes(trecho), `status=${res.status}`);
+    }
+    r = await api("GET", "/api/me/builds");
+    check("GET /api/me/builds sem sessão retorna 401", r.status === 401);
+    r = await api("POST", "/api/auth/link-oauth", { body: { identifier: "x", password: "y" } });
+    check("link-oauth sem vínculo pendente é rejeitado", r.status === 400);
+
+    // ---------- Etapa 9: seed local ----------
+    console.log("Etapa 9 — seed local");
+    execSync("npx wrangler d1 execute society --local --file scripts/seed-local.sql", {
+      stdio: "ignore",
+      env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
+      cwd: new URL("..", import.meta.url),
+    });
+    r = await api("POST", "/api/auth/login", { body: { identifier: "adminseed", password: "society123" } });
+    check("admin do seed loga com a senha local", r.status === 200 && r.data?.user?.role === "admin", `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("GET", "/api/builds?hero=Melissa");
+    check("build aprovada do seed aparece na comunidade", r.status === 200 && (r.data?.builds || []).some((b) => b.hero === "Melissa" && b.author?.nick === "jogadorseed"));
+
+    console.log(`\n[test] ${passed} passaram, ${failed} falharam.`);
+    if (failed) {
+      console.log("Falhas:\n- " + failures.join("\n- "));
+      console.log("\n--- últimos logs do wrangler ---\n" + output.slice(-4000));
+    }
+    process.exitCode = failed ? 1 : 0;
+  } finally {
+    try {
+      if (process.platform === "win32") execSync(`taskkill /PID ${child.pid} /T /F`, { stdio: "ignore" });
+      else child.kill("SIGTERM");
+    } catch { /* já encerrou */ }
+  }
+}
+
+main().catch((e) => {
+  console.error("[test] erro fatal:", e.message);
+  process.exit(1);
+});

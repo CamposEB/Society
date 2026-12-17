@@ -1,0 +1,9 @@
+# Copie para .dev.vars (nunca commite o .dev.vars) e preencha com valores de teste.
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+DISCORD_CLIENT_ID=
+DISCORD_CLIENT_SECRET=
+SESSION_SECRET=
+APP_ORIGIN=
+RESEND_API_KEY=
+EMAIL_FROM=

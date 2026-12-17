@@ -8,3 +8,6 @@ __pycache__/
 firebase-service-account.json
 token.txt
 dados-exportados/
+.dev.vars
+.wrangler/
+!.dev.vars.example

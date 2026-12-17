@@ -1,4 +1,4 @@
-const CACHE_NAME = 'society-mlbb-v2'; // Atualize a versão para forçar o recache
+const CACHE_NAME = 'society-mlbb-v3'; // Atualize a versão para forçar o recache
 const ASSETS = [
   './',
   './css/static.css',
