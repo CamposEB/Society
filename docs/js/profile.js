@@ -356,6 +356,22 @@
   let draftBannerFocalX = 0.5;
   let draftBannerFocalY = 0.5;
   let draftBannerZoom = 1;
+  let cropEditorMounted = false;
+  let cropActive = false;
+  let cropKind = 'avatar';
+  let cropKey = '';
+  let cropUrl = '';
+  let cropFocalX = 0.5;
+  let cropFocalY = 0.5;
+  let cropZoom = 1;
+  let cropImgW = 0;
+  let cropImgH = 0;
+  let cropWrapW = 0;
+  let cropWrapH = 0;
+  let cropPointerActive = false;
+  let cropStartX = 0, cropStartY = 0;
+  let cropStartFocalX = 0.5, cropStartFocalY = 0.5;
+  let lastPinchDist = 0;
   let profile = {};
   let selfProfile = null;
   let currentMode = "self";
@@ -1731,23 +1747,183 @@
     const m = safe("profileFormMessage"); if (!m) return;
     m.textContent = msg; m.classList.add("is-error");
   }
-  function showCropControls(id, show) {
-    const el = safe(id); if (!el) return;
-    el.hidden = !show;
+
+  /* ═══ EDITOR DE ENQUADRAMENTO (drag-to-reposition + zoom) ═══ */
+  function setCropTransform() {
+    const img = safe("imageCropImage");
+    if (!img) return;
+    const x = Math.round((cropFocalX || 0.5) * 100) + "%";
+    const y = Math.round((cropFocalY || 0.5) * 100) + "%";
+    img.style.objectPosition = x + " " + y;
+    img.style.transform = "translate(-50%, -50%) scale(" + (cropZoom || 1) + ")";
+    const out = safe("imageCropZoomValue");
+    if (out) out.textContent = Math.round((cropZoom || 1) * 100) + "%";
   }
-  function setCropRangeValues(xId, yId, zId, fx, fy, z) {
-    const x = safe(xId), y = safe(yId), zEl = safe(zId);
-    if (x) x.value = Math.round((fx || 0.5) * 100);
-    if (y) y.value = Math.round((fy || 0.5) * 100);
-    if (zEl) zEl.value = Math.round((z || 1) * 100);
-  }
-  function getCropRangeValues(xId, yId, zId) {
-    const x = safe(xId), y = safe(yId), zEl = safe(zId);
-    return {
-      focalX: x ? Number(x.value) / 100 : 0.5,
-      focalY: y ? Number(y.value) / 100 : 0.5,
-      zoom: zEl ? Number(zEl.value) / 100 : 1,
+
+  function openCropEditor(kind, url, key, focalX, focalY, zoom) {
+    cropKind = kind;
+    cropKey = key || '';
+    cropUrl = url;
+    cropFocalX = focalX != null ? Number(focalX) : 0.5;
+    cropFocalY = focalY != null ? Number(focalY) : 0.5;
+    cropZoom = zoom != null ? Number(zoom) : 1;
+    cropPointerActive = false;
+    lastPinchDist = 0;
+
+    const dlg = safe("imageCropEditor");
+    const img = safe("imageCropImage");
+    const wrap = safe("imageCropMaskWrap");
+    const mask = safe("imageCropMask");
+    const zoomIn = safe("imageCropZoom");
+    const zoomOut = safe("imageCropZoomValue");
+    const kindLabel = safe("imageCropKindLabel");
+    if (!dlg || !img || !wrap || !mask) return;
+
+    wrap.dataset.kind = kind;
+    if (kindLabel) kindLabel.textContent = kind === 'banner' ? 'Capa do perfil' : 'Foto de perfil';
+    img.src = cropUrl;
+    img.style.transition = 'none';
+    setCropTransform();
+
+    if (zoomIn) zoomIn.value = Math.round(cropZoom * 100);
+    if (zoomOut) zoomOut.textContent = Math.round(cropZoom * 100) + '%';
+
+    dlg.showModal();
+    cropActive = true;
+    mountCropEditor();
+
+    img.onload = () => {
+      cropImgW = img.naturalWidth || img.clientWidth;
+      cropImgH = img.naturalHeight || img.clientHeight;
+      const r = wrap.getBoundingClientRect();
+      cropWrapW = r.width;
+      cropWrapH = r.height;
+      setCropTransform();
     };
+  }
+
+  function mountCropEditor() {
+    if (cropEditorMounted) return;
+    cropEditorMounted = true;
+
+    const dlg = safe("imageCropEditor");
+    const img = safe("imageCropImage");
+    const wrap = safe("imageCropMaskWrap");
+    const zoomIn = safe("imageCropZoom");
+    const btnReset = safe("imageCropReset");
+    const btnSave = safe("imageCropSave");
+    const btnCancel = safe("imageCropCancel");
+    const btnClose = safe("imageCropClose");
+
+    function finishCrop() {
+      if (cropKind === 'avatar') {
+        draftAvatarKey = cropKey; draftAvatar = cropUrl;
+        draftAvatarFocalX = cropFocalX; draftAvatarFocalY = cropFocalY; draftAvatarZoom = cropZoom;
+      } else {
+        draftBannerKey = cropKey; draftBanner = cropUrl;
+        draftBannerFocalX = cropFocalX; draftBannerFocalY = cropFocalY; draftBannerZoom = cropZoom;
+      }
+      syncDraftPreviews();
+    }
+
+    // arrasto com pointer (mouse e toque)
+    img.addEventListener("pointerdown", (ev) => {
+      if (ev.button !== 0) return;
+      cropPointerActive = true;
+      try { img.setPointerCapture(ev.pointerId); } catch {}
+      cropStartX = ev.clientX;
+      cropStartY = ev.clientY;
+      cropStartFocalX = cropFocalX;
+      cropStartFocalY = cropFocalY;
+      img.style.cursor = "grabbing";
+    }, { passive: false });
+
+    window.addEventListener("pointermove", (ev) => {
+      if (!cropPointerActive || !wrap) return;
+      const dx = ev.clientX - cropStartX;
+      const dy = ev.clientY - cropStartY;
+      const scale = cropZoom || 1;
+      const r = wrap.getBoundingClientRect();
+      const fxDelta = dx / r.width / scale;
+      const fyDelta = dy / r.height / scale;
+      cropFocalX = Math.min(1, Math.max(0, cropStartFocalX + fxDelta));
+      cropFocalY = Math.min(1, Math.max(0, cropStartFocalY + fyDelta));
+      setCropTransform();
+    }, { passive: false });
+
+    window.addEventListener("pointerup", (ev) => {
+      if (!cropPointerActive) return;
+      cropPointerActive = false;
+      img.style.cursor = "grab";
+      try { img.releasePointerCapture(ev.pointerId); } catch {}
+    });
+    window.addEventListener("pointercancel", () => {
+      cropPointerActive = false;
+      img.style.cursor = "grab";
+    });
+
+    // zoom por roda do mouse sobre a máscara
+    wrap.addEventListener("wheel", (ev) => {
+      ev.preventDefault();
+      const delta = ev.deltaY > 0 ? 0.9 : 1.1;
+      const next = Math.min(4, Math.max(1, (cropZoom || 1) * delta));
+      if (Math.abs(next - (cropZoom || 1)) < 0.001) return;
+      cropZoom = next;
+      if (zoomIn) zoomIn.value = Math.round(cropZoom * 100);
+      setCropTransform();
+    }, { passive: false });
+
+    // slider discreto de zoom
+    if (zoomIn) {
+      zoomIn.addEventListener("input", () => {
+        cropZoom = Number(zoomIn.value) / 100;
+        setCropTransform();
+      });
+    }
+
+    // pinça para zoom (dois dedos)
+    img.addEventListener("touchstart", (ev) => {
+      if (ev.touches.length === 2) {
+        lastPinchDist = pinchDist(ev.touches);
+      }
+    }, { passive: false });
+    img.addEventListener("touchmove", (ev) => {
+      if (ev.touches.length === 2 && lastPinchDist) {
+        const dist = pinchDist(ev.touches);
+        const ratio = dist / lastPinchDist;
+        lastPinchDist = dist;
+        const next = Math.min(4, Math.max(1, (cropZoom || 1) * ratio));
+        cropZoom = next;
+        if (zoomIn) zoomIn.value = Math.round(cropZoom * 100);
+        setCropTransform();
+        ev.preventDefault();
+      }
+    }, { passive: false });
+
+    if (btnReset) {
+      btnReset.addEventListener("click", () => {
+        cropFocalX = 0.5; cropFocalY = 0.5; cropZoom = 1;
+        if (zoomIn) zoomIn.value = 100;
+        setCropTransform();
+      });
+    }
+
+    function pinchDist(touches) {
+      const dx = touches[0].clientX - touches[1].clientX;
+      const dy = touches[0].clientY - touches[1].clientY;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    if (btnSave) {
+      btnSave.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        finishCrop();
+        dlg.close();
+      });
+    }
+    if (btnCancel) btnCancel.addEventListener("click", () => dlg.close());
+    if (btnClose) btnClose.addEventListener("click", () => dlg.close());
+    dlg.addEventListener("close", () => { cropActive = false; });
   }
 
   function saveProfile(event) {
@@ -1931,61 +2107,28 @@
     safe("profileAvatarFile")?.addEventListener("change", async ev => {
       try {
         const result = await uploadImage(ev.target.files[0], "avatar");
-        draftAvatarKey = result.key;
-        draftAvatar = result.url;
-        draftAvatarFocalX = 0.5;
-        draftAvatarFocalY = 0.5;
-        draftAvatarZoom = 1;
-        const m = safe("profileFormMessage"); if (m) m.textContent = "";
-        syncDraftPreviews();
-        showCropControls("avatarCropControls", true);
-        setCropRangeValues("avatarFocalX", "avatarFocalY", "avatarZoom", 0.5, 0.5, 1);
+        openCropEditor("avatar", result.url, result.key, 0.5, 0.5, 1);
+        ev.target.value = "";
       } catch (err) { showImageError(err.message); ev.target.value = ""; }
     });
     safe("profileBannerFile")?.addEventListener("change", async ev => {
       try {
         const result = await uploadImage(ev.target.files[0], "banner");
-        draftBannerKey = result.key;
-        draftBanner = result.url;
-        draftBannerFocalX = 0.5;
-        draftBannerFocalY = 0.5;
-        draftBannerZoom = 1;
-        const m = safe("profileFormMessage"); if (m) m.textContent = "";
-        syncDraftPreviews();
-        showCropControls("bannerCropControls", true);
-        setCropRangeValues("bannerFocalX", "bannerFocalY", "bannerZoom", 0.5, 0.5, 1);
+        openCropEditor("banner", result.url, result.key, 0.5, 0.5, 1);
+        ev.target.value = "";
       } catch (err) { showImageError(err.message); ev.target.value = ""; }
     });
     safe("profileRemoveAvatar")?.addEventListener("click", () => {
       draftAvatarKey = ""; draftAvatar = "";
       draftAvatarFocalX = 0.5; draftAvatarFocalY = 0.5; draftAvatarZoom = 1;
       const i = safe("profileAvatarFile"); if (i) i.value = "";
-      showCropControls("avatarCropControls", false);
-      setCropRangeValues("avatarFocalX", "avatarFocalY", "avatarZoom", 0.5, 0.5, 1);
       syncDraftPreviews();
     });
     safe("profileRemoveBanner")?.addEventListener("click", () => {
       draftBannerKey = ""; draftBanner = "";
       draftBannerFocalX = 0.5; draftBannerFocalY = 0.5; draftBannerZoom = 1;
       const i = safe("profileBannerFile"); if (i) i.value = "";
-      showCropControls("bannerCropControls", false);
-      setCropRangeValues("bannerFocalX", "bannerFocalY", "bannerZoom", 0.5, 0.5, 1);
       syncDraftPreviews();
-    });
-
-    ["avatarFocalX","avatarFocalY","avatarZoom"].forEach(id => {
-      safe(id)?.addEventListener("input", () => {
-        const v = getCropRangeValues("avatarFocalX", "avatarFocalY", "avatarZoom");
-        draftAvatarFocalX = v.focalX; draftAvatarFocalY = v.focalY; draftAvatarZoom = v.zoom;
-        applyCropPreview("profilePreviewAvatar", draftAvatarFocalX, draftAvatarFocalY, draftAvatarZoom);
-      });
-    });
-    ["bannerFocalX","bannerFocalY","bannerZoom"].forEach(id => {
-      safe(id)?.addEventListener("input", () => {
-        const v = getCropRangeValues("bannerFocalX", "bannerFocalY", "bannerZoom");
-        draftBannerFocalX = v.focalX; draftBannerFocalY = v.focalY; draftBannerZoom = v.zoom;
-        applyCropPreview("profilePreviewBanner", draftBannerFocalX, draftBannerFocalY, draftBannerZoom);
-      });
     });
 
     safe("savePrivacySettings")?.addEventListener("click", savePrivacy);

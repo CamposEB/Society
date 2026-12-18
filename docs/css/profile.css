@@ -1265,20 +1265,62 @@ html[data-perf="lite"] :is(.profile-card,.profile-preview-card):is(
   [data-frame="sakura-veil"]
 )::before { display: none; }
 
-/* ═══ CONTROLES DE ENQUADRAMENTO (crop) ═══ */
-.profile-crop-controls {
-  margin: 8px 0 0; padding: 10px 12px; border: 1px dashed rgba(140,155,210,.25);
-  border-radius: 10px; background: rgba(255,255,255,.04); display: grid; gap: 8px;
+/* ═══ EDITOR DE ENQUADRAMENTO (drag-to-reposition + zoom) ═══ */
+.image-crop-editor {
+  width: min(640px, 92vw);
+  max-height: 90vh;
+  padding: 0; border: 1px solid rgba(140,155,210,.25); border-radius: 16px;
+  background: #0d1224; color: #eef1fa;
+  box-shadow: 0 30px 80px -20px rgba(0,0,0,.85);
 }
-.profile-crop-controls label { display: flex; align-items: center; gap: 10px; color: #c4cbe0; font-size: .82rem; font-weight: 600; }
-.profile-crop-controls span { display: flex; align-items: center; gap: 6px; font-size: .72rem; color: var(--pf-mute); }
-.profile-crop-controls input[type=range] { flex: 1; min-width: 0; height: 6px; -webkit-appearance: none; appearance: none; background: rgba(255,255,255,.12); border-radius: 3px; outline: none; }
-.profile-crop-controls input[type=range]::-webkit-slider-thumb {
-  -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--profile-accent, #7c5cff);
-  cursor: pointer; box-shadow: 0 0 8px var(--profile-accent, #7c5cff);
+.image-crop-editor::backdrop { background: rgba(4,7,16,.7); backdrop-filter: blur(4px); }
+.image-crop-editor[open] { display: flex; flex-direction: column; }
+
+.image-crop-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 20px 8px; border-bottom: 1px solid rgba(140,155,210,.12); }
+.image-crop-header h2 { margin: 0; font-size: 1.15rem; }
+.image-crop-header .image-crop-kind { margin-top: 4px; font-size: .78rem; color: #9aa3b8; }
+.profile-icon-button { width: 36px; height: 36px; border-radius: 10px; border: 1px solid rgba(140,155,210,.2); background: rgba(255,255,255,.05); color: #c4cbe0; font: inherit; font-size: 1.1rem; cursor: pointer; }
+.profile-icon-button:hover { background: rgba(255,255,255,.1); border-color: var(--profile-accent, #7c5cff); }
+
+.image-crop-body { display: grid; gap: 14px; padding: 18px 20px; flex: 1; overflow: hidden; }
+.image-crop-mask-wrap {
+  position: relative; overflow: hidden; background: #0a0e1a;
+  border: 1px solid rgba(140,155,210,.15);
+  aspect-ratio: 1 / 1;
+}
+.image-crop-mask-wrap[data-kind="banner"] { aspect-ratio: 16 / 6; }
+.image-crop-mask {
+  position: relative; width: 100%; height: 100%; overflow: hidden;
+  border-radius: 50%;
+}
+.image-crop-mask-wrap[data-kind="banner"] .image-crop-mask { border-radius: 10px; }
+.image-crop-mask img {
+  position: absolute; top: 50%; left: 50%;
+  width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%;
+  display: block; transform-origin: center; transform: translate(-50%, -50%) scale(1);
+  will-change: transform, object-position;
+  cursor: grab;
+}
+.image-crop-mask img:active { cursor: grabbing; }
+
+.image-crop-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.image-crop-controls label { font-size: .82rem; color: #c4cbe0; font-weight: 600; margin: 0; }
+.image-crop-controls input[type=range] { flex: 0 0 140px; height: 6px; -webkit-appearance: none; appearance: none; background: rgba(255,255,255,.12); border-radius: 3px; outline: none; }
+.image-crop-controls input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--profile-accent, #7c5cff); cursor: pointer;
+}
+.image-crop-controls output { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 44px; text-align: right; color: #eef1fa; }
+.image-crop-hint { margin: 0; font-size: .76rem; color: #8e98b4; text-align: center; }
+
+.image-crop-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 20px 18px; border-top: 1px solid rgba(140,155,210,.12); }
+
+@media (max-width: 640px) {
+  .image-crop-editor { width: 100vw; max-height: 100vh; border-radius: 0; border: 0; height: 100dvh; }
+  .image-crop-header, .image-crop-body, .image-crop-footer { padding-left: 16px; padding-right: 16px; }
+  .image-crop-mask-wrap { aspect-ratio: 1 / 1; }
 }
 
-/* Imagem com enquadramento (ponto focal + zoom) no preview do editor */
+/* Manter aplicação de focal/zoom em pré-visualizações existentes */
 .profile-crop-preview {
   position: relative; overflow: hidden; border-radius: inherit; background: #0a0e1a;
 }

@@ -162,24 +162,6 @@
             </label>
             <button id="profileRemoveAvatar" class="profile-subtle-button" type="button">Remover foto</button>
             <button id="profileRemoveBanner" class="profile-subtle-button" type="button">Remover banner</button>
-            <div id="avatarCropControls" class="profile-crop-controls" hidden>
-              <label>Enquadramento da foto
-                <span>X <input type="range" id="avatarFocalX" min="0" max="100" value="50"></span>
-                <span>Y <input type="range" id="avatarFocalY" min="0" max="100" value="50"></span>
-              </label>
-              <label>Zoom
-                <input type="range" id="avatarZoom" min="100" max="300" value="100">
-              </label>
-            </div>
-            <div id="bannerCropControls" class="profile-crop-controls" hidden>
-              <label>Enquadramento do banner
-                <span>X <input type="range" id="bannerFocalX" min="0" max="100" value="50"></span>
-                <span>Y <input type="range" id="bannerFocalY" min="0" max="100" value="50"></span>
-              </label>
-              <label>Zoom
-                <input type="range" id="bannerZoom" min="100" max="300" value="100">
-              </label>
-            </div>
             <label>Nome de exibição
               <input id="profileDisplayNameInput" maxlength="28" required>
             </label>
@@ -512,6 +494,42 @@
       <footer class="profile-dialog-actions">
         <button id="profileCancelButton" class="profile-subtle-button" type="button">Cancelar</button>
         <button id="pSave" class="profile-primary" type="submit">Salvar alterações</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ═══ EDITOR DE ENQUADRAMENTO (drag-to-reposition + zoom) ═══ -->
+  <dialog id="imageCropEditor" class="image-crop-editor" aria-labelledby="imageCropEditorTitle">
+    <form id="imageCropForm" method="dialog">
+      <header class="image-crop-header">
+        <div>
+          <p class="profile-eyebrow">ENQUADRAMENTO</p>
+          <h2 id="imageCropEditorTitle">Ajuste a foto</h2>
+          <span id="imageCropKindLabel" class="image-crop-kind">Foto de perfil</span>
+        </div>
+        <button type="button" id="imageCropClose" class="profile-icon-button" aria-label="Fechar">✕</button>
+      </header>
+
+      <div class="image-crop-body">
+        <div class="image-crop-mask-wrap" id="imageCropMaskWrap">
+          <div class="image-crop-mask" id="imageCropMask">
+            <img id="imageCropImage" alt="" draggable="false">
+          </div>
+        </div>
+
+        <div class="image-crop-controls">
+          <label>Zoom
+            <input type="range" id="imageCropZoom" min="100" max="400" value="100">
+            <output id="imageCropZoomValue">100%</output>
+          </label>
+          <button type="button" id="imageCropReset" class="profile-subtle-button">Redefinir</button>
+        </div>
+        <p class="image-crop-hint">Arraste para reposicionar · roda do mouse / pinça para zoom</p>
+      </div>
+
+      <footer class="image-crop-footer">
+        <button type="button" id="imageCropCancel" class="profile-subtle-button">Cancelar</button>
+        <button id="imageCropSave" class="profile-primary" type="submit">Salvar enquadramento</button>
       </footer>
     </form>
   </dialog>
