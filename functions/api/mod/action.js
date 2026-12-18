@@ -7,6 +7,8 @@ import { text, optionalText } from "../../_lib/validate.js";
 import { requireUser, isModOrAbove } from "../../_lib/session.js";
 import { requireDb, getUserById, getUserByNick, nowSec, uuid } from "../../_lib/db.js";
 import { requireBuild } from "../../_lib/builds.js";
+import { creditCoins, debitCoins, clawbackCoins, COIN_REWARDS } from "../../_lib/coins.js";
+import { getMetaEntry, validateMetaEdit } from "../../_lib/meta.js";
 
 const ROLE_RANK = { user: 0, mod: 1, admin: 2, dev: 3 };
 const BUILD_ACTIONS = {
@@ -14,7 +16,7 @@ const BUILD_ACTIONS = {
   reject: "rejected",
   hide: "hidden",
 };
-const ALL_ACTIONS = [...Object.keys(BUILD_ACTIONS), "mute", "ban", "unban", "set_role", "resolve_report", "dismiss_report"];
+const ALL_ACTIONS = [...Object.keys(BUILD_ACTIONS), "mute", "ban", "unban", "set_role", "resolve_report", "dismiss_report", "adjust_coins", "clawback_coins", "approve_meta", "hide_meta", "edit_meta"];
 
 function assertCanTargetUser(actor, target) {
   if (actor.id === target.id) {
@@ -74,6 +76,7 @@ export async function onRequestPost(context) {
       ).bind(status, actor.id, now, type, id));
     };
 
+    let approvedBuildReward = null;
     if (action in BUILD_ACTIONS) {
       if (targetType !== "build") throw new ApiError("Esta ação vale para builds (target_type = build).");
       const build = await requireBuild(db, targetId);
@@ -83,6 +86,9 @@ export async function onRequestPost(context) {
       resolveReportsFor("build", build.id, "resolved");
       logAction("build", build.id);
       result = { ...result, target_type: "build", target_id: build.id, status };
+      if (action === "approve" && build.status !== "approved") {
+        approvedBuildReward = { authorId: build.author_id, buildId: build.id };
+      }
     } else if (["mute", "ban", "unban", "set_role"].includes(action)) {
       if (targetType !== "user") throw new ApiError("Esta ação vale para usuários (target_type = user).");
       const target = (await getUserById(db, targetId)) || (await getUserByNick(db, targetId));
@@ -117,6 +123,87 @@ export async function onRequestPost(context) {
       }
       resolveReportsFor("user", target.id, "resolved");
       logAction("user", target.id);
+    } else if (["adjust_coins", "clawback_coins"].includes(action)) {
+      if (targetType !== "user") throw new ApiError("Esta ação vale para usuários (target_type = user).");
+      if (!note || note.length < 3) throw new ApiError("Informe o motivo do ajuste de moedas (mínimo 3 caracteres).");
+      const amount = Number(body.amount);
+      if (!Number.isInteger(amount) || amount === 0 || Math.abs(amount) > 1000000) {
+        throw new ApiError("Valor de moedas inválido.");
+      }
+      const target = (await getUserById(db, targetId)) || (await getUserByNick(db, targetId));
+      if (!target) throw new ApiError("Usuário não encontrado.", 404);
+      assertCanTargetUser(actor, target);
+      const idempotencyKey = body.idempotency_key ? String(body.idempotency_key) : null;
+
+      let coinResult;
+      if (action === "adjust_coins") {
+        if (!["admin", "dev"].includes(actor.role)) {
+          throw new ApiError("Só admin ou dev pode ajustar moedas manualmente.", 403);
+        }
+        if (amount > 0) {
+          coinResult = await creditCoins(db, target.id, amount, {
+            reason: "admin_adjust", actorId: actor.id, note,
+            applyDailyCap: false, idempotencyKey,
+          });
+          if (!coinResult.applied && coinResult.reason === "banned") {
+            throw new ApiError("Conta suspensa não pode receber moedas.");
+          }
+        } else {
+          coinResult = await debitCoins(db, target.id, Math.abs(amount), {
+            reason: "admin_adjust", actorId: actor.id, note, idempotencyKey,
+          });
+          if (!coinResult.applied && coinResult.reason === "insufficient") {
+            throw new ApiError("Saldo insuficiente para este ajuste.", 400);
+          }
+        }
+      } else {
+        if (amount < 0) throw new ApiError("Valor de estorno inválido.");
+        coinResult = await clawbackCoins(db, target.id, amount, {
+          actorId: actor.id, note, idempotencyKey, sourceType: "moderation", sourceId: target.id,
+        });
+      }
+      logAction("user", target.id);
+      result = {
+        ...result, target_type: "user", target_id: target.id,
+        applied: coinResult.applied, amount: coinResult.amount,
+        balance: coinResult.balance, reason: coinResult.reason,
+      };
+    } else if (["approve_meta", "hide_meta", "edit_meta"].includes(action)) {
+      if (targetType !== "meta") throw new ApiError("Esta ação vale para sugestões de meta (target_type = meta).");
+      const entry = await getMetaEntry(db, targetId);
+      if (!entry) throw new ApiError("Sugestão não encontrada.", 404);
+
+      if (action === "approve_meta") {
+        statements.push(db.prepare("UPDATE meta_entries SET status = 'approved', updated_at = ? WHERE id = ?")
+          .bind(now, entry.id));
+        logAction("meta", entry.id);
+        result = { ...result, target_type: "meta", target_id: entry.id, status: "approved" };
+        await db.batch(statements.splice(0));
+        if (entry.author_id && entry.status !== "approved") {
+          await creditCoins(db, entry.author_id, COIN_REWARDS.metaApproved, {
+            reason: "meta_approved", sourceType: "meta_entry", sourceId: entry.id,
+            idempotencyKey: `meta_approved:${entry.id}`,
+          });
+        }
+        return json(result);
+      }
+      if (action === "hide_meta") {
+        statements.push(db.prepare("UPDATE meta_entries SET status = 'hidden', updated_at = ? WHERE id = ?")
+          .bind(now, entry.id));
+        logAction("meta", entry.id);
+        result = { ...result, target_type: "meta", target_id: entry.id, status: "hidden" };
+      } else {
+        const fields = validateMetaEdit(body);
+        if (!Object.keys(fields).length) throw new ApiError("Envie tier, patch ou nota para editar.");
+        const sets = [];
+        const values = [];
+        for (const [key, value] of Object.entries(fields)) { sets.push(`${key} = ?`); values.push(value); }
+        sets.push("updated_at = ?");
+        values.push(now, entry.id);
+        statements.push(db.prepare(`UPDATE meta_entries SET ${sets.join(", ")} WHERE id = ?`).bind(...values));
+        logAction("meta", entry.id);
+        result = { ...result, target_type: "meta", target_id: entry.id, status: entry.status };
+      }
     } else if (["resolve_report", "dismiss_report"].includes(action)) {
       if (targetType !== "report") throw new ApiError("Esta ação vale para denúncias (target_type = report).");
       const report = await db.prepare("SELECT * FROM reports WHERE id = ?").bind(targetId).first();
@@ -129,6 +216,12 @@ export async function onRequestPost(context) {
     }
 
     await db.batch(statements);
+    if (approvedBuildReward) {
+      await creditCoins(db, approvedBuildReward.authorId, COIN_REWARDS.buildApproved, {
+        reason: "build_approved", sourceType: "build", sourceId: approvedBuildReward.buildId,
+        idempotencyKey: `build_approved:${approvedBuildReward.buildId}`,
+      });
+    }
     return json(result);
   } catch (e) {
     return errorResponse(e);

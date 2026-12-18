@@ -84,6 +84,51 @@ docs/ entrar.html esqueci-senha.html redefinir-senha.html perfil.html comunidade
 wrangler.toml  .dev.vars.example
 ```
 
+---
+
+## Fase 2 — site completo sem lobby/chat (branch `relancamento-cloudflare`)
+
+Sem lobby, sem chat/DM e sem LFG. Entram: perfil completo com cosméticos, moedas e loja, meta por rota editável, quiz diário, torneios mata-mata e ranking. O login com Google segue **dormente** (código pronto, sem credenciais); o caminho ativo é **Discord + email/usuário e senha**.
+
+```bash
+npx wrangler d1 migrations apply society --local   # aplica 0001 + 0002
+node scripts/seed-fase2.mjs                        # só local: loja, quiz, meta inicial e torneio de exemplo
+node scripts/test-local.mjs                        # regressão completa (fases 1 + 2)
+```
+
+### Valores de recompensa e tetos (constantes em `functions/_lib/coins.js`)
+
+| Fonte | Valor | Teto/idempotência |
+|---|---|---|
+| Quiz | 10 moedas/acért | máx. 50/dia no quiz; chave `quiz:<user>:<data-SP>` |
+| Build aprovada | 25 | 1x por build (`build_approved:<id>`) |
+| Marcos de curtidas (10/25/50) | 15/30/60 | 1x por marco (`build_likes:<id>:<marco>`) |
+| Sugestão de meta aprovada | 15 | 1x (`meta_approved:<id>`) |
+| Torneio | prêmio do torneio ao campeão (`prize_coins`) | 1x (`tournament:<id>:champion`); **vice sem prêmio nesta fase** |
+| Bônus diário de login | **desativado (0)** | — |
+| **Teto diário total** | **200 moedas/dia** | exceto `admin_adjust` e prêmio de torneio |
+
+Toda movimentação vai para `coin_ledger` (imutável) junto com o ajuste em `users.coins`. Sem transferência entre usuários, sem compra com dinheiro real, sem saque. Conta banida não ganha nem gasta. Estorno (`clawback`, mod+) limita ao saldo — nunca negativo. Ajuste manual só admin/dev, com motivo obrigatório e `actor_id`.
+
+### Decisões da fase 2
+
+- **Chave de torneio:** seeds pela ordem de inscrição (desempate por `rowid` quando várias inscrições caem no mesmo segundo); cabeça de chave enfrenta o último; bye avança automaticamente.
+- **Resultado:** um jogador lança (`reported`) e o adversário confirma; mod/admin confirma direto ou corrige com `override` (registrado). Final encerrada **não** reabre pela API.
+- **Ranking do quiz:** `day` = acertos de hoje; `week` = soma dos últimos 7 dias (fuso SP); `all` = soma geral. Sem ranking por saldo.
+- **Silenciado (muted):** não publica build, não sugere meta e não se inscreve em torneio; pode responder o quiz e votar no meta.
+- **Build editada** (herói/itens) volta para `pending` **sem** clawback automático; se houve fraude, a moderação estorna manualmente (`clawback_coins`).
+- **Meta inicial:** `scripts/seed-fase2.mjs` importa `conteudo/meta.json` como indicações aprovadas sem autor, mantendo os contadores legados de úteis/não concordo. Os dados são de **out/2026, patch S42** — revise se o patch continua atual antes de usar em produção. Votos novos ajustam os contadores incrementalmente.
+- **Perguntas do quiz:** CRUD pela API de moderação (`POST/PATCH /api/mod/quiz-questions`); o seed traz 7 perguntas de exemplo (do quiz estático atual) **marcadas para revisão**.
+- **Gerador estático:** `build-estatico/montar_site.py` foi atualizado (PAGES, sidebar com Comunidade/Loja/Torneios/Ranking, símbolos gift/medal, cópia de `social.js/meta-api.js/quiz-api.js/heroi-builds-link.js` de `docs/js`, links da Rei dos Coins injetados em home/builds e cache v4). Ao regenerar, as páginas geradas continuam com a navegação nova; `loja.html`, `torneios.html`, `ranking.html` e as páginas da comunidade **não** são geradas por ele (ficam como estão em `docs/`).
+
+### O que falta revisar/configurar (fase 2)
+
+- Perguntas do quiz de exemplo → revisar/substituir pelas oficiais pela moderação.
+- Itens e preços da loja de exemplo → ajustar nomes/preços (efeitos são só CSS, sem arte da Moonton).
+- Meta inicial do `conteudo/meta.json` (patch S42, dados de out/2026) → conferir o patch atual.
+- Prêmio padrão dos torneios → definir por torneio na criação (o de exemplo é 100).
+- Link oficial da Rei dos Coins (placeholder único da fase 1, em `docs/js/social.js`).
+
 ### Promover-se a admin
 
 Dev local: edite `scripts/promover-admin-local.sql` com seu nick de teste e rode

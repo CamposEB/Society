@@ -15,8 +15,15 @@ import comunidade  # noqa: E402
 PAGES = {
     "home": "index.html", "heroes": "herois.html", "hero": "heroi.html",
     "meta": "meta.html", "builds": "builds.html", "tools": "tools.html",
-    "guide": "guide.html", "quiz": "quiz.html"
+    "guide": "guide.html", "quiz": "quiz.html",
+    "community": "comunidade.html", "shop": "loja.html",
+    "tournaments": "torneios.html", "ranking": "ranking.html"
 }
+
+# Símbolos extras da navegação da fase 2 (o sprite antigo não os tem).
+EXTRA_SPRITE = ("""<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">"""
+                """<symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 10h16v11H4zM12 10v11M12 10c-3.5 0-5-1.2-5-2.8S8.6 4.6 10 5.6C11 6.5 12 10 12 10zm0 0c3.5 0 5-1.2 5-2.8S15.4 4.6 14 5.6C13 6.5 12 10 12 10z"/></symbol>"""
+                """<symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M8.6 13.4 7 21l5-2.6L17 21l-1.6-7.6"/></symbol></svg>""")
 
 CSS_FORA = {
     "login.css", "admin-v2.css", "moderation.css", "lfg.css", "profile.css",
@@ -73,7 +80,7 @@ TOPBAR = """<header id="topbar" class="tb">
   </a>
 </header>"""
 
-ATIVA = {"home": "home", "heroes": "heroes", "hero": "heroes", "meta": "meta", "builds": "builds", "tools": "tools", "guide": "guide", "quiz": "quiz"}
+ATIVA = {"home": "home", "heroes": "heroes", "hero": "heroes", "meta": "meta", "builds": "builds", "tools": "tools", "guide": "guide", "quiz": "quiz", "community": "community", "shop": "shop", "tournaments": "tournaments", "ranking": "ranking"}
 
 def sidebar(tab):
     ativo = ATIVA.get(tab, tab)
@@ -100,6 +107,7 @@ def sidebar(tab):
     <div class="nav-group">
       <span class="nav-group-label">COMUNIDADE</span>
       {item("home", "home", "Início", "Sua página inicial")}
+      {item("community", "chat", "Comunidade", "Builds dos jogadores")}
     </div>
     <div class="nav-group">
       <span class="nav-group-label">JOGO</span>
@@ -112,6 +120,9 @@ def sidebar(tab):
       <span class="nav-group-label">MAIS</span>
       {item("tools", "percent", "Ferramentas", "Win rate e treino de caçar")}
       {item("quiz", "help", "Quiz", "Teste seu conhecimento")}
+      {item("shop", "gift", "Loja", "Cosméticos do perfil")}
+      {item("tournaments", "trophy", "Torneios", "Mata-mata da comunidade")}
+      {item("ranking", "medal", "Ranking", "Builds, quiz e campeões")}
     </div>
   </nav>
 </aside>
@@ -219,7 +230,7 @@ def gerar_arquivos_pwa(OUT):
     (OUT / "manifest.json").write_text(json.dumps(manifest_data, indent=2), encoding="utf-8")
 
     # 2. Service Worker (sw.js) corrigido
-    sw_code = """const CACHE_NAME = 'society-mlbb-v2'; // Atualize a versão para forçar o recache
+    sw_code = """const CACHE_NAME = 'society-mlbb-v4'; // Atualize a versão para forçar o recache
 const ASSETS = [
   './',
   './css/static.css',
@@ -345,6 +356,12 @@ def main():
     # 7. Copiar scripts estáticos próprios
     for nome in ("heroi-page.js", "shell.js", "guide.js", "quiz.js"):
         shutil.copy2(AQUI / nome, OUT / "js" / nome)
+
+    # 7b. Scripts da comunidade/fase 2 (fonte em docs/js, mantidos à mão)
+    for nome in ("social.js", "meta-api.js", "quiz-api.js", "heroi-builds-link.js"):
+        fonte = AQUI.parent / "docs" / "js" / nome
+        if fonte.exists():
+            shutil.copy2(fonte, OUT / "js" / nome)
     
     # 8. Copiar CSS estático próprio
     shutil.copy2(AQUI / "static.css", OUT / "css" / "static.css")
@@ -377,9 +394,23 @@ def main():
 
     # 11. Função geradora de páginas
     def pagina(arq, titulo, tab, conteudo, scripts):
+        # Links discretos da fase 1/2 que vivem no conteúdo gerado:
+        # - builds: comunidade + Rei dos Coins logo após o aviso inicial
+        # - home: Rei dos Coins no rodapé, antes da nota de fã
+        if arq == "builds.html" and "</aside>" in conteudo:
+            conteudo = conteudo.replace("</aside>", """</aside>
+  <p style="margin:0 0 14px;font-size:.9rem">
+    <a href="comunidade.html" style="color:var(--accent);font-weight:700">Ver builds da comunidade →</a>
+    ·
+    <a data-rei-dos-coins href="https://exemplo.invalid/rei-dos-coins?utm_source=society&utm_medium=site" target="_blank" rel="sponsored noopener" style="color:var(--accent);font-weight:700">Recarregar diamantes</a>
+  </p>""", 1)
+        if arq == "index.html" and 'class="home-unofficial-note"' in conteudo:
+            conteudo = conteudo.replace('<p class="home-unofficial-note">',
+                """<a data-rei-dos-coins href="https://exemplo.invalid/rei-dos-coins?utm_source=society&utm_medium=site" target="_blank" rel="sponsored noopener" class="home-button-secondary" style="display:inline-flex;align-items:center;text-decoration:none;">Recarregar diamantes</a>
+  <p class="home-unofficial-note">""", 1)
         tags = "\n".join(f'<script src="js/{s}"></script>' for s in scripts)
         html = (PAGINA.replace("@@TITULO@@", titulo).replace("@@CSS@@", css)
-                .replace("@@SPRITE@@", sprite).replace("@@TOPBAR@@", TOPBAR).replace("@@SIDEBAR@@", sidebar(tab))
+                .replace("@@SPRITE@@", sprite + EXTRA_SPRITE).replace("@@TOPBAR@@", TOPBAR).replace("@@SIDEBAR@@", sidebar(tab))
                 .replace("@@TAB@@", tab).replace("@@CONTEUDO@@", conteudo)
                 .replace("@@SCRIPTS@@", tags))
         (OUT / arq).write_text(html, encoding="utf-8")
@@ -395,19 +426,19 @@ def main():
     base = ["hero-catalog.js", "hero-official.js"]
     com = ["community-static.js"]
     
-    pagina("index.html", "Início", "home", view("home.html"), base + com + ["shell.js"])
-    pagina("meta.html", "Meta por rota", "meta", view("meta.html"), base + com + ["shell.js"])
-    pagina("builds.html", "Builds", "builds", view("builds.html"), base + com + ["shell.js"])
-    pagina("herois.html", "Heróis", "heroes", view("heroes.html"), base + ["heroes-catalog.js", "shell.js"])
+    pagina("index.html", "Início", "home", view("home.html"), base + com + ["shell.js", "social.js"])
+    pagina("meta.html", "Meta por rota", "meta", view("meta.html"), base + com + ["shell.js", "social.js", "meta-api.js"])
+    pagina("builds.html", "Builds", "builds", view("builds.html"), base + com + ["shell.js", "social.js"])
+    pagina("herois.html", "Heróis", "heroes", view("heroes.html"), base + ["heroes-catalog.js", "shell.js", "social.js"])
     pagina("heroi.html", "Herói", "hero", '<main class="hero-page"><div id="heroPage"></div></main>',
-           base + ["shell.js", "heroi-page.js"])
-    
-    tools_conteudo = '<div id="toolsContent" class="tools-page">' + view("tools.html") + '</div>'
-    pagina("tools.html", "Ferramentas", "tools", tools_conteudo, ["tools.js", "retri-trainer.js", "shell.js"])
+           base + ["shell.js", "heroi-page.js", "social.js", "heroi-builds-link.js"])
 
-    pagina("guide.html", "Guia", "guide", view("guide.html"), ["guide.js", "shell.js"])
-    
-    pagina("quiz.html", "Quiz", "quiz", view("quiz.html"), ["quiz.js", "shell.js"])
+    tools_conteudo = '<div id="toolsContent" class="tools-page">' + view("tools.html") + '</div>'
+    pagina("tools.html", "Ferramentas", "tools", tools_conteudo, ["tools.js", "retri-trainer.js", "shell.js", "social.js"])
+
+    pagina("guide.html", "Guia", "guide", view("guide.html"), ["guide.js", "shell.js", "social.js"])
+
+    pagina("quiz.html", "Quiz", "quiz", view("quiz.html"), ["quiz.js", "shell.js", "social.js", "quiz-api.js"])
 
     print(f"Site montado em {OUT}/")
     print("Páginas: " + ", ".join(PAGES.values()))

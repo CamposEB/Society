@@ -1,0 +1,107 @@
+(function () {
+  'use strict';
+  var S = window.SocietySocial;
+  var grid = document.getElementById('shopGrid');
+  var msgEl = document.getElementById('lojaMsg');
+  var saldoEl = document.getElementById('saldoLoja');
+  var usuario = null;
+
+  function el(tag, texto, cls) {
+    var n = document.createElement(tag);
+    if (texto != null) n.textContent = texto;
+    if (cls) n.className = cls;
+    return n;
+  }
+
+  function preview(item) {
+    var box = el('div', null, 'shop-preview');
+    var rotulos = { frame: 'Moldura', banner: 'Banner', title: 'Título', badge: 'Emblema' };
+    if (item.slot === 'banner') {
+      box.className = 'shop-preview slot-banner ' + (item.css_class || '');
+      box.textContent = item.name;
+    } else if (item.slot === 'frame') {
+      var circ = el('span', 'S', 'avatar ' + (item.css_class || ''));
+      circ.style.width = '46px';
+      circ.style.height = '46px';
+      box.appendChild(circ);
+      box.appendChild(document.createTextNode(' ' + item.name));
+    } else if (item.slot === 'badge') {
+      box.appendChild(el('span', item.name, 'chip gold ' + (item.css_class || '')));
+    } else {
+      var t = el('span', item.name, (item.css_class || ''));
+      box.appendChild(t);
+    }
+    box.setAttribute('aria-label', rotulos[item.slot] + ': ' + item.name);
+    return box;
+  }
+
+  async function acao(item, tipo) {
+    S.msg(msgEl, tipo === 'buy' ? 'Processando compra...' : 'Atualizando...', '');
+    try {
+      if (tipo === 'buy') {
+        await S.api('/api/shop/buy', { method: 'POST', body: { item_id: item.id } });
+        S.msg(msgEl, item.name + ' é seu! Equipe no seu perfil ou aqui mesmo.', 'ok');
+      } else {
+        await S.api('/api/me/items', {
+          method: 'POST',
+          body: { slot: item.slot, item_id: item.equipped ? null : item.id },
+        });
+        S.msg(msgEl, item.equipped ? item.name + ' desequipada.' : item.name + ' equipada!', 'ok');
+      }
+      carregar();
+    } catch (err) {
+      S.msg(msgEl, err.message, 'erro');
+    }
+  }
+
+  function cartao(item) {
+    var card = el('article', null, 'shop-item');
+    card.appendChild(preview(item));
+    card.appendChild(el('h3', item.name));
+    if (item.description) card.appendChild(el('p', item.description));
+    var rodape = el('div', null, 'build-actions');
+    rodape.appendChild(el('span', item.price_coins === 0 ? 'Grátis' : item.price_coins + ' moedas', 'shop-price'));
+    if (!usuario) {
+      var entrar = el('a', 'Entrar para comprar', 'btn btn-outline btn-small');
+      entrar.href = 'entrar.html';
+      rodape.appendChild(entrar);
+    } else if (!item.owned) {
+      var comprar = el('button', 'Comprar', 'btn btn-gold btn-small');
+      comprar.type = 'button';
+      comprar.addEventListener('click', function () { acao(item, 'buy'); });
+      rodape.appendChild(comprar);
+    } else {
+      rodape.appendChild(el('span', 'Na sua coleção', 'chip green'));
+      var equipar = el('button', item.equipped ? 'Desequipar' : 'Equipar', 'btn btn-outline btn-small');
+      equipar.type = 'button';
+      equipar.addEventListener('click', function () { acao(item, 'equip'); });
+      rodape.appendChild(equipar);
+    }
+    card.appendChild(rodape);
+    return card;
+  }
+
+  async function carregar() {
+    grid.replaceChildren(el('p', 'Carregando a loja...', 'social-muted'));
+    try {
+      var data = await S.api('/api/shop');
+      grid.replaceChildren();
+      if (!data.items.length) {
+        grid.appendChild(el('p', 'A loja está vazia por enquanto. Volte em breve!', 'social-muted'));
+      }
+      data.items.forEach(function (item) { grid.appendChild(cartao(item)); });
+      saldoEl.textContent = usuario
+        ? 'Seu saldo: ' + (data.balance || 0) + ' moedas · Ganhe moedas no quiz, com builds aprovadas e vencendo torneios.'
+        : 'Entre para ver seu saldo e comprar. Moedas são ganhas jogando na comunidade (quiz, builds, meta e torneios).';
+    } catch (err) {
+      grid.replaceChildren();
+      S.msg(msgEl, err.message, 'erro');
+    }
+  }
+
+  S.me().then(function (user) {
+    usuario = user;
+    S.atualizarNav(user);
+    carregar();
+  });
+})();

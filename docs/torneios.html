@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torneios · Society MLBB</title>
+<meta name="description" content="Torneios mata-mata da comunidade Society MLBB: inscreva-se, veja a chave e acompanhe os campeões.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/social.css">
+</head>
+<body class="social-body">
+<header class="social-topbar">
+  <a class="social-brand" href="index.html"><span class="logo"><img src="img/logo.png" alt=""></span>Society <b>MLBB</b></a>
+  <nav class="social-nav" aria-label="Navegação principal">
+    <a href="index.html">Início</a>
+    <a href="herois.html">Heróis</a>
+    <a href="builds.html">Builds</a>
+    <a href="comunidade.html">Comunidade</a>
+    <a href="meta.html">Meta</a>
+    <a href="quiz.html">Quiz</a>
+    <a href="loja.html">Loja</a>
+    <a href="torneios.html" class="is-on">Torneios</a>
+    <a href="ranking.html">Ranking</a>
+    <a href="entrar.html" id="authNavLink">Entrar</a>
+  </nav>
+</header>
+
+<main class="social-wrap">
+  <section class="social-card" id="listaBox">
+    <h1 style="margin:0 0 6px">Torneios da comunidade</h1>
+    <p class="social-muted">Mata-mata simples, com prêmio em moedas cosméticas para o campeão.
+    A comunicação da partida (horário e lobby do jogo) é combinada fora do site, no Discord da comunidade — aqui só ficam chave e placares.</p>
+    <p class="social-msg" id="listaMsg" role="status"></p>
+  </section>
+
+  <section class="social-card" id="criarBox" hidden>
+    <h2 style="margin:0 0 10px">Criar torneio (moderação)</h2>
+    <form id="criarForm">
+      <div class="grid-2">
+        <label class="social-field">Título
+          <input name="title" required maxlength="120">
+        </label>
+        <label class="social-field">Prêmio ao campeão (moedas)
+          <input name="prize_coins" type="number" min="0" max="100000" value="0">
+        </label>
+        <label class="social-field">Vagas
+          <input name="max_entries" type="number" min="2" max="64" value="16">
+        </label>
+        <label class="social-field">Início (data e hora)
+          <input name="starts_at" type="datetime-local">
+        </label>
+      </div>
+      <label class="social-field">Descrição
+        <textarea name="description" maxlength="2000"></textarea>
+      </label>
+      <button class="btn btn-gold btn-small" type="submit">Criar rascunho</button>
+    </form>
+    <p class="social-msg" id="criarMsg" role="status"></p>
+  </section>
+
+  <div id="listaTorneios" class="t-grid" aria-live="polite"></div>
+
+  <section class="social-card" id="detalheBox" hidden>
+    <div id="detalheConteudo"></div>
+    <p class="social-msg" id="detalheMsg" role="status"></p>
+    <div class="social-links"><a href="torneios.html">← Todos os torneios</a></div>
+  </section>
+</main>
+
+<footer class="social-foot">
+  <a class="rei" data-rei-dos-coins href="https://exemplo.invalid/rei-dos-coins?utm_source=society&utm_medium=site">Recarregar diamantes</a>
+  · <a href="termos.html">Termos</a> · <a href="privacidade.html">Privacidade</a><br>
+  Projeto de fã, sem afiliação com a Moonton.
+</footer>
+
+<script src="js/social.js"></script>
+<script src="js/torneios.js"></script>
+</body>
+</html>

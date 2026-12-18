@@ -140,3 +140,55 @@ body.social-body{
 .legal ul{padding-left:20px}
 .pager{display:flex;gap:10px;align-items:center;justify-content:center;margin:16px 0}
 [hidden]{display:none!important}
+
+/* ---- Fase 2: cosméticos (classes vindas de shop_items.css_class) ---- */
+.avatar.has-frame{border:2px solid var(--accent);box-shadow:0 0 0 2px var(--bg),0 0 14px rgba(var(--accent-rgb),.45)}
+.cos-frame-dourado{border:2px solid var(--accent)!important;box-shadow:0 0 0 2px var(--bg),0 0 16px rgba(var(--accent-rgb),.55)}
+.cos-frame-rubi{border:2px solid #e5536b!important;box-shadow:0 0 0 2px var(--bg),0 0 14px rgba(229,83,107,.5)}
+.cos-frame-sombrio{border:2px solid #6b7280!important;box-shadow:0 0 0 2px var(--bg),0 0 12px rgba(160,170,190,.45)}
+.profile-banner{border-radius:var(--radius-lg);padding:20px 18px 14px;margin:-24px -24px 18px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,var(--surface-2),var(--surface))}
+.cos-banner-campeao{background:linear-gradient(120deg,#3a2d08,#17120a 55%,#0f1114);border-bottom:2px solid var(--accent)}
+.cos-banner-aurora{background:linear-gradient(120deg,#14342b,#0b1f2a 60%,#0f1114);border-bottom:2px solid #3ddc84}
+.cos-banner-real{background:linear-gradient(120deg,#2d1535,#171226 60%,#0f1114);border-bottom:2px solid #b388ff}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:14px 0}
+.stat-box{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;text-align:center}
+.stat-box b{display:block;font-size:1.25rem;color:var(--accent)}
+.stat-box span{font-size:.74rem;color:var(--text-muted)}
+.ledger-row{display:flex;justify-content:space-between;gap:12px;padding:8px 4px;border-bottom:1px solid var(--border);font-size:.86rem}
+.ledger-row .amt.pos{color:var(--success-text);font-weight:700}
+.ledger-row .amt.neg{color:var(--error-text);font-weight:700}
+.ledger-row small{color:var(--text-muted);display:block;font-size:.72rem}
+
+/* ---- Loja ---- */
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.shop-item{border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface-2);padding:16px;display:flex;flex-direction:column;gap:8px}
+.shop-item h3{margin:0;font-size:1rem}
+.shop-item p{margin:0;color:var(--text-muted);font-size:.82rem;line-height:1.45}
+.shop-preview{height:64px;border-radius:var(--radius-md);display:grid;place-items:center;background:var(--bg);border:1px solid var(--border);font-weight:800;color:var(--accent);letter-spacing:.04em;text-align:center;padding:6px}
+.shop-preview.slot-banner{color:var(--text)}
+.shop-price{font-weight:800;color:var(--accent)}
+
+/* ---- Ranking ---- */
+.rank-row{display:flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-2);padding:10px 14px;margin-bottom:8px}
+.rank-pos{font-weight:800;color:var(--accent);min-width:30px;text-align:center;font-size:1.05rem}
+.rank-row .grow{flex:1;min-width:0}
+.rank-row small{color:var(--text-muted);display:block}
+.rank-val{font-weight:800;color:var(--gold)}
+
+/* ---- Torneios ---- */
+.bracket-match{border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-2);padding:10px 12px;margin-bottom:8px;font-size:.88rem}
+.bracket-match .p{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.bracket-match .p.win{color:var(--accent);font-weight:800}
+.bracket-match .p.lose{color:var(--text-muted);text-decoration:line-through}
+.bracket-match small{color:var(--text-muted)}
+.t-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+
+/* ---- Meta/Quiz (API) ---- */
+.meta-api-card{border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface);padding:16px;margin-bottom:12px}
+.meta-api-card h3{margin:0 0 2px}
+.vote-btn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.api-quiz-box{border:1px solid rgba(var(--accent-rgb),.35);border-radius:var(--radius-lg);background:var(--surface);padding:18px;margin:0 auto 16px;max-width:880px}
+.api-quiz-opt{display:block;width:100%;text-align:left;background:var(--surface-2);color:var(--text);border:1px solid var(--border);margin-bottom:8px;min-height:44px}
+.api-quiz-opt[aria-pressed="true"]{background:rgba(var(--accent-rgb),.16);border-color:var(--accent);color:var(--accent)}
+.api-quiz-opt.correct{border-color:var(--positive);color:var(--success-text)}
+.api-quiz-opt.wrong{border-color:var(--danger);color:var(--error-text)}

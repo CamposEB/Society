@@ -3,6 +3,9 @@ import { json, errorResponse, ApiError } from "../../_lib/respond.js";
 import { requireUser, isModOrAbove } from "../../_lib/session.js";
 import { requireDb, getUserById } from "../../_lib/db.js";
 import { BUILD_SELECT, serializeBuild, getBuildRow } from "../../_lib/builds.js";
+import { serializeShopItem } from "../../_lib/profile.js";
+import { META_SELECT, serializeMetaEntry } from "../../_lib/meta.js";
+import { serializeTournament } from "../../_lib/tournaments.js";
 
 export async function onRequestGet(context) {
   try {
@@ -40,9 +43,39 @@ export async function onRequestGet(context) {
       });
     }
 
+    const { results: shopItems } = await db.prepare(
+      "SELECT * FROM shop_items ORDER BY sort_order ASC, name ASC LIMIT 200",
+    ).all();
+
+    const { results: pendingMeta } = await db.prepare(
+      `${META_SELECT} WHERE m.status = 'pending' ORDER BY m.created_at ASC LIMIT 50`,
+    ).all();
+
+    const { results: tournaments } = await db.prepare(
+      `SELECT t.*, (SELECT COUNT(*) FROM tournament_entries e
+                     WHERE e.tournament_id = t.id AND e.status = 'registered') AS entries_count
+         FROM tournaments t ORDER BY t.created_at DESC LIMIT 50`,
+    ).all();
+
+    const { results: quizQuestions } = await db.prepare(
+      "SELECT * FROM quiz_questions ORDER BY created_at DESC LIMIT 100",
+    ).all();
+
     return json({
       pending_builds: (pending || []).map((row) => serializeBuild(row)),
       open_reports: openReports,
+      pending_meta: (pendingMeta || []).map((row) => serializeMetaEntry(row)),
+      tournaments: (tournaments || []).map((row) => serializeTournament(row, { entriesCount: row.entries_count })),
+      quiz_questions: (quizQuestions || []).map((q) => ({
+        id: q.id,
+        question: q.question,
+        options: (() => { try { return JSON.parse(q.options_json || "[]"); } catch { return []; } })(),
+        correct_index: Number(q.correct_index),
+        explanation: q.explanation ?? null,
+        category: q.category ?? null,
+        active: Number(q.active) === 1,
+      })),
+      shop_items: (shopItems || []).map((row) => serializeShopItem(row)),
     });
   } catch (e) {
     return errorResponse(e);

@@ -405,14 +405,409 @@ async function main() {
     for (const provider of ["google", "discord"]) {
       const res = await fetch(`${BASE}/api/auth/${provider}`, { redirect: "manual" });
       const location = res.headers.get("location") || "";
+      // Sem credenciais: erro claro. Com credenciais (Discord local):
+      // redireciona para o provedor com PKCE. Os dois são aceitos.
+      const naoConfigurado = location.includes("/entrar.html") && location.includes("oauth-nao-configurado");
+      const paraProvedor = provider === "discord"
+        ? location.startsWith("https://discord.com/oauth2/authorize")
+        : location.startsWith("https://accounts.google.com/");
       check(`GET /api/auth/${provider} sem credenciais redireciona com erro claro`,
-        res.status === 302 && location.includes("/entrar.html") && location.includes("oauth-nao-configurado"),
-        `status=${res.status} location=${location}`);
+        res.status === 302 && (naoConfigurado || paraProvedor),
+        `status=${res.status} location=${location.slice(0, 60)}...`);
       const cb = await fetch(`${BASE}/api/auth/${provider}/callback?code=x&state=y`, { redirect: "manual" });
       const cbLocation = cb.headers.get("location") || "";
       check(`callback ${provider} sem sessão válida é rejeitado`,
         cb.status === 302 && /erro=/.test(cbLocation), `status=${cb.status} location=${cbLocation}`);
     }
+
+    // ---------- F2 Etapa 1: base + moedas ----------
+    console.log("F2 Etapa 1 — moedas");
+    const coinsNick = `c2${SUFFIX}`.slice(0, 14);
+    r = await api("POST", "/api/auth/register", { body: { nick: coinsNick, password } });
+    const coinsCookie = r.cookie;
+    check("usuário de moedas criado", r.status === 201, `status=${r.status}`);
+    r = await api("GET", "/api/coins");
+    check("GET /api/coins sem sessão retorna 401", r.status === 401);
+    r = await api("GET", "/api/coins", { cookie: coinsCookie });
+    check("saldo inicial é 0 e extrato vazio", r.status === 200 && r.data?.balance === 0 && r.data?.entries?.length === 0, `status=${r.status} ${r.text.slice(0, 160)}`);
+
+    const idemKey = `teste-admin:${SUFFIX}`;
+    r = await api("POST", "/api/mod/action", { cookie: adminCookie, body: { action: "adjust_coins", target_type: "user", target_id: coinsNick, amount: 100, note: "crédito de teste", idempotency_key: idemKey } });
+    check("admin credita 100 com ledger", r.status === 200 && r.data?.applied === true && r.data?.balance === 100, `status=${r.status} ${r.text.slice(0, 200)}`);
+    r = await api("POST", "/api/mod/action", { cookie: adminCookie, body: { action: "adjust_coins", target_type: "user", target_id: coinsNick, amount: 100, note: "crédito de teste", idempotency_key: idemKey } });
+    check("mesma chave de idempotência credita 1x só", r.status === 200 && r.data?.applied === false && r.data?.balance === 100, `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("POST", "/api/mod/action", { cookie: adminCookie, body: { action: "adjust_coins", target_type: "user", target_id: coinsNick, amount: -10000, note: "débito maior que o saldo" } });
+    check("débito sem saldo falha com 400", r.status === 400, `status=${r.status}`);
+    r = await api("GET", "/api/coins", { cookie: coinsCookie });
+    check("saldo inalterado após débito falho", r.data?.balance === 100);
+    r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "adjust_coins", target_type: "user", target_id: coinsNick, amount: 10, note: "mod tentando ajustar" } });
+    check("mod não faz ajuste manual (só admin/dev)", r.status === 403);
+    r = await api("POST", "/api/mod/action", { cookie: adminCookie, body: { action: "adjust_coins", target_type: "user", target_id: coinsNick, amount: -30, note: "débito de teste" } });
+    check("admin debita 30", r.status === 200 && r.data?.balance === 70);
+    r = await api("GET", "/api/coins", { cookie: coinsCookie });
+    const somaExtrato = (r.data?.entries || []).reduce((acc, e) => acc + e.amount, 0);
+    check("extrato bate com o saldo (100-30=70)", r.data?.balance === 70 && somaExtrato === 70, `saldo=${r.data?.balance} soma=${somaExtrato}`);
+    r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "clawback_coins", target_type: "user", target_id: coinsNick, amount: 9999, note: "estorno de teste" } });
+    check("clawback limita ao saldo (nunca negativo)", r.status === 200 && r.data?.amount === 70 && r.data?.balance === 0, `status=${r.status} ${r.text.slice(0, 160)}`);
+
+    // ---------- F2 Etapa 2: perfil completo + loja ----------
+    console.log("F2 Etapa 2 — loja e cosméticos");
+    r = await api("POST", "/api/mod/shop-items", { cookie: coinsCookie, body: { slug: "moldura-teste", name: "Moldura de Teste", slot: "frame", price_coins: 50, css_class: "cos-frame-dourado" } });
+    check("usuário comum não cadastra item (403)", r.status === 403);
+    r = await api("POST", "/api/mod/shop-items", { cookie: modCookie, body: { slug: `moldura-${SUFFIX}`, name: "Moldura de Teste", slot: "frame", price_coins: 50, css_class: "cos-frame-dourado" } });
+    check("mod cadastra item da loja", r.status === 201, `status=${r.status} ${r.text.slice(0, 160)}`);
+    const frameItemId = r.data?.item?.id;
+    r = await api("POST", "/api/mod/shop-items", { cookie: modCookie, body: { slug: `emblema-caro-${SUFFIX}`, name: "Emblema Caro", slot: "badge", price_coins: 10000 } });
+    const caroItemId = r.data?.item?.id;
+    r = await api("POST", "/api/mod/shop-items", { cookie: modCookie, body: { slug: `titulo-gratis-${SUFFIX}`, name: "Título Grátis", slot: "title", price_coins: 0 } });
+    const freeItemId = r.data?.item?.id;
+
+    r = await api("POST", "/api/shop/buy", { cookie: coinsCookie, body: { item_id: frameItemId } });
+    check("comprar sem saldo falha sem debitar", r.status === 400, `status=${r.status}`);
+
+    r = await api("POST", "/api/mod/action", { cookie: adminCookie, body: { action: "adjust_coins", target_type: "user", target_id: coinsNick, amount: 120, note: "fundos para teste de loja" } });
+    check("admin credita fundos para a loja", r.status === 200 && r.data?.balance === 120);
+    r = await api("POST", "/api/shop/buy", { cookie: coinsCookie, body: { item_id: caroItemId } });
+    check("item mais caro que o saldo falha (400)", r.status === 400, `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("GET", "/api/coins", { cookie: coinsCookie });
+    check("saldo inalterado após compra falha", r.data?.balance === 120);
+
+    r = await api("POST", "/api/shop/buy", { cookie: coinsCookie, body: { item_id: frameItemId } });
+    check("comprar item debita e entrega", r.status === 201 && r.data?.balance === 70 && r.data?.item?.owned === true, `status=${r.status} ${r.text.slice(0, 200)}`);
+    r = await api("POST", "/api/shop/buy", { cookie: coinsCookie, body: { item_id: frameItemId } });
+    check("comprar o mesmo item de novo falha (409)", r.status === 409);
+    r = await api("GET", "/api/coins", { cookie: coinsCookie });
+    check("segunda compra não debita de novo", r.data?.balance === 70);
+
+    r = await api("POST", "/api/me/items", { cookie: coinsCookie, body: { slot: "badge", item_id: caroItemId } });
+    check("equipar item não possuído falha", r.status === 400);
+    r = await api("POST", "/api/me/items", { cookie: coinsCookie, body: { slot: "frame", item_id: frameItemId } });
+    check("equipar moldura possuída funciona", r.status === 200 && r.data?.equipped?.frame === frameItemId, `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("POST", "/api/shop/buy", { cookie: coinsCookie, body: { item_id: freeItemId } });
+    check("comprar item grátis funciona e não debita", r.status === 201 && r.data?.balance === 70);
+    r = await api("POST", "/api/me/items", { cookie: coinsCookie, body: { slot: "title", item_id: freeItemId } });
+    check("equipar título funciona", r.status === 200 && r.data?.equipped?.title === freeItemId);
+    r = await api("POST", "/api/me/items", { cookie: coinsCookie, body: { slot: "frame", item_id: null } });
+    check("desequipar moldura funciona", r.status === 200 && r.data?.equipped?.frame === null);
+    r = await api("POST", "/api/me/items", { cookie: coinsCookie, body: { slot: "frame", item_id: frameItemId } });
+    check("re-equipar moldura funciona", r.status === 200 && r.data?.equipped?.frame === frameItemId);
+
+    r = await api("GET", "/api/shop", { cookie: coinsCookie });
+    const itemNaLoja = (r.data?.items || []).find((i) => i.id === frameItemId);
+    check("loja lista item com posse marcada", r.status === 200 && itemNaLoja?.owned === true && r.data?.balance === 70);
+    r = await api("GET", "/api/me");
+    check("/api/me sem sessão segue 401", r.status === 401);
+    r = await api("GET", "/api/me", { cookie: coinsCookie });
+    check("/api/me expõe equipados", r.data?.user?.equipped_frame === frameItemId && r.data?.user?.equipped_title === freeItemId);
+    r = await api("GET", `/api/users/${coinsNick}`);
+    check("perfil público mostra cosméticos e stats, sem saldo/email",
+      r.status === 200 &&
+      r.data?.profile?.cosmetics?.frame?.name === "Moldura de Teste" &&
+      r.data?.profile?.coins === undefined &&
+      r.data?.profile?.email === undefined &&
+      typeof r.data?.profile?.stats?.builds_approved === "number",
+      `status=${r.status} ${r.text.slice(0, 200)}`);
+
+    // ---------- F2 Etapa 3: meta por rota ----------
+    console.log("F2 Etapa 3 — meta");
+    r = await api("POST", "/api/meta", { cookie: coinsCookie, body: { hero: "Herói Inventado", lane: "EXP" } });
+    check("sugestão com herói fora do catálogo falha", r.status === 400);
+    r = await api("POST", "/api/meta", { cookie: coinsCookie, body: { hero: "chou", lane: "EXP", tier: "S", note: "forte no early", patch: "S42" } });
+    check("sugestão de usuário comum nasce pending", r.status === 201 && r.data?.entry?.status === "pending" && r.data?.entry?.hero === "Chou", `status=${r.status} ${r.text.slice(0, 200)}`);
+    const metaId = r.data?.entry?.id;
+    r = await api("POST", "/api/meta", { cookie: coinsCookie, body: { hero: "Chou", lane: "EXP" } });
+    check("sugestão duplicada do mesmo autor/herói/rota falha (409)", r.status === 409);
+    r = await api("GET", "/api/meta?lane=EXP");
+    check("pending não aparece na lista pública", r.status === 200 && !(r.data?.entries || []).some((e) => e.id === metaId));
+    r = await api("GET", "/api/mod/queue", { cookie: modCookie });
+    check("fila de moderação inclui meta pendente", (r.data?.pending_meta || []).some((e) => e.id === metaId));
+
+    const saldoAntesMeta = (await api("GET", "/api/coins", { cookie: coinsCookie })).data?.balance;
+    r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "approve_meta", target_type: "meta", target_id: metaId } });
+    check("mod aprova sugestão de meta", r.status === 200 && r.data?.status === "approved", `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("GET", "/api/coins", { cookie: coinsCookie });
+    check("aprovação credita 15 moedas 1x", r.data?.balance === saldoAntesMeta + 15, `antes=${saldoAntesMeta} depois=${r.data?.balance}`);
+    r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "approve_meta", target_type: "meta", target_id: metaId } });
+    const saldoDepoisReapprove = (await api("GET", "/api/coins", { cookie: coinsCookie })).data?.balance;
+    check("reaprovar não credita de novo", saldoDepoisReapprove === saldoAntesMeta + 15);
+
+    r = await api("GET", "/api/meta?lane=EXP");
+    check("aprovada aparece na lista da rota", (r.data?.entries || []).some((e) => e.id === metaId));
+    r = await api("POST", `/api/meta/${metaId}/vote`, { cookie: coinsCookie, body: { vote: "useful" } });
+    check("autor não vota na própria sugestão", r.status === 400);
+    r = await api("POST", `/api/meta/${metaId}/vote`, { cookie: profCookie, body: { vote: "useful" } });
+    check("voto útil conta 1", r.status === 200 && r.data?.entry?.useful_count === 1 && r.data?.entry?.my_vote === "useful", `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("POST", `/api/meta/${metaId}/vote`, { cookie: profCookie, body: { vote: "disagree" } });
+    check("trocar voto move o contador", r.data?.entry?.useful_count === 0 && r.data?.entry?.disagree_count === 1);
+    r = await api("POST", `/api/meta/${metaId}/vote`, { cookie: profCookie, body: { vote: null } });
+    check("remover voto zera os dois", r.data?.entry?.useful_count === 0 && r.data?.entry?.disagree_count === 0 && r.data?.entry?.my_vote === null);
+    r = await api("POST", `/api/meta/${metaId}/vote`, { cookie: profCookie, body: { vote: "useful" } });
+    check("votar de novo após remover conta", r.data?.entry?.useful_count === 1);
+
+    // Muted não sugere meta.
+    await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "mute", target_type: "user", target_id: profNick, hours: 1 } });
+    r = await api("POST", "/api/meta", { cookie: profCookie, body: { hero: "Atlas", lane: "Roam" } });
+    check("usuário silenciado não sugere meta (403)", r.status === 403);
+    await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "unban", target_type: "user", target_id: profNick } });
+
+    // Mod cria direto como aprovada.
+    r = await api("POST", "/api/meta", { cookie: modCookie, body: { hero: "Melissa", lane: "Gold", tier: "A" } });
+    check("mod cria sugestão já aprovada", r.status === 201 && r.data?.entry?.status === "approved");
+    const metaModId = r.data?.entry?.id;
+    r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "edit_meta", target_type: "meta", target_id: metaModId, tier: "S", patch: "S43" } });
+    check("mod edita tier/patch da sugestão", r.status === 200);
+    r = await api("GET", "/api/meta?lane=Gold");
+    const metaModEntry = (r.data?.entries || []).find((e) => e.id === metaModId);
+    check("edição aparece na lista", metaModEntry?.tier === "S" && metaModEntry?.patch === "S43");
+
+    // ---------- F2 Etapa 4: quiz diário ----------
+    console.log("F2 Etapa 4 — quiz");
+    // Isola o pool: desativa perguntas de execuções anteriores do seed.
+    execSync('npx wrangler d1 execute society --local --command "UPDATE quiz_questions SET active = 0"', {
+      stdio: "ignore",
+      env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
+      cwd: new URL("..", import.meta.url),
+    });
+    const quizUserNick = `q4${SUFFIX}`.slice(0, 14);
+    r = await api("POST", "/api/auth/register", { body: { nick: quizUserNick, password } });
+    const quizCookie = r.cookie;
+    check("usuário do quiz criado", r.status === 201, `status=${r.status}`);
+
+    r = await api("GET", "/api/quiz/today", { cookie: quizCookie });
+    check("sem perguntas ativas, quiz responde 503 configurável", r.status === 503, `status=${r.status} ${r.text.slice(0, 120)}`);
+
+    const criadas = [];
+    for (let i = 0; i < 6; i += 1) {
+      const cq = await api("POST", "/api/mod/quiz-questions", {
+        cookie: modCookie,
+        body: {
+          question: `Pergunta de teste ${i} ${SUFFIX}?`,
+          options: ["alternativa A", "alternativa B", "alternativa C", "alternativa D"],
+          correct_index: 1,
+          explanation: "Explicação de teste " + i,
+          category: "geral",
+        },
+      });
+      if (cq.status === 201) criadas.push(cq.data?.question?.id);
+    }
+    check("mod cadastra 6 perguntas", criadas.length === 6, `criadas=${criadas.length}`);
+    r = await api("POST", "/api/mod/quiz-questions", { cookie: quizCookie, body: { question: "x".repeat(10), options: ["a", "b"], correct_index: 0 } });
+    check("usuário comum não cadastra pergunta (403)", r.status === 403);
+
+    r = await api("GET", "/api/quiz/today", { cookie: quizCookie });
+    check("quiz do dia vem com 5 perguntas", r.status === 200 && r.data?.answered === false && r.data?.questions?.length === 5, `status=${r.status} ${r.text.slice(0, 200)}`);
+    const dia1 = r.data;
+    check("gabarito NÃO aparece na resposta da API", !(dia1.questions || []).some((q) => "correct_index" in q || "correctIndex" in q || q.explanation !== undefined));
+    const respostasCertas = dia1.questions.map(() => 1);
+    const saldoQuizAntes = (await api("GET", "/api/coins", { cookie: quizCookie })).data?.balance || 0;
+
+    r = await api("POST", "/api/quiz/answer", { cookie: quizCookie, body: { answers: respostasCertas } });
+    check("responder 5 certas credita 50 moedas", r.status === 200 && r.data?.score === 5 && r.data?.coins_awarded === 50, `status=${r.status} ${r.text.slice(0, 200)}`);
+    check("explicações só aparecem depois de responder", (r.data?.results || []).every((x) => typeof x.explanation === "string" && x.correct_index === 1));
+    const saldoQuizDepois = (await api("GET", "/api/coins", { cookie: quizCookie })).data?.balance || 0;
+    check("saldo aumentou exatamente 50", saldoQuizDepois === saldoQuizAntes + 50, `antes=${saldoQuizAntes} depois=${saldoQuizDepois}`);
+
+    r = await api("POST", "/api/quiz/answer", { cookie: quizCookie, body: { answers: respostasCertas } });
+    check("responder 2x no mesmo dia falha (409)", r.status === 409);
+    r = await api("GET", "/api/coins", { cookie: quizCookie });
+    check("reenvio não credita de novo", r.data?.balance === saldoQuizDepois);
+    r = await api("GET", "/api/quiz/today", { cookie: quizCookie });
+    check("GET após responder devolve meu resultado", r.data?.answered === true && r.data?.score === 5);
+
+    r = await api("GET", "/api/quiz/ranking?period=day");
+    check("ranking do dia inclui o usuário", r.status === 200 && (r.data?.ranking || []).some((x) => x.nick === quizUserNick && x.total === 5), `status=${r.status} ${r.text.slice(0, 160)}`);
+
+    // Dia seguinte (simulado movendo a tentativa para ontem no SQL local).
+    execSync(`npx wrangler d1 execute society --local --command "UPDATE quiz_attempts SET quiz_date = '2000-01-01' WHERE user_id IN (SELECT id FROM users WHERE nick = '${quizUserNick}') AND quiz_date != '2000-01-01'; UPDATE coin_ledger SET idempotency_key = 'quiz:' || user_id || ':2000-01-01' WHERE reason = 'quiz' AND user_id IN (SELECT id FROM users WHERE nick = '${quizUserNick}')"`, {
+      stdio: "ignore",
+      env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
+      cwd: new URL("..", import.meta.url),
+    });
+    r = await api("GET", "/api/quiz/today", { cookie: quizCookie });
+    check("dia seguinte libera novo quiz", r.status === 200 && r.data?.answered === false && r.data?.questions?.length === 5, `status=${r.status}`);
+    const respostas2 = r.data.questions.map(() => 1);
+    r = await api("POST", "/api/quiz/answer", { cookie: quizCookie, body: { answers: respostas2 } });
+    check("responder no dia seguinte credita de novo", r.status === 200 && r.data?.coins_awarded === 50, `status=${r.status} ${r.text.slice(0, 160)}`);
+
+    // ---------- F2 Etapa 5: torneios ----------
+    console.log("F2 Etapa 5 — torneios");
+    r = await api("POST", "/api/tournaments", { cookie: coinsCookie, body: { title: "Teste", prize_coins: 100 } });
+    check("usuário comum não cria torneio (403)", r.status === 403);
+    r = await api("POST", "/api/tournaments", { cookie: modCookie, body: { title: "Copa de Teste da Society", description: "Torneio de exemplo dos testes", max_entries: 16, prize_coins: 100 } });
+    check("mod cria torneio em rascunho", r.status === 201 && r.data?.tournament?.status === "draft", `status=${r.status} ${r.text.slice(0, 160)}`);
+    const torneioId = r.data?.tournament?.id;
+    r = await api("GET", `/api/tournaments/${torneioId}`);
+    check("rascunho não aparece para visitante (404)", r.status === 404);
+    r = await api("PATCH", `/api/tournaments/${torneioId}`, { cookie: coinsCookie, body: { action: "open" } });
+    check("usuário comum não abre inscrições (403)", r.status === 403);
+    r = await api("PATCH", `/api/tournaments/${torneioId}`, { cookie: modCookie, body: { action: "open" } });
+    check("mod abre inscrições", r.status === 200 && r.data?.tournament?.status === "open");
+
+    // Sair e entrar de novo (não afeta as seeds: sai antes da chave).
+    r = await api("POST", `/api/tournaments/${torneioId}/join`, { cookie: quizCookie, body: { action: "join" } });
+    check("inscrição simples funciona", r.status === 201);
+    r = await api("POST", `/api/tournaments/${torneioId}/join`, { cookie: quizCookie, body: { action: "leave" } });
+    check("sair da inscrição funciona", r.status === 200 && r.data?.joined === false);
+
+    // Muted não se inscreve.
+    await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "mute", target_type: "user", target_id: quizUserNick, hours: 1 } });
+    r = await api("POST", `/api/tournaments/${torneioId}/join`, { cookie: quizCookie, body: { action: "join" } });
+    check("silenciado não se inscreve (403)", r.status === 403);
+    await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "unban", target_type: "user", target_id: quizUserNick } });
+
+    const jogadores = [
+      { cookie: coinsCookie, nick: coinsNick },
+      { cookie: profCookie, nick: profNick },
+      { cookie: authorCookie, nick: authorNick },
+      { cookie: cookie2, nick },
+      { cookie: modCookie, nick: modNick },
+    ];
+    for (const j of jogadores) {
+      const joinedRes = await api("POST", `/api/tournaments/${torneioId}/join`, { cookie: j.cookie, body: { action: "join" } });
+      if (joinedRes.status !== 201) check(`inscrição de ${j.nick}`, false, `status=${joinedRes.status}`);
+    }
+    r = await api("POST", `/api/tournaments/${torneioId}/join`, { cookie: coinsCookie, body: { action: "join" } });
+    check("inscrição duplicada falha (409)", r.status === 409);
+
+    r = await api("PATCH", `/api/tournaments/${torneioId}`, { cookie: modCookie, body: { action: "generate" } });
+    check("mod gera a chave (ongoing)", r.status === 200 && r.data?.tournament?.status === "ongoing", `status=${r.status} ${r.text.slice(0, 160)}`);
+
+    async function detalheTorneio() {
+      const d = await api("GET", `/api/tournaments/${torneioId}`);
+      return d.data;
+    }
+    function partida(dados, round, position) {
+      return (dados.matches || []).find((m) => m.round === round && m.position === position);
+    }
+    let det = await detalheTorneio();
+    check("chave de 5 inscritos tem 7 partidas (3 rodadas)", det.matches.length === 7, `partidas=${det.matches?.length}`);
+    const r1 = [1, 2, 3, 4].map((p) => partida(det, 1, p));
+    check("3 byes automáticos na rodada 1", r1.filter((m) => m.status === "bye").length === 3);
+    check("única partida real da R1 é seed4 x seed5", r1[3].player1?.nick === nick && r1[3].player2?.nick === modNick, `${r1[3].player1?.nick} x ${r1[3].player2?.nick}`);
+    check("byes já avançam para a rodada 2", partida(det, 2, 1).player1?.nick === coinsNick && partida(det, 2, 1).player2?.nick === profNick && partida(det, 2, 2).player1?.nick === authorNick);
+
+    async function jogar(round, position, score, reporterCookie, confirmerCookie) {
+      const dados = await detalheTorneio();
+      const m = partida(dados, round, position);
+      const rep = await api("POST", `/api/tournaments/${torneioId}/match`, { cookie: reporterCookie, body: { match_id: m.id, action: "report", score } });
+      const conf = await api("POST", `/api/tournaments/${torneioId}/match`, { cookie: confirmerCookie, body: { match_id: m.id, action: "confirm" } });
+      return { rep, conf, matchId: m.id };
+    }
+
+    // R1M4 (nick x mod): mod lança 1x2, nick confirma.
+    let passo = await jogar(1, 4, "1x2", modCookie, coinsCookie);
+    check("reporter confirma a si mesmo é bloqueado/placar fica reported", passo.conf.status === 403, `conf=${passo.conf.status}`);
+    det = await detalheTorneio();
+    check("resultado sem confirmação NÃO avança", partida(det, 2, 2).player2 === null && partida(det, 1, 4).status === "reported");
+    // Quem lançou foi o mod; a confirmação válida é a do adversário (nick):
+    r = await api("POST", `/api/tournaments/${torneioId}/match`, { cookie: cookie2, body: { match_id: partida(det, 1, 4).id, action: "confirm" } });
+    check("adversário confirma o placar", r.status === 200, `status=${r.status} ${r.text.slice(0, 160)}`);
+    det = await detalheTorneio();
+    check("vencedor avança após confirmação", partida(det, 2, 2).player2?.nick === modNick && partida(det, 1, 4).status === "confirmed");
+
+    // R2M1 coins x prof: prof vence 2x0 (lança e coins confirma).
+    passo = await jogar(2, 1, "0x2", profCookie, coinsCookie);
+    check("R2M1 decidida (prof vence)", passo.conf.status === 200);
+    // R2M2 author x mod: author lança 2x1, mod confirma.
+    passo = await jogar(2, 2, "2x1", authorCookie, modCookie);
+    check("R2M2 decidida (author vence)", passo.conf.status === 200);
+
+    const saldoProfAntes = (await api("GET", "/api/coins", { cookie: profCookie })).data?.balance || 0;
+    det = await detalheTorneio();
+    const finalId = partida(det, 3, 1).id;
+    r = await api("POST", `/api/tournaments/${torneioId}/match`, { cookie: profCookie, body: { match_id: finalId, action: "report", score: "2x1" } });
+    check("final: placar lançado", r.status === 200);
+    r = await api("POST", `/api/tournaments/${torneioId}/match`, { cookie: authorCookie, body: { match_id: finalId, action: "confirm" } });
+    check("final confirmada encerra o torneio", r.status === 200 && r.data?.tournament_status === "finished", `status=${r.status} ${r.data?.tournament_status}`);
+    const campeaoDet = await detalheTorneio();
+    check("campeão é o profNick", campeaoDet.tournament.champion?.nick === profNick, `${JSON.stringify(campeaoDet.tournament.champion)}`);
+    const saldoProfDepois = (await api("GET", "/api/coins", { cookie: profCookie })).data?.balance || 0;
+    check("prêmio de 100 creditado ao campeão", saldoProfDepois === saldoProfAntes + 100, `antes=${saldoProfAntes} depois=${saldoProfDepois}`);
+    r = await api("POST", `/api/tournaments/${torneioId}/match`, { cookie: authorCookie, body: { match_id: finalId, action: "confirm" } });
+    check("confirmar final de novo falha", r.status === 400);
+    const saldoProfFinal = (await api("GET", "/api/coins", { cookie: profCookie })).data?.balance || 0;
+    check("prêmio credita 1x só", saldoProfFinal === saldoProfAntes + 100);
+
+    // ---------- F2 Etapa 6: integração (recompensas de build, ranking) ----------
+    console.log("F2 Etapa 6 — integração");
+    const saldoBuildAntes = (await api("GET", "/api/coins", { cookie: coinsCookie })).data?.balance || 0;
+    r = await api("POST", "/api/builds", { cookie: coinsCookie, body: { hero: "Chou", lane: "EXP", items: ["Botas Ligeiras", "Lâmina dos Sete Mares", "Batalha Infinita"] } });
+    const buildRecompensaId = r.data?.build?.id;
+    check("build da integração nasce pending", r.data?.build?.status === "pending");
+    r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "approve", target_type: "build", target_id: buildRecompensaId } });
+    check("aprovar build credita 25 ao autor", r.status === 200);
+    let saldoBuildDepois = (await api("GET", "/api/coins", { cookie: coinsCookie })).data?.balance || 0;
+    check("saldo do autor +25", saldoBuildDepois === saldoBuildAntes + 25, `antes=${saldoBuildAntes} depois=${saldoBuildDepois}`);
+    await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "approve", target_type: "build", target_id: buildRecompensaId } });
+    saldoBuildDepois = (await api("GET", "/api/coins", { cookie: coinsCookie })).data?.balance || 0;
+    check("reaprovar não credita de novo", saldoBuildDepois === saldoBuildAntes + 25);
+
+    // Marco de 10 curtidas: prepara 9 no SQL local e deixa a 10ª pela API.
+    const nicksMarco = [coinsNick, profNick, quizUserNick, adminNick, modNick, nick, resetNick, nickNovo]
+      .map((n) => `'${String(n).toLowerCase()}'`).join(", ");
+    execSync(`npx wrangler d1 execute society --local --command "UPDATE builds SET likes_count = 9 WHERE id = '${build1}'; INSERT OR IGNORE INTO build_likes (build_id, user_id, created_at) SELECT '${build1}', id, 1700000000 FROM users WHERE lower(nick) IN (${nicksMarco})"`, {
+      stdio: "ignore",
+      env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
+      cwd: new URL("..", import.meta.url),
+    });
+    const marcoNick = `m10${SUFFIX}`.slice(0, 14);
+    r = await api("POST", "/api/auth/register", { body: { nick: marcoNick, password } });
+    const marcoCookie = r.cookie;
+    const saldoAutorAntes = (await api("GET", "/api/coins", { cookie: authorCookie })).data?.balance || 0;
+    r = await api("POST", `/api/builds/${build1}/like`, { cookie: marcoCookie });
+    check("10ª curtida conta", r.status === 200 && r.data?.likes_count === 10, `status=${r.status} ${r.text.slice(0, 160)}`);
+    let saldoAutorDepois = (await api("GET", "/api/coins", { cookie: authorCookie })).data?.balance || 0;
+    check("marco de 10 credita 15 ao autor", saldoAutorDepois === saldoAutorAntes + 15, `antes=${saldoAutorAntes} depois=${saldoAutorDepois}`);
+    await api("POST", `/api/builds/${build1}/like`, { cookie: marcoCookie });
+    r = await api("POST", `/api/builds/${build1}/like`, { cookie: marcoCookie });
+    check("recruzar o marco não credita de novo", r.status === 200 && r.data?.likes_count === 10);
+    saldoAutorDepois = (await api("GET", "/api/coins", { cookie: authorCookie })).data?.balance || 0;
+    check("saldo do autor inalterado na recruzada", saldoAutorDepois === saldoAutorAntes + 15);
+
+    r = await api("GET", "/api/ranking?type=builds");
+    check("ranking de builds lista a build1", r.status === 200 && (r.data?.ranking || []).some((x) => x.build_id === build1));
+    r = await api("GET", "/api/ranking?type=quiz&period=day");
+    check("ranking de quiz do dia tem o quizUser", (r.data?.ranking || []).some((x) => x.nick === quizUserNick));
+    r = await api("GET", "/api/ranking?type=tournaments");
+    check("ranking de torneios tem o campeão com 1 título", (r.data?.ranking || []).some((x) => x.nick === profNick && x.titles === 1), JSON.stringify(r.data?.ranking || []).slice(0, 200));
+    r = await api("GET", "/api/ranking?type=coins");
+    check("ranking por saldo não existe (400)", r.status === 400);
+
+    for (const [path, trecho] of [
+      ["/loja.html", "Loja de cosméticos"],
+      ["/torneios.html", "Torneios da comunidade"],
+      ["/ranking.html", "Ranking da comunidade"],
+      ["/meta.html", "meta-api.js"],
+      ["/quiz.html", "quiz-api.js"],
+      ["/heroi.html", "heroi-builds-link.js"],
+      ["/index.html", 'data-shortcut="shop"'],
+      ["/index.html", 'data-shortcut="ranking"'],
+      ["/builds.html", 'data-shortcut="tournaments"'],
+      ["/perfil.html", "Minhas moedas"],
+      ["/perfil.html", "Meus cosméticos"],
+    ]) {
+      const res = await fetch(BASE + path);
+      const html = await res.text();
+      check(`página ${path} contém "${trecho.slice(0, 26)}"`, res.status === 200 && html.includes(trecho), `status=${res.status}`);
+    }
+
+    // ---------- F2 Etapa 7: seed da fase 2 ----------
+    console.log("F2 Etapa 7 — seed");
+    execSync("node scripts/seed-fase2.mjs", {
+      stdio: "ignore",
+      env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
+      cwd: new URL("..", import.meta.url),
+    });
+    r = await api("GET", "/api/shop", { cookie: marcoCookie });
+    check("seed: loja tem a Moldura Dourada", (r.data?.items || []).some((i) => i.slug === "frame-dourada" && i.price_coins === 100));
+    r = await api("GET", "/api/meta?lane=EXP");
+    check("seed: meta inicial de conteudo/meta.json (Barats EXP)", (r.data?.entries || []).some((e) => e.hero === "Barats" && e.author === null), JSON.stringify(r.data?.entries || []).slice(0, 200));
+    r = await api("GET", "/api/tournaments");
+    check("seed: torneio de exemplo aberto aparece", (r.data?.tournaments || []).some((t) => t.id === "seed-tournament-1" && t.status === "open"));
+    r = await api("GET", "/api/quiz/today", { cookie: marcoCookie });
+    check("seed: quiz do dia funciona com marco01 (sem gabarito)",
+      r.status === 200 && r.data?.questions?.length === 5 && !(r.data.questions || []).some((q) => "correct_index" in q),
+      `status=${r.status} ${r.text.slice(0, 160)}`);
 
     // ---------- Etapa 8: páginas novas ----------
     console.log("Etapa 8 — páginas");

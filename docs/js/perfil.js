@@ -26,6 +26,48 @@
     }) || null;
   }
 
+  function avatarEl(profile, sizeCls) {
+    var avatar = el('div', null, 'avatar ' + (sizeCls || '') +
+      (profile.cosmetics?.frame ? ' has-frame ' + (profile.cosmetics.frame.css_class || '') : ''));
+    if (profile.avatar_url) {
+      var img = el('img');
+      img.src = profile.avatar_url;
+      img.alt = '';
+      img.referrerPolicy = 'no-referrer';
+      avatar.appendChild(img);
+    } else {
+      avatar.textContent = (profile.nick || '?').slice(0, 2).toUpperCase();
+    }
+    return avatar;
+  }
+
+  function chipsCosmeticos(profile) {
+    var metas = el('div', null, 'profile-meta');
+    var cos = profile.cosmetics || {};
+    if (cos.title) metas.appendChild(el('span', cos.title.name, 'chip gold'));
+    if (cos.badge) metas.appendChild(el('span', cos.badge.name, 'chip'));
+    return metas;
+  }
+
+  function gradeStats(stats) {
+    var grade = el('div', null, 'stat-grid');
+    var itens = [
+      [stats.builds_approved, 'builds aprovadas'],
+      [stats.likes_received, 'curtidas recebidas'],
+      [stats.quiz_best_score == null ? '—' : stats.quiz_best_score, 'melhor quiz (acertos)'],
+      [stats.quiz_best_streak, 'melhor sequência de dias'],
+      [stats.tournaments_joined, 'torneios jogados'],
+      [stats.tournaments_won, 'torneios vencidos'],
+    ];
+    itens.forEach(function (par) {
+      var box = el('div', null, 'stat-box');
+      box.appendChild(el('b', String(par[0])));
+      box.appendChild(el('span', par[1]));
+      grade.appendChild(box);
+    });
+    return grade;
+  }
+
   function miniBuild(build, mostrarAcoes) {
     var box = el('article', null, 'mini-build');
     var titulo = el('h3', build.hero + (build.lane ? ' · ' + build.lane : ''));
@@ -89,6 +131,31 @@
     } catch (e) { /* lista é só ajuda de digitação */ }
   }
 
+  function cabecalhoPublico(p) {
+    var wrap = el('div');
+    if (p.cosmetics?.banner) {
+      var banner = el('div', null, 'profile-banner ' + (p.cosmetics.banner.css_class || ''));
+      banner.appendChild(el('b', p.cosmetics.banner.name));
+      wrap.appendChild(banner);
+    }
+    var cab = el('div', null, 'profile-head');
+    cab.appendChild(avatarEl(p));
+    var textos = el('div');
+    textos.appendChild(el('h1', p.display_name));
+    textos.appendChild(el('span', '@' + p.nick, 'nick'));
+    var metas = el('div', null, 'profile-meta');
+    if (p.rank) metas.appendChild(el('span', p.rank, 'chip gold'));
+    if (p.lane) metas.appendChild(el('span', p.lane, 'chip'));
+    if (p.main_hero) metas.appendChild(el('span', 'Main: ' + p.main_hero, 'chip'));
+    if (p.game_id) metas.appendChild(el('span', 'ID: ' + p.game_id, 'chip'));
+    if (p.role && p.role !== 'user') metas.appendChild(el('span', p.role, 'chip'));
+    textos.appendChild(metas);
+    textos.appendChild(chipsCosmeticos(p));
+    cab.appendChild(textos);
+    wrap.appendChild(cab);
+    return wrap;
+  }
+
   async function modoPublico() {
     var box = document.getElementById('publicoBox');
     var conteudo = document.getElementById('publicoConteudo');
@@ -97,33 +164,11 @@
     try {
       var data = await S.api('/api/users/' + encodeURIComponent(nickPublico));
       var p = data.profile;
-      var cab = el('div', null, 'profile-head');
-      var avatar = el('div', null, 'avatar');
-      if (p.avatar_url) {
-        var img = el('img');
-        img.src = p.avatar_url;
-        img.alt = '';
-        img.referrerPolicy = 'no-referrer';
-        avatar.appendChild(img);
-      } else {
-        avatar.textContent = (p.nick || '?').slice(0, 2).toUpperCase();
-      }
-      var textos = el('div');
-      var h = el('h1', p.display_name);
-      textos.appendChild(h);
-      textos.appendChild(el('span', '@' + p.nick, 'nick'));
-      var metas = el('div', null, 'profile-meta');
-      if (p.rank) metas.appendChild(el('span', p.rank, 'chip gold'));
-      if (p.lane) metas.appendChild(el('span', p.lane, 'chip'));
-      if (p.main_hero) metas.appendChild(el('span', 'Main: ' + p.main_hero, 'chip'));
-      if (p.game_id) metas.appendChild(el('span', 'ID: ' + p.game_id, 'chip'));
-      textos.appendChild(metas);
-      cab.append(avatar, textos);
-      conteudo.appendChild(cab);
-      if (p.bio) {
-        var bio = el('p', p.bio, 'social-muted');
-        conteudo.appendChild(bio);
-      }
+      conteudo.appendChild(cabecalhoPublico(p));
+      if (p.bio) conteudo.appendChild(el('p', p.bio, 'social-muted'));
+      var desde = el('p', 'Membro desde ' + S.dataCurta(p.created_at) + '.', 'social-muted');
+      conteudo.appendChild(desde);
+      if (p.stats) conteudo.appendChild(gradeStats(p.stats));
       var titulo = el('h2', 'Builds aprovadas de @' + p.nick);
       titulo.style.marginTop = '18px';
       conteudo.appendChild(titulo);
@@ -133,6 +178,71 @@
       data.builds.forEach(function (b) { conteudo.appendChild(miniBuild(b, false)); });
     } catch (err) {
       S.msg(msgEl, err.message, 'erro');
+    }
+  }
+
+  async function carregarMoedas(page, append) {
+    var lista = document.getElementById('extratoLista');
+    var saldoEl = document.getElementById('saldoMoedas');
+    try {
+      var data = await S.api('/api/coins?page=' + page);
+      saldoEl.textContent = 'Saldo: ' + data.balance + ' moedas';
+      if (!append) lista.replaceChildren();
+      var rotulos = {
+        quiz: 'Quiz do dia', build_approved: 'Build aprovada', build_likes: 'Marco de curtidas',
+        meta_approved: 'Sugestão de meta aprovada', tournament: 'Prêmio de torneio',
+        shop_buy: 'Compra na loja', admin_adjust: 'Ajuste da moderação', clawback: 'Estorno da moderação',
+        daily: 'Bônus diário',
+      };
+      data.entries.forEach(function (e) {
+        var row = el('div', null, 'ledger-row');
+        var esq = el('div');
+        esq.appendChild(el('b', rotulos[e.reason] || e.reason));
+        esq.appendChild(el('small', S.dataCurta(e.created_at) + (e.note ? ' · ' + e.note : '')));
+        var amt = el('span', (e.amount > 0 ? '+' : '') + e.amount, 'amt ' + (e.amount >= 0 ? 'pos' : 'neg'));
+        row.append(esq, amt);
+        lista.appendChild(row);
+      });
+      if (!data.entries.length && !append) {
+        lista.appendChild(el('p', 'Nenhuma movimentação ainda. Responda o quiz e publique builds para ganhar moedas.', 'social-muted'));
+      }
+      document.getElementById('extratoMais').hidden = data.entries.length < data.page_size;
+      document.getElementById('extratoMais').dataset.page = String(page);
+    } catch (err) {
+      S.msg(document.getElementById('perfilMsg'), err.message, 'erro');
+    }
+  }
+
+  async function carregarInventario() {
+    var box = document.getElementById('inventarioLista');
+    try {
+      var data = await S.api('/api/me/items');
+      box.replaceChildren();
+      if (!data.items.length) {
+        box.appendChild(el('p', 'Você ainda não tem cosméticos. Visite a loja!', 'social-muted'));
+        return;
+      }
+      data.items.forEach(function (item) {
+        var linha = el('div', null, 'ledger-row');
+        var esq = el('div');
+        esq.appendChild(el('b', item.name));
+        esq.appendChild(el('small', item.slot + (item.equipped ? ' · equipado' : '')));
+        var btn = el('button', item.equipped ? 'Desequipar' : 'Equipar', 'btn btn-outline btn-small');
+        btn.type = 'button';
+        btn.addEventListener('click', async function () {
+          try {
+            await S.api('/api/me/items', { method: 'POST', body: { slot: item.slot, item_id: item.equipped ? null : item.id } });
+            carregarInventario();
+            location.reload();
+          } catch (err) {
+            S.msg(document.getElementById('perfilMsg'), err.message, 'erro');
+          }
+        });
+        linha.append(esq, btn);
+        box.appendChild(linha);
+      });
+    } catch (err) {
+      box.appendChild(el('p', err.message, 'social-muted'));
     }
   }
 
@@ -148,28 +258,43 @@
     seuBox.hidden = false;
 
     var form = document.getElementById('perfilForm');
-    var fd = {};
     form.querySelectorAll('[name]').forEach(function (campo) {
       campo.value = user[campo.name] || '';
-      fd[campo.name] = campo;
     });
 
-    var avatar = document.getElementById('meuAvatar');
-    if (user.avatar_url) {
-      var img = el('img');
-      img.src = user.avatar_url;
-      img.alt = '';
-      img.referrerPolicy = 'no-referrer';
-      avatar.appendChild(img);
+    // Estatísticas e cosméticos via perfil público (se já tiver nick).
+    if (!user.needs_nick) {
+      try {
+        var pub = await S.api('/api/users/' + encodeURIComponent(user.nick));
+        var p = pub.profile;
+        document.getElementById('meuNome').textContent = p.display_name;
+        var avatarBox = document.getElementById('meuAvatar');
+        avatarBox.replaceWith(avatarEl(p));
+        avatarBox.id = 'meuAvatar';
+        var meta = document.getElementById('meuMeta');
+        meta.appendChild(el('span', '@' + p.nick, 'chip gold'));
+        if (p.cosmetics) {
+          var chips = chipsCosmeticos(p);
+          while (chips.firstElementChild) meta.appendChild(chips.firstElementChild);
+        }
+        if (p.stats) {
+          var statsBox = document.getElementById('meuStats');
+          statsBox.replaceChildren(gradeStats(p.stats));
+        }
+        var bannerBox = document.getElementById('meuBannerBox');
+        if (p.cosmetics?.banner) {
+          var banner = el('div', null, 'profile-banner ' + (p.cosmetics.banner.css_class || ''));
+          banner.appendChild(el('b', p.cosmetics.banner.name));
+          bannerBox.replaceChildren(banner);
+        }
+      } catch (e) { /* sem nick ainda */ }
     } else {
-      avatar.textContent = (user.nick || '?').slice(0, 2).toUpperCase();
+      document.getElementById('meuNome').textContent = user.display_name;
     }
-    document.getElementById('meuNome').textContent = user.display_name;
-    var meta = document.getElementById('meuMeta');
-    if (!user.needs_nick) meta.appendChild(el('span', '@' + user.nick, 'chip gold'));
-    if (user.rank) meta.appendChild(el('span', user.rank, 'chip'));
-    if (user.status === 'muted') meta.appendChild(el('span', 'Silenciado no momento', 'chip red'));
-    if (user.status === 'banned') meta.appendChild(el('span', 'Suspenso', 'chip red'));
+
+    var meta2 = document.getElementById('meuMeta');
+    if (user.status === 'muted') meta2.appendChild(el('span', 'Silenciado no momento', 'chip red'));
+    if (user.status === 'banned') meta2.appendChild(el('span', 'Suspenso', 'chip red'));
     document.getElementById('contaInfo').textContent =
       'Conta criada em ' + S.dataCurta(user.created_at) +
       (user.email ? ' · Email: ' + user.email : ' · Sem email cadastrado: não há recuperação de senha para esta conta.');
@@ -177,7 +302,6 @@
     var primeiroBox = document.getElementById('primeiroBox');
     if (user.needs_nick || params.get('primeiro') === '1') {
       primeiroBox.hidden = false;
-      if (user.needs_nick) form.querySelector('button[type="submit"]').textContent = 'Salvar perfil';
     }
 
     document.getElementById('nickForm').addEventListener('submit', async function (e) {
@@ -216,6 +340,13 @@
       try { await S.api('/api/auth/logout', { method: 'POST', body: {} }); } catch (e) { /* segue */ }
       location.href = 'index.html';
     });
+
+    document.getElementById('extratoMais').addEventListener('click', function () {
+      var proxima = Number(this.dataset.page || '1') + 1;
+      carregarMoedas(proxima, true);
+    });
+    carregarMoedas(1, false);
+    carregarInventario();
 
     try {
       var minhas = await S.api('/api/me/builds');

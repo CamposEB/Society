@@ -24,6 +24,11 @@
     <a href="herois.html">Heróis</a>
     <a href="builds.html">Builds</a>
     <a href="comunidade.html">Comunidade</a>
+    <a href="meta.html">Meta</a>
+    <a href="quiz.html">Quiz</a>
+    <a href="loja.html">Loja</a>
+    <a href="torneios.html">Torneios</a>
+    <a href="ranking.html">Ranking</a>
     <a href="entrar.html" id="authNavLink">Entrar</a>
   </nav>
 </header>
@@ -51,6 +56,7 @@
     </section>
 
     <section class="social-card">
+      <div id="meuBannerBox"></div>
       <div class="profile-head">
         <div class="avatar" id="meuAvatar" aria-hidden="true"></div>
         <div>
@@ -95,6 +101,21 @@
       </form>
       <p class="social-msg" id="perfilMsg" role="status"></p>
       <p class="social-muted" id="contaInfo" style="margin-top:10px"></p>
+      <div id="meuStats" style="margin-top:8px"></div>
+    </section>
+
+    <section class="social-card">
+      <h2 style="margin:0 0 4px">Minhas moedas</h2>
+      <p class="social-muted" id="saldoMoedas">Saldo: —</p>
+      <p class="social-muted">Moedas são só cosméticas: ganhas no quiz, com builds aprovadas, marcos de curtidas, sugestões de meta aprovadas e torneios. Sem compra com dinheiro real e sem transferência.</p>
+      <div id="extratoLista" style="margin-top:10px"></div>
+      <button class="btn btn-outline btn-small" id="extratoMais" type="button" data-page="1" hidden style="margin-top:10px">Ver mais do extrato</button>
+    </section>
+
+    <section class="social-card">
+      <h2 style="margin:0 0 4px">Meus cosméticos</h2>
+      <p class="social-muted">Equipe moldura, banner, título e emblema da sua coleção. <a href="loja.html" style="color:var(--accent)">Ir para a loja →</a></p>
+      <div id="inventarioLista" style="margin-top:10px"></div>
     </section>
 
     <section class="social-card">

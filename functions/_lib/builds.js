@@ -36,14 +36,30 @@ export function serializeBuild(row, { liked = false } = {}) {
       nick: row.author_nick,
       display_name: row.author_display_name ?? row.author_nick,
       avatar_url: row.author_avatar_url ?? null,
+      equipped: {
+        frame: row.frame_name ? { id: row.author_frame_id, name: row.frame_name, css_class: row.frame_css ?? null } : null,
+        banner: row.banner_name ? { id: row.author_banner_id, name: row.banner_name, css_class: row.banner_css ?? null } : null,
+        title: row.title_name ? { id: row.author_title_id, name: row.title_name, css_class: row.title_css ?? null } : null,
+        badge: row.badge_name ? { id: row.author_badge_id, name: row.badge_name, css_class: row.badge_css ?? null } : null,
+      },
     } : null,
   };
 }
 
 export const BUILD_SELECT = `
   SELECT b.*, u.nick AS author_nick, u.display_name AS author_display_name,
-         u.avatar_url AS author_avatar_url
-    FROM builds b JOIN users u ON u.id = b.author_id`;
+         u.avatar_url AS author_avatar_url,
+         u.equipped_frame AS author_frame_id, u.equipped_banner AS author_banner_id,
+         u.equipped_title AS author_title_id, u.equipped_badge AS author_badge_id,
+         sf.name AS frame_name, sf.css_class AS frame_css,
+         sb.name AS banner_name, sb.css_class AS banner_css,
+         st.name AS title_name, st.css_class AS title_css,
+         sd.name AS badge_name, sd.css_class AS badge_css
+    FROM builds b JOIN users u ON u.id = b.author_id
+    LEFT JOIN shop_items sf ON sf.id = u.equipped_frame
+    LEFT JOIN shop_items sb ON sb.id = u.equipped_banner
+    LEFT JOIN shop_items st ON st.id = u.equipped_title
+    LEFT JOIN shop_items sd ON sd.id = u.equipped_badge`;
 
 export async function getBuildRow(db, id) {
   if (!id) return null;

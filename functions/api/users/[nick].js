@@ -1,8 +1,10 @@
-// GET /api/users/:nick — perfil público + builds aprovadas
+// GET /api/users/:nick — perfil público completo + builds aprovadas.
+// Nunca expõe email nem saldo de moedas.
 import { json, errorResponse, ApiError } from "../../_lib/respond.js";
 import { getSessionUser } from "../../_lib/session.js";
-import { requireDb, getUserByNick, effectiveStatus } from "../../_lib/db.js";
+import { requireDb, getUserByNick } from "../../_lib/db.js";
 import { BUILD_SELECT, serializeBuild, likedSetFor } from "../../_lib/builds.js";
+import { userStats, cosmeticsForUser, publicProfile } from "../../_lib/profile.js";
 
 export async function onRequestGet(context) {
   try {
@@ -20,22 +22,13 @@ export async function onRequestGet(context) {
 
     const session = await getSessionUser(db, context.request);
     const liked = await likedSetFor(db, session?.user?.id, (results || []).map((r) => r.id));
+    const [stats, cosmetics] = await Promise.all([
+      userStats(db, user.id),
+      cosmeticsForUser(db, user),
+    ]);
 
     return json({
-      profile: {
-        id: user.id,
-        nick: user.nick,
-        display_name: user.display_name,
-        avatar_url: user.avatar_url ?? null,
-        role: user.role,
-        rank: user.rank ?? null,
-        lane: user.lane ?? null,
-        main_hero: user.main_hero ?? null,
-        game_id: user.game_id ?? null,
-        bio: user.bio ?? null,
-        status: effectiveStatus(user),
-        created_at: user.created_at,
-      },
+      profile: publicProfile(user, stats, cosmetics),
       builds: (results || []).map((row) => serializeBuild(row, { liked: liked.has(row.id) })),
     });
   } catch (e) {

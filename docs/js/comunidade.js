@@ -63,6 +63,20 @@
     var card = el('article', null, 'build-card');
     var cab = el('header');
     cab.appendChild(iconeHeroi(build.hero));
+    if (build.author?.equipped?.frame) {
+      var moldura = el('span', null, 'avatar sm ' + (build.author.equipped.frame.css_class || ''));
+      if (build.author.avatar_url) {
+        var av = el('img');
+        av.src = build.author.avatar_url;
+        av.alt = '';
+        av.referrerPolicy = 'no-referrer';
+        moldura.appendChild(av);
+      } else {
+        moldura.textContent = (build.author.nick || '?').slice(0, 2).toUpperCase();
+      }
+      moldura.title = build.author.equipped.frame.name;
+      cab.appendChild(moldura);
+    }
     var textos = el('div');
     textos.appendChild(el('h3', build.hero));
     var by = el('p', null, 'by');
@@ -79,6 +93,8 @@
     var metas = el('div', null, 'profile-meta');
     if (build.lane) metas.appendChild(el('span', build.lane, 'chip'));
     if (build.patch) metas.appendChild(el('span', 'Patch ' + build.patch, 'chip gold'));
+    if (build.author?.equipped?.title) metas.appendChild(el('span', build.author.equipped.title.name, 'chip gold'));
+    if (build.author?.equipped?.badge) metas.appendChild(el('span', build.author.equipped.badge.name, 'chip'));
     textos.appendChild(metas);
     cab.appendChild(textos);
     card.appendChild(cab);
