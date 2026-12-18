@@ -1,0 +1,23 @@
+/* Society MLBB — seções novas da home (preto/dourado, mobile-first) */
+.hub-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.hub-hero-search{display:flex;gap:8px;margin-top:18px;max-width:520px}
+.hub-hero-search input{flex:1;min-width:0;padding:12px 14px;border-radius:10px;border:1px solid rgba(212,175,55,.45);background:rgba(0,0,0,.55);color:#fff;font-size:1rem}
+.hub-hero-search button,.hub-timer-form button{padding:12px 18px;border:0;border-radius:10px;background:#d4af37;color:#17120a;font-weight:800;cursor:pointer}
+.hub-decision{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.hub-decision button{text-align:left;padding:16px;border-radius:14px;border:1px solid rgba(212,175,55,.35);background:linear-gradient(160deg,rgba(212,175,55,.14),rgba(255,255,255,.03));color:inherit;cursor:pointer}
+.hub-decision b{display:block;font-size:1.02rem;margin-bottom:4px}
+.hub-decision small{opacity:.78;line-height:1.35}
+.hub-timer-form{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0}
+.hub-timer-form label{display:grid;gap:6px;font-weight:700}
+.hub-timer-form input{padding:12px 14px;border-radius:10px;border:1px solid rgba(212,175,55,.45);background:rgba(0,0,0,.45);color:#fff;font-size:1.05rem;width:130px}
+.hub-timer-out{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hub-obj{padding:16px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
+.hub-obj.is-next{border-color:#d4af37;background:rgba(212,175,55,.12)}
+.hub-obj span{display:block;color:#d4af37;font-weight:900;font-size:1.3rem}
+.hub-obj b{display:block;margin:4px 0}
+.hub-obj small{opacity:.8;line-height:1.4}
+.hub-faq details{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:14px 16px;margin-top:10px;background:rgba(255,255,255,.03)}
+.hub-faq summary{cursor:pointer;font-weight:800}
+.hub-faq p{margin:10px 0 0;opacity:.85;line-height:1.5}
+@media(max-width:820px){.hub-decision{grid-template-columns:1fr 1fr}.hub-timer-out{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.hub-decision{grid-template-columns:1fr}.hub-timer-out{grid-template-columns:1fr}.hub-hero-search{flex-direction:column}.hub-hero-search button{width:100%}}

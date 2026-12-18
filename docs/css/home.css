@@ -235,8 +235,10 @@
 /* ── 6. FERRAMENTAS (3 destaques + 3 compactas) ───────────────────────────── */
 .home-tools-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 
-.home-tools-grid button {
+.home-tools-grid button,
+.home-tools-grid a.home-tool-card-link {
   --tool: var(--hp-gold);
+  text-decoration: none;
   position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; overflow: hidden;
   padding: 14px; text-align: left; color: var(--hp-text); cursor: pointer;
   border: 1px solid var(--hp-border); border-radius: var(--hp-radius);
@@ -251,16 +253,24 @@
 .tool-orange { --tool: #ff9a3d !important; }
 
 .home-tools-grid button:hover:not(:disabled),
-.home-tools-grid button:focus-visible {
+.home-tools-grid a.home-tool-card-link:hover,
+.home-tools-grid button:focus-visible,
+.home-tools-grid a.home-tool-card-link:focus-visible {
   border-color: color-mix(in srgb, var(--tool) 55%, transparent);
   transform: translateY(-2px);
 }
 .home-tools-grid button:active { transform: translateY(0); }
-.home-tools-grid button > span:last-child { display: grid; gap: 3px; min-width: 0; }
+/* Wrapper .home-tool-copy: o seletor antigo span:last-child NUNCA casava nos
+   cards em destaque (o <svg class="home-tool-mark"> é o último filho), o que
+   colava título e descrição na mesma linha. */
+.home-tools-grid .home-tool-copy { display: grid; gap: 3px; min-width: 0; }
+.home-tools-grid .home-tool-copy b { display: block; }
+.home-tools-grid .home-tool-copy small { display: block; }
 .home-tools-grid b { color: var(--hp-text); font-size: .9rem; font-weight: 700; }
 .home-tools-grid small { color: var(--hp-muted); font-size: .76rem; line-height: 1.45; }
 
-.home-tools-grid button > .home-tool-icon {
+.home-tools-grid button > .home-tool-icon,
+.home-tools-grid a.home-tool-card-link > .home-tool-icon {
   display: grid; place-items: center; flex: none; width: 40px; height: 40px;
   border: 1px solid color-mix(in srgb, var(--tool) 40%, transparent);
   border-radius: var(--hp-radius);
@@ -279,7 +289,7 @@
     var(--hp-surface-2);
 }
 .home-tools-grid .home-tool-featured > .home-tool-icon { position: absolute; top: 18px; left: 18px; width: 44px; height: 44px; }
-.home-tools-grid .home-tool-featured > span:last-child { margin-top: 62px; }
+.home-tools-grid .home-tool-featured > .home-tool-copy { margin-top: 62px; }
 .home-tools-grid .home-tool-featured b {
   font-family: var(--hp-display); font-size: 1.3rem; letter-spacing: .04em; text-transform: uppercase;
 }

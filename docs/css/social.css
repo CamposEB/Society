@@ -167,6 +167,10 @@ body.social-body{
 .shop-preview{height:64px;border-radius:var(--radius-md);display:grid;place-items:center;background:var(--bg);border:1px solid var(--border);font-weight:800;color:var(--accent);letter-spacing:.04em;text-align:center;padding:6px}
 .shop-preview.slot-banner{color:var(--text)}
 .shop-price{font-weight:800;color:var(--accent)}
+.shop-item-img{display:block;width:100%;height:150px;object-fit:cover;border-radius:8px}
+.shop-item-icon{display:grid;place-items:center;height:96px;font-size:2.6rem;border-radius:8px;border:1px solid rgba(230,195,92,.35);background:rgba(230,195,92,.08)}
+.shop-stock-label{color:var(--text-muted);font-size:.78rem;font-weight:700}
+.shop-stock-label.is-out{color:#ff7a7a}
 
 /* ---- Ranking ---- */
 .rank-row{display:flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-2);padding:10px 14px;margin-bottom:8px}

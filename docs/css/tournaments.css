@@ -45,7 +45,7 @@
   box-shadow: none;
 }
 
-.tournaments-section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.tournaments-section-heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 12px; min-width: 0; }
 .tournaments-section-heading h3 { margin: 0; font-size: 1.4rem; }
 .tournament-count,.tournament-admin-copy { color: var(--muted); font-size: .84rem; }
 .tournament-filters { display: flex; flex-wrap: wrap; gap: 7px; margin: 15px 0; }
@@ -110,6 +110,14 @@
 .tournament-message.is-error { color: var(--error-text); }
 
 @keyframes tournament-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Loja (SPA reaproveita as classes de torneio; isto é só da vitrine) */
+.shop-item-img { display:block; width:100%; height:150px; object-fit:cover; border-radius:8px; margin-bottom:10px; }
+.shop-item-icon { display:grid; place-items:center; height:96px; font-size:2.6rem; margin-bottom:10px; border-radius:8px; border:1px solid rgba(230,195,92,.35); background:rgba(230,195,92,.08); }
+.shop-stock-label { color:var(--muted); font-size:.78rem; font-weight:700; }
+.shop-stock-label.is-out { color:#ff7a7a; }
+.shop-order-row { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:8px 0; border-top:1px solid var(--border); }
+.shop-order-row:first-of-type { border-top:0; }
 
 @media(max-width:650px) {
   .tournaments-hero { align-items: flex-start; padding: 20px 16px; }

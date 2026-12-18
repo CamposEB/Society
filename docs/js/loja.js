@@ -15,7 +15,20 @@
 
   function preview(item) {
     var box = el('div', null, 'shop-preview');
-    var rotulos = { frame: 'Moldura', banner: 'Banner', title: 'Título', badge: 'Emblema' };
+    var rotulos = { frame: 'Moldura', banner: 'Banner', title: 'Título', badge: 'Emblema', membership: 'Membro', pass: 'Passe', skin: 'Skin', diamonds: 'Diamantes' };
+    if (item.image_url) {
+      var img = el('img', null, 'shop-item-img');
+      img.src = item.image_url; img.alt = item.name; img.loading = 'lazy';
+      box.appendChild(img);
+      box.setAttribute('aria-label', item.name);
+      return box;
+    }
+    if (item.item_type === 'game') {
+      box.appendChild(el('span', item.icon || '🎁', 'shop-item-icon'));
+      box.appendChild(el('span', item.name));
+      box.setAttribute('aria-label', item.name);
+      return box;
+    }
     if (item.slot === 'banner') {
       box.className = 'shop-preview slot-banner ' + (item.css_class || '');
       box.textContent = item.name;
@@ -31,7 +44,7 @@
       var t = el('span', item.name, (item.css_class || ''));
       box.appendChild(t);
     }
-    box.setAttribute('aria-label', rotulos[item.slot] + ': ' + item.name);
+    box.setAttribute('aria-label', (rotulos[item.slot] || item.slot) + ': ' + item.name);
     return box;
   }
 
@@ -40,7 +53,9 @@
     try {
       if (tipo === 'buy') {
         await S.api('/api/shop/buy', { method: 'POST', body: { item_id: item.id } });
-        S.msg(msgEl, item.name + ' é seu! Equipe no seu perfil ou aqui mesmo.', 'ok');
+        S.msg(msgEl, item.item_type === 'game'
+          ? item.name + ' comprado! Pedido pendente — a equipe entregará no jogo.'
+          : item.name + ' é seu! Equipe no seu perfil ou aqui mesmo.', 'ok');
       } else {
         await S.api('/api/me/items', {
           method: 'POST',
@@ -59,6 +74,8 @@
     card.appendChild(preview(item));
     card.appendChild(el('h3', item.name));
     if (item.description) card.appendChild(el('p', item.description));
+    if (item.item_type === 'game') card.appendChild(el('p', 'Entrega manual pela equipe após a compra.', 'social-muted'));
+    if (item.stock != null) card.appendChild(el('p', item.stock > 0 ? 'Estoque: ' + item.stock + ' disponível(is)' : 'Esgotado', 'shop-stock-label' + (item.stock > 0 ? '' : ' is-out')));
     var rodape = el('div', null, 'build-actions');
     rodape.appendChild(el('span', item.price_coins === 0 ? 'Grátis' : item.price_coins + ' moedas', 'shop-price'));
     if (!usuario) {
@@ -66,8 +83,9 @@
       entrar.href = 'entrar.html';
       rodape.appendChild(entrar);
     } else if (!item.owned) {
-      var comprar = el('button', 'Comprar', 'btn btn-gold btn-small');
+      var comprar = el('button', item.sold_out ? 'Esgotado' : 'Comprar', 'btn btn-gold btn-small');
       comprar.type = 'button';
+      comprar.disabled = Boolean(item.sold_out);
       comprar.addEventListener('click', function () { acao(item, 'buy'); });
       rodape.appendChild(comprar);
     } else {
@@ -87,12 +105,12 @@
       var data = await S.api('/api/shop');
       grid.replaceChildren();
       if (!data.items.length) {
-        grid.appendChild(el('p', 'A loja está vazia por enquanto. Volte em breve!', 'social-muted'));
+        grid.appendChild(el('p', 'Catálogo em preparação: a equipe cadastrará os itens reais com preços em moedas de prêmio de torneio.', 'social-muted'));
       }
       data.items.forEach(function (item) { grid.appendChild(cartao(item)); });
       saldoEl.textContent = usuario
-        ? 'Seu saldo: ' + (data.balance || 0) + ' moedas · Ganhe moedas no quiz, com builds aprovadas e vencendo torneios.'
-        : 'Entre para ver seu saldo e comprar. Moedas são ganhas jogando na comunidade (quiz, builds, meta e torneios).';
+        ? 'Seu saldo: ' + (data.balance || 0) + ' moedas · Moedas vêm de prêmios de torneio e de concessões da moderação (dev/mod/adm).'
+        : 'Entre para ver seu saldo e comprar. Moedas são ganhas em torneios e, excepcionalmente, concedidas pela moderação.';
     } catch (err) {
       grid.replaceChildren();
       S.msg(msgEl, err.message, 'erro');

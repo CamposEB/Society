@@ -16,7 +16,7 @@
 .mod-permissions li .perm-icon{font-weight:800}
 
 /* Ferramentas */
-.adm-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.adm-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px}
 .adm-tool{border:1px solid var(--adm-line);border-radius:14px;padding:14px;background:rgba(255,255,255,.03);display:grid;gap:10px;align-content:start;transition:border-color .2s,transform .2s,box-shadow .2s}
 .adm-tool:hover{transform:translateY(-2px);border-color:rgba(124,92,255,.5);box-shadow:0 14px 30px -20px rgba(124,92,255,.8)}
 .adm-tool h4{margin:0;font-size:.98rem}
@@ -131,4 +131,70 @@
   .adm-profile-bio,.adm-profile-locked{margin:10px 14px 0}
   .adm-profile-actions{padding:12px 14px 14px}
 }
+/* ═══════════ USUÁRIOS E CARGOS (tabela/lista da equipe) ═══════════ */
+.adm .moderation-role-item > div.adm-account-id{flex-direction:row;align-items:center;gap:12px}
+.adm-account-avatar{flex:0 0 auto}
+.adm-account-copy{display:grid;gap:2px;min-width:0}
+.adm-account-name{display:block;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-account-meta{gap:6px}
+.adm-status-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:.66rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border:1px solid}
+.adm-status-chip.is-active{color:#3ecf8e;border-color:rgba(62,207,142,.45);background:rgba(62,207,142,.1)}
+.adm-status-chip.is-muted{color:#f2b84b;border-color:rgba(242,184,75,.5);background:rgba(242,184,75,.1)}
+.adm-status-chip.is-banned{color:#ff7a7a;border-color:rgba(255,122,122,.5);background:rgba(255,122,122,.1)}
+.adm-coins-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid rgba(230,195,92,.45);background:rgba(230,195,92,.1);color:#e6c35c;font-size:.78rem}
+.adm-coins-chip svg{width:16px;height:16px;fill:none;stroke:#e6c35c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.adm-account-note{color:var(--muted);font-size:.72rem;line-height:1.4}
+.adm-coin-amount,.adm-coin-note{height:38px;padding:0 10px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);font:inherit;font-size:.84rem;min-width:0}
+.adm-coin-amount{width:112px;flex:0 1 112px}
+.adm-coin-note{flex:1 1 170px}
+.adm-coin-amount:focus-visible,.adm-coin-note:focus-visible{outline:2px solid var(--tb-accent,#e6c35c);outline-offset:1px}
+.adm-account-actions .adm-role-select{flex:0 1 170px}
+#admPendingQueue .moderation-details{overflow-wrap:anywhere}
+@media (max-width:720px){
+  .adm .moderation-hero,.adm .moderation-section-header{flex-wrap:wrap}
+}
+@media (max-width:560px){
+  .adm-coin-note{flex:1 1 100%}
+  .adm-account-actions>*{min-width:0}
+}
+/* ═══════════ LOJA: ITENS E PEDIDOS ═══════════ */
+.adm-shop-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px;margin-bottom:14px;padding:14px;border:1px solid var(--adm-line);border-radius:14px;background:rgba(255,255,255,.03)}
+.adm-shop-form label{display:grid;gap:5px;color:var(--muted);font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;min-width:0}
+.adm-shop-form input,.adm-shop-form select{height:38px;padding:0 10px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);font:inherit;font-size:.86rem;min-width:0}
+.adm-shop-form textarea{padding:9px 10px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);font:inherit;font-size:.86rem;resize:vertical;min-height:64px}
+.adm-shop-form input:focus-visible,.adm-shop-form select:focus-visible,.adm-shop-form textarea:focus-visible{outline:2px solid rgba(230,195,92,.7);outline-offset:1px}
+.adm-shop-wide{grid-column:1/-1}
+.adm-shop-check{display:flex!important;align-items:center;gap:8px;text-transform:none!important;letter-spacing:0!important;font-size:.84rem!important;color:var(--text)!important}
+.adm-shop-check input{width:17px;height:17px;accent-color:#e6c35c}
+.adm-shop-form-msg{grid-column:1/-1;margin:0;color:var(--muted);font-size:.8rem}
+.adm-shop-form-msg.is-error{color:var(--danger,#ff6b6b)}
+.adm-shop-form-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.adm-shop-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
+.adm-shop-item{border:1px solid var(--adm-line);border-radius:14px;padding:14px;display:grid;gap:10px;background:rgba(255,255,255,.03);min-width:0}
+.adm-shop-item.is-inactive{opacity:.62}
+.adm-shop-item-top{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.adm-shop-item-visual{display:grid;place-items:center;width:52px;height:52px;flex:0 0 52px;border-radius:12px;border:1px solid rgba(230,195,92,.4);background:rgba(230,195,92,.1);font-size:1.5rem;overflow:hidden}
+.adm-shop-item-visual img{width:100%;height:100%;object-fit:cover}
+.adm-shop-item-copy{display:grid;gap:2px;min-width:0}
+.adm-shop-item-name{font-size:.94rem}
+.adm-shop-item-sub{color:var(--muted);font-size:.7rem}
+.adm-shop-item-desc{margin:2px 0 0;color:var(--text-subtle,var(--muted));font-size:.8rem;line-height:1.45}
+.adm-shop-item-price{margin-left:auto;display:grid;justify-items:end;gap:1px;color:#e6c35c;flex:0 0 auto;text-align:right}
+.adm-shop-item-price svg{width:18px;height:18px;fill:none;stroke:#e6c35c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.adm-shop-item-price b{font-size:1.05rem;font-variant-numeric:tabular-nums}
+.adm-shop-item-price small{color:var(--muted);font-size:.64rem;max-width:132px;line-height:1.35}
+.adm-shop-item-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.adm-shop-stock{color:var(--muted);font-size:.74rem;font-weight:700}
+.adm-shop-stock.is-out{color:#ff7a7a}
+.adm-shop-item-actions{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--adm-line);padding-top:10px}
+.adm-shop-orders-head{margin-top:22px}
+.adm-shop-count{color:#e6c35c;font-size:.8rem}
+.adm-shop-orders{display:grid;gap:10px}
+.adm-shop-order{border:1px solid var(--adm-line);border-radius:12px;padding:12px 14px;display:grid;gap:7px;background:rgba(255,255,255,.025)}
+.adm-shop-order-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.adm-shop-order-who{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.adm-shop-order-meta{margin:0;color:var(--muted);font-size:.78rem;line-height:1.45}
+.adm-shop-order-actions{display:flex;gap:8px;flex-wrap:wrap}
+.adm-shop-order-note{flex:1 1 200px}
+@media (max-width:560px){.adm-shop-item-price small{display:none}}
 @media (prefers-reduced-motion:reduce){.adm *{transition:none!important}}

@@ -146,17 +146,23 @@
     <p id="admMutesEmpty" class="moderation-empty" hidden>Não há silenciamentos ativos.</p>
   </section>
 
-  <!-- ═══════════ CONTAS E PAPÉIS (DEV) ═══════════ -->
-  <section class="moderation-section" data-min="dev">
+  <!-- ═══════════ USUÁRIOS E CARGOS (EQUIPE: DEV/MOD/ADM) ═══════════ -->
+  <section class="moderation-section" data-min="staff">
     <header class="moderation-section-header">
       <div>
-        <p class="moderation-eyebrow">ACESSO RESTRITO · DEV</p>
-        <h3>Contas e papéis</h3>
+        <p class="moderation-eyebrow">EQUIPE · DEV/MOD/ADM</p>
+        <h3>Usuários e cargos</h3>
+        <p class="adm-hint">Busque, filtre e ordene. Ações de cada linha seguem o cargo de quem age: só admin/dev muda cargo; dev/mod/adm concede moedas com motivo (fica no extrato) e bane/desbane.</p>
       </div>
       <div class="adm-header-actions">
         <select id="admAccSort" class="adm-select" aria-label="Ordenar contas">
           <option value="role">Por cargo</option>
           <option value="nick">Por nick</option>
+          <option value="coins_desc">Mais moedas</option>
+          <option value="coins_asc">Menos moedas</option>
+          <option value="created_desc">Mais recentes</option>
+          <option value="created_asc">Mais antigos</option>
+          <option value="status">Por status</option>
         </select>
         <button id="admExportAcc"  class="moderation-secondary" type="button">⤓ CSV</button>
         <button id="admAccRefresh" class="moderation-secondary" type="button">↻ Atualizar</button>
@@ -199,8 +205,8 @@
         <circle cx="10.8" cy="10.8" r="6.3"/>
         <path d="m15.5 15.5 4.2 4.2"/>
       </svg>
-      <input id="admAccSearch" type="search" placeholder="Buscar conta por nick..."
-             autocomplete="off" aria-label="Buscar conta">
+      <input id="admAccSearch" type="search" placeholder="Buscar por nick ou nome..."
+             autocomplete="off" aria-label="Buscar conta por nick ou nome">
     </div>
 
     <div class="moderation-chips" id="admRoleChips" role="tablist"
@@ -211,6 +217,81 @@
       <span>🔍</span>
       <b>Nenhuma conta encontrada.</b>
       <small>Ajuste a busca ou clique em Atualizar.</small>
+    </p>
+  </section>
+
+  <!-- ═══════════ LOJA: ITENS E PEDIDOS (EQUIPE) ═══════════ -->
+  <section class="moderation-section" data-min="staff" id="admShopSection">
+    <header class="moderation-section-header">
+      <div>
+        <p class="moderation-eyebrow">LOJA · ITENS E PEDIDOS</p>
+        <h3>Itens da loja</h3>
+        <p class="adm-hint">Só dev/adm cadastra e edita itens; mod visualiza. Preços em moedas de prêmio de torneio — ajuste aqui quando quiser.</p>
+      </div>
+      <div class="adm-header-actions">
+        <button id="admShopNew" class="moderation-secondary" type="button">＋ Novo item</button>
+        <button id="admShopRefresh" class="moderation-secondary" type="button">↻ Atualizar</button>
+      </div>
+    </header>
+
+    <form id="admShopForm" class="adm-shop-form" hidden>
+      <input type="hidden" id="admShopId">
+      <label>Nome<input id="admShopName" required maxlength="80" placeholder="Ex.: Passe Semanal"></label>
+      <label>Slug (identificador)<input id="admShopSlug" maxlength="60" placeholder="vazio = gerar do nome"></label>
+      <label>Tipo
+        <select id="admShopType">
+          <option value="game">Item do jogo (entrega manual)</option>
+          <option value="cosmetic">Cosmético equipável</option>
+        </select>
+      </label>
+      <label>Categoria
+        <select id="admShopSlot">
+          <option value="pass">Passe</option>
+          <option value="membership">Membro</option>
+          <option value="skin">Skin</option>
+          <option value="diamonds">Diamantes</option>
+          <option value="frame">Moldura</option>
+          <option value="banner">Banner</option>
+          <option value="title">Título</option>
+          <option value="badge">Emblema/Selo</option>
+        </select>
+      </label>
+      <label>Preço (moedas)<input id="admShopPrice" type="number" min="0" step="1" required placeholder="Ex.: 300"></label>
+      <label>Estoque (vazio = ilimitado)<input id="admShopStock" type="number" min="0" step="1" placeholder="Ilimitado"></label>
+      <label>Ícone (emoji)<input id="admShopIcon" maxlength="16" placeholder="🎫"></label>
+      <label>URL da imagem (opcional)<input id="admShopImage" type="url" maxlength="500" placeholder="https://… ou /img/…"></label>
+      <label class="adm-shop-wide">Descrição<textarea id="admShopDesc" maxlength="300" rows="3"></textarea></label>
+      <label class="adm-shop-check"><input id="admShopActive" type="checkbox" checked> Item ativo (visível e comprável)</label>
+      <p id="admShopFormMsg" class="adm-shop-form-msg" role="status"></p>
+      <div class="adm-shop-form-actions">
+        <button id="admShopSave" class="moderation-secondary" type="submit">Salvar item</button>
+        <button id="admShopCancel" class="moderation-secondary" type="button">Cancelar</button>
+      </div>
+    </form>
+
+    <div id="admShopItems" class="adm-shop-items"></div>
+    <p id="admShopItemsEmpty" class="moderation-empty" hidden>
+      <span>🛒</span>
+      <b>Nenhum item cadastrado.</b>
+      <small>Dev/adm: use “Novo item” para cadastrar o primeiro item real.</small>
+    </p>
+
+    <header class="moderation-section-header adm-shop-orders-head">
+      <div>
+        <p class="moderation-eyebrow">PEDIDOS</p>
+        <h3>Pedidos para entregar <span id="admShopOrdersCount" class="adm-shop-count"></span></h3>
+      </div>
+      <select id="admShopOrderFilter" class="adm-select" aria-label="Filtrar pedidos por status">
+        <option value="pending">Pendentes</option>
+        <option value="all">Todos</option>
+        <option value="delivered">Entregues</option>
+      </select>
+    </header>
+    <div id="admShopOrders" class="adm-shop-orders"></div>
+    <p id="admShopOrdersEmpty" class="moderation-empty" hidden>
+      <span>✅</span>
+      <b>Nenhum pedido aqui.</b>
+      <small>Pedidos pendentes aparecem quando alguém compra um item do jogo na loja.</small>
     </p>
   </section>
 

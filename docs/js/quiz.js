@@ -183,9 +183,6 @@
     if (S && !guest) {
       if (!S.done && n > 0) {
         hint = "Responda hoje para manter a sequência.";
-      } else if (S.next_bonus) {
-        const left = S.next_bonus.days - n;
-        hint = "Faltam " + left + plural(left, " dia", " dias") + " para ganhar +" + S.next_bonus.coins + " moedas extras.";
       }
     }
     $("quizStreakHint").textContent = hint;
@@ -208,7 +205,7 @@
       return;
     }
     $("qText").textContent = S.q;
-    $("quizReward").textContent = "+" + (S.coins || 10) + " moedas";
+    $("quizReward").textContent = "Treino · sem moedas";
     options.textContent = "";
 
     S.o.forEach((label, index) => {
@@ -234,9 +231,7 @@
     } else if (stale) {
       message.textContent = "Atualizando...";
     } else if (S.done && S.was_correct === true) {
-      const gained = lastResult && lastResult.ok && lastResult.reward
-        ? "Acertou! +" + lastResult.reward + " moedas" + (lastResult.bonus ? " (" + lastResult.bonus + " de bônus de sequência)" : "") + "."
-        : "Você acertou o quiz de hoje.";
+      const gained = "Você acertou o quiz de hoje. Sem moedas — o quiz é treino.";
       message.textContent = gained;
       message.classList.add("is-ok");
     } else if (S.done && S.was_correct === false) {
@@ -245,7 +240,7 @@
     } else if (S.done) {
       message.textContent = "Você já respondeu hoje.";
     } else {
-      message.textContent = "Acertou = +" + (S.coins || 10) + " moedas. Uma tentativa por dia.";
+      message.textContent = "Uma tentativa por dia. Sem moedas — o quiz é treino.";
     }
 
     const explain = $("quizExplain");

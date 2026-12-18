@@ -1,8 +1,8 @@
 // Quiz diário: sorteio estável por usuário/dia (registrado na tentativa),
-// gabarito só no servidor. Recompensa creditada uma única vez por dia.
+// gabarito só no servidor. Sem recompensa em moedas (treino/conhecimento).
 import { ApiError } from "./respond.js";
 import { nowSec, uuid } from "./db.js";
-import { todaySp, spDateDaysAgo, creditCoins, COIN_REWARDS } from "./coins.js";
+import { todaySp, spDateDaysAgo } from "./coins.js";
 import { sha256Hex } from "./password.js";
 
 export const QUIZ_QUESTIONS_PER_DAY = 5;
@@ -146,7 +146,7 @@ export function normalizeAnswers(body, questionsCount) {
   });
 }
 
-// Corrige no servidor, credita 1x (idempotência por usuário/dia) e grava.
+// Corrige no servidor e grava. Não credita moedas (coins_awarded fica 0).
 export async function answerTodayQuiz(db, user, body) {
   const date = todaySp();
   const quiz = await getTodayQuiz(db, user.id);
@@ -165,18 +165,7 @@ export async function answerTodayQuiz(db, user, body) {
 
   const details = resultDetails(rowsInOrder, answers);
   const score = details.filter((d) => d.correct).length;
-  const candidate = Math.min(score * COIN_REWARDS.quizPerCorrect, COIN_REWARDS.quizDailyCap);
-
-  let granted = 0;
-  if (candidate > 0) {
-    const credit = await creditCoins(db, user.id, candidate, {
-      reason: "quiz",
-      sourceType: "quiz_attempt",
-      sourceId: attempt.id,
-      idempotencyKey: `quiz:${user.id}:${date}`,
-    });
-    granted = credit.amount;
-  }
+  const granted = 0; // quiz não paga moedas — só torneios e moderação creditam
 
   const now = nowSec();
   await db.prepare(

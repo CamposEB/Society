@@ -348,6 +348,14 @@
   let context = null;
   let draftAvatar = "";
   let draftBanner = "";
+  let draftAvatarKey = "";
+  let draftBannerKey = "";
+  let draftAvatarFocalX = 0.5;
+  let draftAvatarFocalY = 0.5;
+  let draftAvatarZoom = 1;
+  let draftBannerFocalX = 0.5;
+  let draftBannerFocalY = 0.5;
+  let draftBannerZoom = 1;
   let profile = {};
   let selfProfile = null;
   let currentMode = "self";
@@ -376,7 +384,11 @@
     const img = data.avatar || "";
     w.setAttribute("role","img");
     w.setAttribute("aria-label","Foto de perfil de " + n);
-    if (/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(img) && img.length <= MAX_AVATAR_DATA_LENGTH) {
+    const isDataUrl = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(img) && img.length <= MAX_AVATAR_DATA_LENGTH;
+    const isUrl = /^(?:https?:)?\/\//i.test(img) || img.charAt(0) === "/";
+    if (isDataUrl) {
+      const p = node("img"); p.src = img; p.alt=""; p.loading="lazy"; w.append(p);
+    } else if (isUrl) {
       const p = node("img"); p.src = img; p.alt=""; p.loading="lazy"; w.append(p);
     } else w.textContent = initials(n, data.username || data.nick);
     return w;
@@ -396,6 +408,43 @@
       ? 'linear-gradient(180deg, rgba(var(--bg-rgb), .08), rgba(var(--bg-rgb), .72)), url("' + image + '")'
       : "";
     container.classList.toggle("has-banner", Boolean(ok));
+  }
+  function applyCropPreview(containerId, focalX, focalY, zoom) {
+    const container = safe(containerId);
+    if (!container) return;
+    const img = container.querySelector("img");
+    if (img) {
+      const x = Math.round((focalX || 0.5) * 100) + "%";
+      const y = Math.round((focalY || 0.5) * 100) + "%";
+      img.style.objectPosition = x + " " + y;
+      img.style.transform = "scale(" + (zoom || 1) + ")";
+    }
+    // Banner usa background: ajusta background-position e background-size (zoom).
+    if (!img && container.style.backgroundImage) {
+      const x = Math.round((focalX || 0.5) * 100) + "%";
+      const y = Math.round((focalY || 0.5) * 100) + "%";
+      const z = zoom || 1;
+      container.style.backgroundPosition = x + " " + y;
+      container.style.backgroundSize = (100 * z) + "% " + (100 * z) + "%";
+    }
+  }
+  function applyCropPreviewToElement(elementId, focalX, focalY, zoom) {
+    const container = safe(elementId);
+    if (!container) return;
+    const img = container.querySelector("img");
+    if (img && (focalX != null || focalY != null || zoom != null)) {
+      const x = Math.round((focalX || 0.5) * 100) + "%";
+      const y = Math.round((focalY || 0.5) * 100) + "%";
+      img.style.objectPosition = x + " " + y;
+      img.style.transform = "scale(" + (zoom || 1) + ")";
+    }
+    if (!img && (focalX != null || focalY != null || zoom != null)) {
+      const x = Math.round((focalX || 0.5) * 100) + "%";
+      const y = Math.round((focalY || 0.5) * 100) + "%";
+      const z = zoom || 1;
+      container.style.backgroundPosition = x + " " + y;
+      container.style.backgroundSize = (100 * z) + "% " + (100 * z) + "%";
+    }
   }
   function applyAccent(el, accentFromData) {
     if (!el) return;
@@ -1164,11 +1213,16 @@
     container.replaceChildren();
     if (section.hidden) return;
     [
-      ["🪙", "Moedas", Number.isFinite(Number(stats.coins)) ? Number(stats.coins).toLocaleString("pt-BR") : "—"],
+      ["coin", "Moedas", Number.isFinite(Number(stats.coins)) ? Number(stats.coins).toLocaleString("pt-BR") : "—"],
       ["🧠", "Quizzes respondidos", Number.isFinite(Number(stats.quizzes)) ? Number(stats.quizzes).toLocaleString("pt-BR") : "—"],
     ].forEach(([i, l, v]) => {
       const c = node("article", null, "profile-stat-card");
-      c.append(node("span", i, "profile-stat-icon"), node("span", l, "profile-stat-label"), node("b", v));
+      // Moedas: mesmo SVG do topo (#i-coin) — o emoji 🪙 virava um quadrado
+      // vazio ("tofu") em plataformas sem o glifo.
+      const icon = i === "coin"
+        ? Object.assign(node("span", null, "profile-stat-icon"), { innerHTML: '<svg class="ico profile-coin-icon" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg>' })
+        : node("span", i, "profile-stat-icon");
+      c.append(icon, node("span", l, "profile-stat-label"), node("b", v));
       container.append(c);
     });
     container.append(node("p", "Partidas e Win Rate ainda não são registrados pelo site.", "profile-data-note"));
@@ -1354,6 +1408,8 @@
 
     setAvatar(safe("profileAvatar"), data, "profile-avatar");
     applyBanner(safe("profileBanner"), data.banner || "");
+    applyCropPreviewToElement("profileAvatar", data.avatar_focal_x, data.avatar_focal_y, data.avatar_zoom);
+    applyCropPreviewToElement("profileBanner", data.banner_focal_x, data.banner_focal_y, data.banner_zoom);
     renderDetails(); renderStats(); renderAchievements(); renderActivity();
     applyFriendshipStatus(data);
 
@@ -1371,12 +1427,14 @@
     const displayName = data.display_name || username || "Jogador";
     const handle = "@" + (data.username || username || "jogador");
     setAvatar(safe("sidebarAvatar"), data, "sidebar-avatar");
+    applyCropPreviewToElement("sidebarAvatar", data.avatar_focal_x, data.avatar_focal_y, data.avatar_zoom);
     applySidebarAvatarChrome(data);
     const nav = safe("profileNavAvatar");
     if (nav) {
       const a = createAvatar(data, "nav-profile-avatar");
       nav.replaceChildren(a.childNodes[0] || document.createTextNode(initials(displayName, data.username)));
     }
+    applyCropPreviewToElement("profileNavAvatar", data.avatar_focal_x, data.avatar_focal_y, data.avatar_zoom);
     renderSidebarVerifiedBadge({ ...data, display_name: displayName });
     renderSidebarUsername(data, username, displayName);
     setText("settingsDisplayName", displayName);
@@ -1547,6 +1605,8 @@
       }
     }
     applyBanner(safe("profilePreviewBanner"), draftBanner);
+    applyCropPreview("profilePreviewAvatar", draftAvatarFocalX, draftAvatarFocalY, draftAvatarZoom);
+    applyCropPreview("profilePreviewBanner", draftBannerFocalX, draftBannerFocalY, draftBannerZoom);
   }
 
   function openEditor() {
@@ -1608,6 +1668,14 @@
     setVal("profileBannerFile", "");
     draftAvatar = profile.avatar || "";
     draftBanner = profile.banner || "";
+    draftAvatarKey = profile.avatar_r2_key || "";
+    draftBannerKey = profile.banner_r2_key || "";
+    draftAvatarFocalX = profile.avatar_focal_x != null ? Number(profile.avatar_focal_x) : 0.5;
+    draftAvatarFocalY = profile.avatar_focal_y != null ? Number(profile.avatar_focal_y) : 0.5;
+    draftAvatarZoom = profile.avatar_zoom != null ? Number(profile.avatar_zoom) : 1;
+    draftBannerFocalX = profile.banner_focal_x != null ? Number(profile.banner_focal_x) : 0.5;
+    draftBannerFocalY = profile.banner_focal_y != null ? Number(profile.banner_focal_y) : 0.5;
+    draftBannerZoom = profile.banner_zoom != null ? Number(profile.banner_zoom) : 1;
     syncDraftPreviews();
     refreshRankPreview();
     refreshHeroPreview();
@@ -1646,9 +1714,40 @@
       img.src = u;
     });
   }
+  async function uploadImage(file, kind) {
+    if (!file || !file.type.startsWith("image/")) throw new Error("Selecione um arquivo de imagem.");
+    const maxBytes = kind === "banner" ? MAX_BANNER_DATA_LENGTH / 4 : MAX_AVATAR_DATA_LENGTH / 4;
+    if (file.size > maxBytes) throw new Error(`A imagem deve ter no máximo ${Math.round(maxBytes / 1024 / 1024)} MB.`);
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("type", kind);
+    const res = await fetch("/api/media/upload", { method: "POST", body: formData });
+    let data;
+    try { data = await res.json(); } catch { throw new Error("Erro ao enviar a imagem."); }
+    if (!res.ok) throw new Error(data.error || data.message || "Erro ao enviar a imagem.");
+    return { key: data.key, url: data.url, content_type: data.content_type, size: data.size };
+  }
   function showImageError(msg) {
     const m = safe("profileFormMessage"); if (!m) return;
     m.textContent = msg; m.classList.add("is-error");
+  }
+  function showCropControls(id, show) {
+    const el = safe(id); if (!el) return;
+    el.hidden = !show;
+  }
+  function setCropRangeValues(xId, yId, zId, fx, fy, z) {
+    const x = safe(xId), y = safe(yId), zEl = safe(zId);
+    if (x) x.value = Math.round((fx || 0.5) * 100);
+    if (y) y.value = Math.round((fy || 0.5) * 100);
+    if (zEl) zEl.value = Math.round((z || 1) * 100);
+  }
+  function getCropRangeValues(xId, yId, zId) {
+    const x = safe(xId), y = safe(yId), zEl = safe(zId);
+    return {
+      focalX: x ? Number(x.value) / 100 : 0.5,
+      focalY: y ? Number(y.value) / 100 : 0.5,
+      zoom: zEl ? Number(zEl.value) / 100 : 1,
+    };
   }
 
   function saveProfile(event) {
@@ -1708,7 +1807,16 @@
       accent: safe("profileAccentInput")?.value || "",
       frame, theme, avatar_shape: shape,
       name_color: safe("pNameColor")?.value || "default",
-      avatar: draftAvatar, banner: draftBanner,
+      avatar: draftAvatarKey ? null : draftAvatar || null,
+      banner: draftBannerKey ? null : draftBanner || null,
+      avatar_r2_key: draftAvatarKey || null,
+      banner_r2_key: draftBannerKey || null,
+      avatar_focal_x: draftAvatarFocalX,
+      avatar_focal_y: draftAvatarFocalY,
+      avatar_zoom: draftAvatarZoom,
+      banner_focal_x: draftBannerFocalX,
+      banner_focal_y: draftBannerFocalY,
+      banner_zoom: draftBannerZoom,
       visibility: vis, is_private: isPrivate,
       show_stats: Boolean(safe("profileShowStatsInput")?.checked),
       show_activity: Boolean(safe("profileShowActivityInput")?.checked),
@@ -1822,23 +1930,62 @@
 
     safe("profileAvatarFile")?.addEventListener("change", async ev => {
       try {
-        draftAvatar = await imageData(ev.target.files[0], 360, 360, MAX_AVATAR_DATA_LENGTH);
+        const result = await uploadImage(ev.target.files[0], "avatar");
+        draftAvatarKey = result.key;
+        draftAvatar = result.url;
+        draftAvatarFocalX = 0.5;
+        draftAvatarFocalY = 0.5;
+        draftAvatarZoom = 1;
         const m = safe("profileFormMessage"); if (m) m.textContent = "";
         syncDraftPreviews();
+        showCropControls("avatarCropControls", true);
+        setCropRangeValues("avatarFocalX", "avatarFocalY", "avatarZoom", 0.5, 0.5, 1);
       } catch (err) { showImageError(err.message); ev.target.value = ""; }
     });
     safe("profileBannerFile")?.addEventListener("change", async ev => {
       try {
-        draftBanner = await imageData(ev.target.files[0], 1280, 460, MAX_BANNER_DATA_LENGTH);
+        const result = await uploadImage(ev.target.files[0], "banner");
+        draftBannerKey = result.key;
+        draftBanner = result.url;
+        draftBannerFocalX = 0.5;
+        draftBannerFocalY = 0.5;
+        draftBannerZoom = 1;
         const m = safe("profileFormMessage"); if (m) m.textContent = "";
         syncDraftPreviews();
+        showCropControls("bannerCropControls", true);
+        setCropRangeValues("bannerFocalX", "bannerFocalY", "bannerZoom", 0.5, 0.5, 1);
       } catch (err) { showImageError(err.message); ev.target.value = ""; }
     });
     safe("profileRemoveAvatar")?.addEventListener("click", () => {
-      draftAvatar = ""; const i = safe("profileAvatarFile"); if (i) i.value = ""; syncDraftPreviews();
+      draftAvatarKey = ""; draftAvatar = "";
+      draftAvatarFocalX = 0.5; draftAvatarFocalY = 0.5; draftAvatarZoom = 1;
+      const i = safe("profileAvatarFile"); if (i) i.value = "";
+      showCropControls("avatarCropControls", false);
+      setCropRangeValues("avatarFocalX", "avatarFocalY", "avatarZoom", 0.5, 0.5, 1);
+      syncDraftPreviews();
     });
     safe("profileRemoveBanner")?.addEventListener("click", () => {
-      draftBanner = ""; const i = safe("profileBannerFile"); if (i) i.value = ""; syncDraftPreviews();
+      draftBannerKey = ""; draftBanner = "";
+      draftBannerFocalX = 0.5; draftBannerFocalY = 0.5; draftBannerZoom = 1;
+      const i = safe("profileBannerFile"); if (i) i.value = "";
+      showCropControls("bannerCropControls", false);
+      setCropRangeValues("bannerFocalX", "bannerFocalY", "bannerZoom", 0.5, 0.5, 1);
+      syncDraftPreviews();
+    });
+
+    ["avatarFocalX","avatarFocalY","avatarZoom"].forEach(id => {
+      safe(id)?.addEventListener("input", () => {
+        const v = getCropRangeValues("avatarFocalX", "avatarFocalY", "avatarZoom");
+        draftAvatarFocalX = v.focalX; draftAvatarFocalY = v.focalY; draftAvatarZoom = v.zoom;
+        applyCropPreview("profilePreviewAvatar", draftAvatarFocalX, draftAvatarFocalY, draftAvatarZoom);
+      });
+    });
+    ["bannerFocalX","bannerFocalY","bannerZoom"].forEach(id => {
+      safe(id)?.addEventListener("input", () => {
+        const v = getCropRangeValues("bannerFocalX", "bannerFocalY", "bannerZoom");
+        draftBannerFocalX = v.focalX; draftBannerFocalY = v.focalY; draftBannerZoom = v.zoom;
+        applyCropPreview("profilePreviewBanner", draftBannerFocalX, draftBannerFocalY, draftBannerZoom);
+      });
     });
 
     safe("savePrivacySettings")?.addEventListener("click", savePrivacy);
@@ -1960,7 +2107,15 @@
     const root = node("div", null, "profile-summary");
 
     const head = node("div", null, "profile-summary-head");
-    head.append(createAvatar({ ...d, display_name: dn, username: nick }, "profile-summary-avatar"));
+    const avatarWrap = createAvatar({ ...d, display_name: dn, username: nick }, "profile-summary-avatar");
+    head.append(avatarWrap);
+    const avatarImg = avatarWrap.querySelector("img");
+    if (avatarImg && (d.avatar_focal_x != null || d.avatar_focal_y != null || d.avatar_zoom != null)) {
+      const x = Math.round((d.avatar_focal_x || 0.5) * 100) + "%";
+      const y = Math.round((d.avatar_focal_y || 0.5) * 100) + "%";
+      avatarImg.style.objectPosition = x + " " + y;
+      avatarImg.style.transform = "scale(" + (d.avatar_zoom || 1) + ")";
+    }
     const identity = node("div", null, "profile-summary-id");
     const nameRow = node("div", null, "profile-summary-name");
     nameRow.append(node("b", dn));

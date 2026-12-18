@@ -11,8 +11,10 @@ export async function onRequestGet(context) {
     const page = pageParam(context.request.url);
     const pageSize = 20;
     const { results } = await db.prepare(
-      `SELECT id, amount, reason, source_type, source_id, note, created_at
-         FROM coin_ledger WHERE user_id = ? ORDER BY created_at DESC, id DESC
+      `SELECT cl.id, cl.amount, cl.reason, cl.source_type, cl.source_id, cl.note, cl.created_at,
+              actor.nick AS actor_nick
+         FROM coin_ledger cl LEFT JOIN users actor ON actor.id = cl.actor_id
+        WHERE cl.user_id = ? ORDER BY cl.created_at DESC, cl.id DESC
         LIMIT ? OFFSET ?`,
     ).bind(user.id, pageSize, (page - 1) * pageSize).all();
 
@@ -27,6 +29,8 @@ export async function onRequestGet(context) {
         source_type: r.source_type ?? null,
         source_id: r.source_id ?? null,
         note: r.note ?? null,
+        // Quem concedeu/estornou (dev/mod/adm) — null p/ prêmio de torneio e compras.
+        actor_nick: r.actor_nick ?? null,
         created_at: Number(r.created_at),
       })),
       page,

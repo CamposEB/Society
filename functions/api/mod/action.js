@@ -1,5 +1,7 @@
-// POST /api/mod/action — aprovar/rejeitar/ocultar builds, silenciar/banir/
-// desbanir usuários, resolver denúncias e (só admin/dev) mudar papel.
+// POST /api/mod/action — aprovar/rejeitar/ocultar builds e meta, silenciar/
+// banir/desbanir usuários, resolver denúncias, mudar papel (só admin/dev) e
+// conceder/estornar moedas (dev/mod/adm, com motivo — registrado no ledger).
+// Aprovar build/meta NÃO paga moedas; moedas só vêm de torneio e daqui.
 // Body: { action, target_type, target_id, note?, hours?|minutes?, role? }
 // Toda ação é registrada em moderation_actions.
 import { json, errorResponse, parseJsonBody, assertSameOrigin, ApiError } from "../../_lib/respond.js";
@@ -7,7 +9,7 @@ import { text, optionalText } from "../../_lib/validate.js";
 import { requireUser, isModOrAbove } from "../../_lib/session.js";
 import { requireDb, getUserById, getUserByNick, nowSec, uuid } from "../../_lib/db.js";
 import { requireBuild } from "../../_lib/builds.js";
-import { creditCoins, debitCoins, clawbackCoins, COIN_REWARDS } from "../../_lib/coins.js";
+import { creditCoins, debitCoins, clawbackCoins } from "../../_lib/coins.js";
 import { getMetaEntry, validateMetaEdit } from "../../_lib/meta.js";
 
 const ROLE_RANK = { user: 0, mod: 1, admin: 2, dev: 3 };
@@ -76,7 +78,6 @@ export async function onRequestPost(context) {
       ).bind(status, actor.id, now, type, id));
     };
 
-    let approvedBuildReward = null;
     if (action in BUILD_ACTIONS) {
       if (targetType !== "build") throw new ApiError("Esta ação vale para builds (target_type = build).");
       const build = await requireBuild(db, targetId);
@@ -86,9 +87,6 @@ export async function onRequestPost(context) {
       resolveReportsFor("build", build.id, "resolved");
       logAction("build", build.id);
       result = { ...result, target_type: "build", target_id: build.id, status };
-      if (action === "approve" && build.status !== "approved") {
-        approvedBuildReward = { authorId: build.author_id, buildId: build.id };
-      }
     } else if (["mute", "ban", "unban", "set_role"].includes(action)) {
       if (targetType !== "user") throw new ApiError("Esta ação vale para usuários (target_type = user).");
       const target = (await getUserById(db, targetId)) || (await getUserByNick(db, targetId));
@@ -137,9 +135,10 @@ export async function onRequestPost(context) {
 
       let coinResult;
       if (action === "adjust_coins") {
-        if (!["admin", "dev"].includes(actor.role)) {
-          throw new ApiError("Só admin ou dev pode ajustar moedas manualmente.", 403);
-        }
+        // dev/mod/adm podem conceder moedas (o gate isModOrAbove no topo já
+        // barra usuário comum; assertCanTargetUser barra auto-alvo e alvo
+        // de cargo igual/superior). Motivo obrigatório acima; ledger grava
+        // quem deu (actor_id), para quem, quanto, motivo e data.
         if (amount > 0) {
           coinResult = await creditCoins(db, target.id, amount, {
             reason: "admin_adjust", actorId: actor.id, note,
@@ -179,12 +178,7 @@ export async function onRequestPost(context) {
         logAction("meta", entry.id);
         result = { ...result, target_type: "meta", target_id: entry.id, status: "approved" };
         await db.batch(statements.splice(0));
-        if (entry.author_id && entry.status !== "approved") {
-          await creditCoins(db, entry.author_id, COIN_REWARDS.metaApproved, {
-            reason: "meta_approved", sourceType: "meta_entry", sourceId: entry.id,
-            idempotencyKey: `meta_approved:${entry.id}`,
-          });
-        }
+        // Aprovar meta NÃO paga moedas (só torneio e concessão da moderação).
         return json(result);
       }
       if (action === "hide_meta") {
@@ -216,12 +210,6 @@ export async function onRequestPost(context) {
     }
 
     await db.batch(statements);
-    if (approvedBuildReward) {
-      await creditCoins(db, approvedBuildReward.authorId, COIN_REWARDS.buildApproved, {
-        reason: "build_approved", sourceType: "build", sourceId: approvedBuildReward.buildId,
-        idempotencyKey: `build_approved:${approvedBuildReward.buildId}`,
-      });
-    }
     return json(result);
   } catch (e) {
     return errorResponse(e);

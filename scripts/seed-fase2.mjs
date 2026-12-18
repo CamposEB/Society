@@ -1,6 +1,8 @@
-// Seed LOCAL da fase 2: cosméticos da loja, perguntas de exemplo do quiz e
-// meta inicial (de conteudo/meta.json). Sem torneio fictício: a tela de
-// torneios mostra o estado vazio convidativo até o primeiro torneio real.
+// Seed LOCAL da fase 2: perguntas de exemplo do quiz, meta inicial
+// (de conteudo/meta.json) e os itens REAIS da loja (preços em moedas de
+// prêmio de torneio, editáveis depois na tela de moderação — rodar este
+// seed de novo restaura estes valores iniciais e o estoque inicial).
+// Sem torneio fictício e sem votos fictícios.
 // NUNCA rode com --remote: este script sempre usa --local.
 //
 // Uso:
@@ -18,18 +20,16 @@ const raiz = new URL("..", import.meta.url);
 const q = (v) => (v == null ? "NULL" : `'${String(v).replaceAll("'", "''")}'`);
 const now = Math.floor(Date.now() / 1000);
 
+// Loja: itens reais do jogo (item_type=game → a compra gera um pedido
+// pendente para a equipe entregar; preços significativos, editáveis na
+// moderação). Formato: [slug, nome, descrição, categoria, tipo, preço,
+// classe CSS, URL da imagem, ícone, estoque (null=ilimitado), ordem].
 const itensLoja = [
-  // slug vira o id nos itens de seed (simples e estável)
-  ["frame-dourada", "Moldura Dourada", "Moldura dourada clássica da Society para o seu avatar.", "frame", 100, "cos-frame-dourado", 10],
-  ["frame-rubi", "Moldura Rubi", "Moldura vermelha intensa para quem joga no limite.", "frame", 250, "cos-frame-rubi", 20],
-  ["frame-sombria", "Moldura Sombria", "Moldura escura e discreta, estilo noite de ranqueada.", "frame", 150, "cos-frame-sombrio", 30],
-  ["banner-campeao", "Banner Campeão", "Banner dourado de quem já levantou um troféu.", "banner", 500, "cos-banner-campeao", 10],
-  ["banner-aurora", "Banner Aurora", "Banner verde-azulado do amanhecer no mapa.", "banner", 300, "cos-banner-aurora", 20],
-  ["banner-real", "Banner Real", "Banner roxo da realeza da Society.", "banner", 400, "cos-banner-real", 30],
-  ["titulo-lenda", "Lenda da Society", "Título de quem carrega o time nas costas.", "title", 200, "", 10],
-  ["titulo-cacador-builds", "Caçador de Builds", "Título para quem vive testando build nova.", "title", 150, "", 20],
-  ["emblema-estrela", "Estrela em Alta", "Emblema de quem aparece no topo do ranking.", "badge", 250, "", 10],
-  ["emblema-veterano", "Veterano", "Emblema de quem já viu muita temporada.", "badge", 100, "", 20],
+  ["membro-estrela", "Membro Estrela", "Membro Estrela da Society por 30 dias — a equipe entrega e ativa conforme o combinado no grupo.", "membership", "game", 500, "", "", "⭐", null, 10],
+  ["passe-semanal", "Passe Semanal", "Passe semanal do jogo — entregue pela equipe após a compra.", "pass", "game", 300, "", "", "🎫", 20, 20],
+  ["passe-mensal", "Passe Mensal", "Passe mensal do jogo — entregue pela equipe após a compra.", "pass", "game", 900, "", "", "🎫", null, 30],
+  ["skin-epica", "Skin Épica", "Skin épica à escolha no catálogo vigente — a equipe confirma a skin com você na entrega.", "skin", "game", 2500, "", "", "👑", 10, 40],
+  ["diamantes-86", "86 Diamantes", "Pack de 86 diamantes — entregue pela equipe após a compra.", "diamonds", "game", 450, "", "", "💎", null, 50],
 ];
 
 const perguntas = [
@@ -44,13 +44,14 @@ const perguntas = [
 
 const linhas = ["-- GERADO por scripts/seed-fase2.mjs (só local)"];
 
-for (const [slug, nome, desc, slot, preco, css, ordem] of itensLoja) {
+for (const [slug, nome, desc, slot, tipo, preco, css, imagem, icone, estoque, ordem] of itensLoja) {
   linhas.push(
-    `INSERT INTO shop_items (id, slug, name, description, slot, price_coins, css_class, active, sort_order, created_at)
-     VALUES (${q(slug)}, ${q(slug)}, ${q(nome)}, ${q(desc)}, ${q(slot)}, ${preco}, ${q(css || null)}, 1, ${ordem}, ${now})
+    `INSERT INTO shop_items (id, slug, name, description, slot, item_type, price_coins, css_class, image_url, icon, stock, active, sort_order, created_at)
+     VALUES (${q(slug)}, ${q(slug)}, ${q(nome)}, ${q(desc)}, ${q(slot)}, ${q(tipo)}, ${preco}, ${q(css || null)}, ${q(imagem || null)}, ${q(icone || null)}, ${estoque == null ? "NULL" : estoque}, 1, ${ordem}, ${now})
      ON CONFLICT(slug) DO UPDATE SET name = excluded.name, description = excluded.description,
-       slot = excluded.slot, price_coins = excluded.price_coins, css_class = excluded.css_class,
-       active = 1, sort_order = excluded.sort_order;`,
+       slot = excluded.slot, item_type = excluded.item_type, price_coins = excluded.price_coins,
+       css_class = excluded.css_class, image_url = excluded.image_url, icon = excluded.icon,
+       stock = excluded.stock, active = 1, sort_order = excluded.sort_order;`,
   );
 }
 
@@ -65,13 +66,15 @@ for (const [id, pergunta, opcoes, correta, explicacao, categoria] of perguntas) 
 }
 
 // Meta inicial a partir de conteudo/meta.json (aprovações sem autor).
+// Contadores de voto SEMPRE 0: voto fictício não entra no banco — a tier
+// list nasce zerada e só cresce com votos de usuários reais (1 por pessoa).
 try {
   const metaJson = JSON.parse(readFileSync(new URL("conteudo/meta.json", raiz), "utf8").replace(/^\uFEFF/, ""));
   for (const entry of metaJson) {
     linhas.push(
       `INSERT OR IGNORE INTO meta_entries (id, hero, lane, tier, note, author_id, status, useful_count, disagree_count, patch, created_at, updated_at)
        VALUES (${q(`seed-meta-${entry.id}`)}, ${q(entry.hero)}, ${q(entry.lane)}, ${q(entry.tier || null)}, ${q(entry.notes || null)},
-               NULL, 'approved', ${Number(entry.helpful || 0)}, ${Number(entry.not_helpful || 0)}, ${q(entry.patch || null)}, ${now}, ${now});`,
+               NULL, 'approved', 0, 0, ${q(entry.patch || null)}, ${now}, ${now});`,
     );
   }
   console.log(`Meta inicial: ${metaJson.length} indicações de conteudo/meta.json`);
@@ -82,9 +85,12 @@ try {
 mkdirSync(new URL(".wrangler/", raiz), { recursive: true });
 const sqlPath = new URL(".wrangler/seed-fase2.sql", raiz);
 writeFileSync(sqlPath, linhas.join("\n"));
-execSync("npx wrangler d1 execute society --local --file .wrangler/seed-fase2.sql", {
+// SOCIETY_PERSIST_TO: usado pelo test-local.mjs para semear o banco ISOLADO
+// do teste (nunca o banco local de desenvolvimento).
+const persistTo = process.env.SOCIETY_PERSIST_TO || "";
+execSync(`npx wrangler d1 execute mlbb-society --local ${persistTo ? `--persist-to "${persistTo}"` : ""} --file .wrangler/seed-fase2.sql`, {
   cwd: raiz,
   stdio: "pipe",
   env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
 });
-console.log(`Seed da fase 2 aplicado: ${itensLoja.length} itens de loja, ${perguntas.length} perguntas, nenhum torneio fictício.`);
+console.log(`Seed da fase 2 aplicado: ${itensLoja.length} itens de loja reais, ${perguntas.length} perguntas, nenhum torneio fictício.`);

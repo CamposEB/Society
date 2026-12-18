@@ -9,7 +9,6 @@ import { requireDb, nowSec, uuid } from "../_lib/db.js";
 import {
   BUILD_SELECT, serializeBuild, likedSetFor, shouldAutoApprove,
 } from "../_lib/builds.js";
-import { creditCoins, COIN_REWARDS } from "../_lib/coins.js";
 
 const PAGE_SIZE = 20;
 
@@ -92,12 +91,7 @@ export async function onRequestPost(context) {
     const row = await db.prepare(
       `${BUILD_SELECT} WHERE b.id = ?`,
     ).bind(id).first();
-    if (status === "approved") {
-      await creditCoins(db, user.id, COIN_REWARDS.buildApproved, {
-        reason: "build_approved", sourceType: "build", sourceId: id,
-        idempotencyKey: `build_approved:${id}`,
-      });
-    }
+    // Publicar build NÃO credita moedas (só torneio e moderação creditam).
     return json({ build: serializeBuild(row) }, 201);
   } catch (e) {
     return errorResponse(e);

@@ -4,7 +4,6 @@ import { requireUser, requireNickDefined } from "../../../_lib/session.js";
 import { rateLimitHit } from "../../../_lib/ratelimit.js";
 import { requireDb, nowSec } from "../../../_lib/db.js";
 import { requireBuild } from "../../../_lib/builds.js";
-import { creditCoins, COIN_REWARDS } from "../../../_lib/coins.js";
 
 export async function onRequestPost(context) {
   try {
@@ -48,13 +47,7 @@ export async function onRequestPost(context) {
     const updated = await db.prepare("SELECT likes_count FROM builds WHERE id = ?")
       .bind(row.id).first();
     const likesCount = Number(updated?.likes_count || 0);
-    // Marco de curtidas: recompensa única por marco (idempotente), ao autor.
-    if (liked && COIN_REWARDS.buildLikeMilestones[likesCount]) {
-      await creditCoins(db, row.author_id, COIN_REWARDS.buildLikeMilestones[likesCount], {
-        reason: "build_likes", sourceType: "build", sourceId: row.id,
-        idempotencyKey: `build_likes:${row.id}:${likesCount}`,
-      });
-    }
+    // Curtidas NÃO pagam moedas ao autor (só torneio e moderação creditam).
     return json({ liked, likes_count: likesCount });
   } catch (e) {
     return errorResponse(e);

@@ -75,6 +75,14 @@
       display_name: user.display_name || user.nick,
       avatar: pick(user.avatar_url, extras.avatar, ""),
       banner: pick(user.banner_url, extras.banner, ""),
+      avatar_r2_key: user.avatar_r2_key || "",
+      banner_r2_key: user.banner_r2_key || "",
+      avatar_focal_x: user.avatar_focal_x != null ? user.avatar_focal_x : 0.5,
+      avatar_focal_y: user.avatar_focal_y != null ? user.avatar_focal_y : 0.5,
+      avatar_zoom: user.avatar_zoom != null ? user.avatar_zoom : 1,
+      banner_focal_x: user.banner_focal_x != null ? user.banner_focal_x : 0.5,
+      banner_focal_y: user.banner_focal_y != null ? user.banner_focal_y : 0.5,
+      banner_zoom: user.banner_zoom != null ? user.banner_zoom : 1,
       rank: user.rank || "",
       stars: user.stars != null ? user.stars : (extras.stars != null ? extras.stars : null),
       game_role: LANE_TO_ROLE[user.lane] || "",
@@ -129,14 +137,14 @@
   /* ---------- quiz ---------- */
   function quizState() {
     if (GUEST || !ME) {
-      return { t: "quiz_state", locked: true, q: "Faça login para responder o quiz do dia.", o: [], done: false, coins: 10, streak: 0, next_in: secondsToMidnight() };
+      return { t: "quiz_state", locked: true, q: "Faça login para responder o quiz do dia.", o: [], done: false, coins: 0, streak: 0, next_in: secondsToMidnight() };
     }
     if (!QUIZ) {
-      return { t: "quiz_state", q: "Carregando quiz...", o: [], done: false, coins: 10, streak: 0, next_in: secondsToMidnight() };
+      return { t: "quiz_state", q: "Carregando quiz...", o: [], done: false, coins: 0, streak: 0, next_in: secondsToMidnight() };
     }
     var st = PROFILE_STATS || {};
     var base = {
-      t: "quiz_state", coins: 10, next_in: secondsToMidnight(),
+      t: "quiz_state", coins: 0, next_in: secondsToMidnight(),
       streak: st.quiz_current_streak || 0, best_streak: st.quiz_best_streak || 0,
       answered: st.quiz_days_answered || 0, hits: 0, accuracy: null
     };
@@ -455,6 +463,14 @@
         if ("stars" in m) body.stars = m.stars;
         if ("avatar" in m) body.avatar_url = m.avatar || null;
         if ("banner" in m) body.banner_url = m.banner || null;
+        if ("avatar_r2_key" in m) body.avatar_r2_key = m.avatar_r2_key || null;
+        if ("banner_r2_key" in m) body.banner_r2_key = m.banner_r2_key || null;
+        if ("avatar_focal_x" in m) body.avatar_focal_x = m.avatar_focal_x;
+        if ("avatar_focal_y" in m) body.avatar_focal_y = m.avatar_focal_y;
+        if ("avatar_zoom" in m) body.avatar_zoom = m.avatar_zoom;
+        if ("banner_focal_x" in m) body.banner_focal_x = m.banner_focal_x;
+        if ("banner_focal_y" in m) body.banner_focal_y = m.banner_focal_y;
+        if ("banner_zoom" in m) body.banner_zoom = m.banner_zoom;
         if (Array.isArray(m.favorite_heroes)) body.favorite_heroes = m.favorite_heroes;
         if (ME.needs_nick && m.username) body.nick = m.username;
         return api("/api/me/profile", { method: "POST", body: body })
@@ -526,7 +542,7 @@
           })
           .catch(function (err) {
             if (err.status === 409) return loadQuiz().then(function (s) { emit(s); });
-            emit({ t: "quiz_state", q: err.message, o: [], done: true, coins: 10, next_in: secondsToMidnight() });
+            emit({ t: "quiz_state", q: err.message, o: [], done: true, coins: 0, next_in: secondsToMidnight() });
           });
       }
 
@@ -626,16 +642,22 @@
         return sendModeration(emit).catch(function (err) { fail("moderation", err); });
 
       case "admin_roles_list":
-        return api("/api/mod/users?limit=100").then(function (data) {
+        return api("/api/mod/users?limit=200").then(function (data) {
           var list = (data.users || []).map(function (u) {
-            return { nick: u.nick, display_name: u.display_name, role: u.role || "user" };
+            return {
+              id: u.id, nick: u.nick, display_name: u.display_name, role: u.role || "user",
+              coins: Number(u.coins || 0), status: u.status || "active", muted_until: u.muted_until || null,
+              avatar: u.avatar_url || null, avatar_url: u.avatar_url || null,
+              frame: u.profile_frame || null, accent: u.profile_accent || null,
+              google_linked: Boolean(u.google_linked), created_at: u.created_at || 0,
+            };
           });
           if (ME && !list.some(function (a) { return a.nick === ME.nick; })) {
-            list.unshift({ nick: ME.nick, display_name: ME.display_name, role: ME.role });
+            list.unshift({ id: ME.id, nick: ME.nick, display_name: ME.display_name, role: ME.role, coins: Number(ME.coins || 0), status: "active", muted_until: null, avatar: ME.avatar_url || ME.avatar || null, avatar_url: ME.avatar_url || null, google_linked: false, created_at: 0 });
           }
           emit({ t: "admin_roles", list: list });
         }).catch(function () {
-          emit({ t: "admin_roles", list: ME ? [{ nick: ME.nick, display_name: ME.display_name, role: ME.role }] : [] });
+          emit({ t: "admin_roles", list: ME ? [{ id: ME.id, nick: ME.nick, display_name: ME.display_name, role: ME.role, coins: Number(ME.coins || 0), status: "active", muted_until: null, avatar: ME.avatar_url || null }] : [] });
         });
 
       case "moderation_action": {
@@ -688,6 +710,76 @@
             action: "set_role", target_type: "user", target_id: m.nick, role: m.role } })
           .then(function () { emit({ t: "admin_roles_saved", m: "Papel atualizado." }); })
           .catch(function (err) { emit({ t: "admin_roles_error", m: err.message }); });
+
+      case "admin_coins_adjust": {
+        if (!requireLogin(emit)) return Promise.resolve();
+        var grantAmount = Number(m.amount);
+        var grantNote = String(m.note || "").trim();
+        if (!Number.isInteger(grantAmount) || grantAmount <= 0) {
+          emit({ t: "admin_roles_error", m: "Informe uma quantidade de moedas maior que zero." });
+          return Promise.resolve();
+        }
+        if (grantNote.length < 3) {
+          emit({ t: "admin_roles_error", m: "Informe o motivo da concessão (mínimo 3 caracteres)." });
+          return Promise.resolve();
+        }
+        return api("/api/mod/action", { method: "POST", body: {
+            action: "adjust_coins", target_type: "user", target_id: m.target_id,
+            amount: grantAmount, note: grantNote,
+            idempotency_key: m.idempotency_key || ("ui-grant:" + Date.now() + ":" + Math.random().toString(36).slice(2, 10)) } })
+          .then(function (data) {
+            emit({ t: "admin_roles_saved", m: "Moedas concedidas" + (data && data.balance != null ? " — novo saldo: " + data.balance : "") + ". Registrado no extrato." });
+          })
+          .catch(function (err) { emit({ t: "admin_roles_error", m: err.message }); });
+      }
+
+      case "admin_user_action": {
+        if (!requireLogin(emit)) return Promise.resolve();
+        var userAction = m.action === "ban" ? "ban" : m.action === "unban" ? "unban" : null;
+        if (!userAction) {
+          emit({ t: "admin_roles_error", m: "Ação inválida." });
+          return Promise.resolve();
+        }
+        return api("/api/mod/action", { method: "POST", body: {
+            action: userAction, target_type: "user", target_id: m.target_id } })
+          .then(function () { emit({ t: "admin_roles_saved", m: userAction === "ban" ? "Usuário banido." : "Usuário reativado (banimento/silêncio removido)." }); })
+          .catch(function (err) { emit({ t: "admin_roles_error", m: err.message }); });
+      }
+
+      case "mod_shop_items_list":
+        return api("/api/mod/shop-items").then(function (data) {
+          emit({ t: "mod_shop_items", items: data.items || [] });
+        }).catch(function (err) { emit({ t: "mod_shop_items_error", m: err.message }); });
+
+      case "mod_shop_item_create":
+        if (!requireLogin(emit)) return Promise.resolve();
+        return api("/api/mod/shop-items", { method: "POST", body: m.item || {} })
+          .then(function () { emit({ t: "mod_shop_items_saved", m: "Item cadastrado na loja." }); })
+          .catch(function (err) { emit({ t: "mod_shop_items_error", m: err.message }); });
+
+      case "mod_shop_item_update":
+        if (!requireLogin(emit)) return Promise.resolve();
+        return api("/api/mod/shop-items", { method: "PATCH", body: Object.assign({ item_id: m.id }, m.item || {}) })
+          .then(function () { emit({ t: "mod_shop_items_saved", m: "Item atualizado." }); })
+          .catch(function (err) { emit({ t: "mod_shop_items_error", m: err.message }); });
+
+      case "mod_shop_item_delete":
+        if (!requireLogin(emit)) return Promise.resolve();
+        return api("/api/mod/shop-items?id=" + encodeURIComponent(m.id), { method: "DELETE" })
+          .then(function (data) { emit({ t: "mod_shop_items_saved", m: "Item excluído: " + ((data && data.name) || m.id) + "." }); })
+          .catch(function (err) { emit({ t: "mod_shop_items_error", m: err.message }); });
+
+      case "mod_shop_orders_list":
+        return api("/api/mod/shop-orders").then(function (data) {
+          emit({ t: "mod_shop_orders", orders: data.orders || [] });
+        }).catch(function (err) { emit({ t: "mod_shop_orders_error", m: err.message }); });
+
+      case "mod_shop_order_deliver":
+        if (!requireLogin(emit)) return Promise.resolve();
+        return api("/api/mod/shop-orders", { method: "POST", body: {
+            action: "deliver", order_id: m.id, note: m.note || "" } })
+          .then(function () { emit({ t: "mod_shop_orders_saved", m: "Pedido marcado como entregue." }); })
+          .catch(function (err) { emit({ t: "mod_shop_orders_error", m: err.message }); });
 
       case "hero_contrib_list":
         emit({ t: "hero_contrib", hero: m.hero, list: [] });

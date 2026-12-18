@@ -14,9 +14,30 @@
 /* Menu superior e sino amarelo desativados — a navegação fica só na sidebar,
    e a central de notificações usa apenas o botão com contador. */
 #topbar.tb #topbarNav,
-#topbar.tb #topbarDiscord,
 #topbar.tb .tb-kbd,
 #topbar.tb .bell { display: none; }
+
+/* Discord: botão quadrado alinhado com busca/moedas/perfil (base, sem
+   depender do bloco desktop). Some só em telas bem estreitas (<640px),
+   onde o topo fica sem espaço e o login já oferece o Discord. */
+#topbar.tb #topbarDiscord {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: background var(--tb-ease), color var(--tb-ease);
+}
+#topbar.tb #topbarDiscord svg { width: 22px; height: 22px; fill: currentColor; stroke: none; display: block; }
+#topbar.tb #topbarDiscord:hover { color: var(--tb-accent); background: var(--surface-2); }
+@media (max-width: 639px) {
+  #topbar.tb #topbarDiscord { display: none; }
+}
 
 #topbar.tb .tb-wordmark,
 #topbar.tb #topbarBrand .tb-wordmark b {
@@ -232,7 +253,7 @@
     text-decoration: none;
     transition: background var(--tb-ease), color var(--tb-ease);
   }
-  #topbar.tb #topbarDiscord svg { width: 20px; height: 20px; fill: currentColor; stroke: none; }
+  #topbar.tb #topbarDiscord svg { width: 22px; height: 22px; fill: currentColor; stroke: none; }
 
   #topbar.tb #topbarAccount { gap: 10px; }
 }
@@ -247,7 +268,6 @@
   #topbar.tb .tb-link.is-active::after { left: 9px; right: 9px; }
 }
 @media (min-width: 900px) and (max-width: 1060px) {
-  #topbar.tb #topbarDiscord { display: none; }
   #topbar.tb #topbarSearch { flex-basis: 130px; }
 }
 

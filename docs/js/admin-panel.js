@@ -14,11 +14,20 @@
     ["Denunciar jogadores", "user"], ["Relatório de bug pronto para enviar à equipe", "beta"],
     ["Atalho para configurar seu canal de stream", "streamer"], ["Atalho de destaque do perfil", "vip"],
     ["Analisar denúncias, filtrar, exportar e agir em lote", "admin"],
-    ["Silenciar e remover silenciamentos", "mod"], ["Gerenciar cargos e ver contas", "dev"],
+    ["Silenciar e remover silenciamentos", "mod"], ["Ver usuários, conceder moedas e moderar contas", "admin"],
   ];
-  const S = { role: "user", reports: [], mutes: [], accounts: [], filter: "open", cat: "", sort: "new", q: "", sel: new Set(), selMutes: new Set(), roleFilter: "all", accQ: "", accSort: "role", log: [], timer: 0, profileCache: new Map(), previewNick: "", profileSeq: 0, profileQ: "" };
+  const S = { role: "user", reports: [], mutes: [], accounts: [], filter: "open", cat: "", sort: "new", q: "", sel: new Set(), selMutes: new Set(), roleFilter: "all", accQ: "", accSort: "role", log: [], timer: 0, profileCache: new Map(), previewNick: "", profileSeq: 0, profileQ: "", shopItems: [], shopOrders: [], shopOrderFilter: "pending", shopEditingId: null };
   const rank = (r) => ORDER.indexOf(r);
   const has = (min) => rank(S.role) >= rank(min);
+  // Espelho do backend (functions/_lib/session.js isModOrAbove + mod/action.js):
+  const isStaff = () => ["mod", "admin", "dev"].includes(S.role);
+  const BACKEND_RANK = { user: 0, beta: 0, streamer: 0, vip: 0, mod: 1, admin: 2, dev: 3 };
+  const canTargetUser = (acc, me) => {
+    if (!acc || acc.nick === me) return false;
+    if (S.role === "dev") return true;
+    return (BACKEND_RANK[S.role] ?? 0) > (BACKEND_RANK[acc.role || "user"] ?? 0);
+  };
+  const canSetRole = () => S.role === "admin" || S.role === "dev";
   const fmt = (ts) => new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(new Date(ts * 1000));
 
   function msg(text, err) {
@@ -247,7 +256,9 @@
       li.append(el("span", on ? "✓" : "—", "perm-icon"), el("span", label + (on ? "" : " · exige " + ROLE[min][0])));
       perms.append(li);
     });
-    document.querySelectorAll("#admRoot [data-min]").forEach((s) => { s.hidden = !has(s.dataset.min); });
+    document.querySelectorAll("#admRoot [data-min]").forEach((s) => {
+      s.hidden = s.dataset.min === "staff" ? !isStaff() : !has(s.dataset.min);
+    });
   }
 
   /* ── Ferramentas por cargo ── */
@@ -294,8 +305,8 @@
     const c = counts(), box = $("admStats"); if (!box) return; box.textContent = "";
     box.append(stat("Pendentes", c.open, c.open ? "is-alert" : "is-ok"), stat("Em análise", c.reviewed, c.reviewed ? "is-warn" : ""),
       stat("Resolvidas", c.resolved, "is-ok"), stat("Descartadas", c.dismissed));
-    if (has("mod")) box.append(stat("Silenciados agora", S.mutes.length, S.mutes.length ? "is-warn" : ""));
-    if (has("dev") && S.accounts.length) box.append(stat("Contas", S.accounts.length), stat("Equipe", S.accounts.filter((a) => rank(a.role) >= rank("admin")).length));
+    if (isStaff()) box.append(stat("Silenciados agora", S.mutes.length, S.mutes.length ? "is-warn" : ""));
+    if (isStaff() && S.accounts.length) box.append(stat("Contas", S.accounts.length), stat("Equipe", S.accounts.filter((a) => ["mod", "admin", "dev"].includes(a.role)).length));
   }
 
   /* ── Denúncias ── */
@@ -398,37 +409,240 @@
     $("admUnmuteSel").disabled = !S.selMutes.size;
   }
 
-  /* ── Contas (DEV) ── */
+  /* ── Usuários e cargos (equipe: dev/mod/adm) ── */
+  function statusChip(acc) {
+    const st = acc.status || "active";
+    if (st === "banned") return el("span", "Banido", "adm-status-chip is-banned");
+    if (st === "muted") {
+      const s = el("span", remain(acc.muted_until || 0), "adm-remaining");
+      s.dataset.until = acc.muted_until || 0;
+      const chip = el("span", null, "adm-status-chip is-muted");
+      chip.append("Silenciado · ", s);
+      return chip;
+    }
+    return el("span", "Ativo", "adm-status-chip is-active");
+  }
+  function coinChip(acc) {
+    const chip = el("span", null, "adm-coins-chip");
+    chip.innerHTML = '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg>';
+    chip.append(el("b", Number(acc.coins || 0).toLocaleString("pt-BR")));
+    chip.setAttribute("aria-label", Number(acc.coins || 0).toLocaleString("pt-BR") + " moedas");
+    return chip;
+  }
   function renderAccounts() {
     const box = $("admAccounts"); if (!box) return;
-    const cc = { all: S.accounts.length }; ORDER.forEach((r) => { cc[r] = S.accounts.filter((a) => (a.role || "user") === r).length; });
+    const REAL_ROLES = ["dev", "admin", "mod", "user"];
+    const cc = { all: S.accounts.length }; REAL_ROLES.forEach((r) => { cc[r] = S.accounts.filter((a) => (a.role || "user") === r).length; });
     const chips = $("admRoleChips"); chips.textContent = "";
-    ["all", ...ORDER.slice().reverse()].forEach((k) => {
+    ["all", ...REAL_ROLES].forEach((k) => {
       const b = el("button", k === "all" ? "Todos" : ROLE[k][0], "moderation-chip"); b.type = "button"; b.setAttribute("aria-pressed", String(S.roleFilter === k)); b.append(el("em", String(cc[k])));
       b.addEventListener("click", () => { S.roleFilter = k; renderAccounts(); }); chips.append(b);
     });
     const q = S.accQ.trim().toLowerCase();
-    const list = S.accounts.filter((a) => (S.roleFilter === "all" || (a.role || "user") === S.roleFilter) && (!q || (a.nick || "").toLowerCase().includes(q)))
-      .sort((a, b) => S.accSort === "nick" ? a.nick.localeCompare(b.nick) : rank(b.role) - rank(a.role) || a.nick.localeCompare(b.nick));
+    const byNick = (a, b) => String(a.nick || "").localeCompare(String(b.nick || ""));
+    const statusOrder = { banned: 0, muted: 1, active: 2 };
+    const list = S.accounts.filter((a) => (S.roleFilter === "all" || (a.role || "user") === S.roleFilter) &&
+        (!q || String(a.nick || "").toLowerCase().includes(q) || String(a.display_name || "").toLowerCase().includes(q)))
+      .sort((a, b) => {
+        switch (S.accSort) {
+          case "nick": return byNick(a, b);
+          case "coins_desc": return (Number(b.coins || 0) - Number(a.coins || 0)) || byNick(a, b);
+          case "coins_asc": return (Number(a.coins || 0) - Number(b.coins || 0)) || byNick(a, b);
+          case "created_desc": return (Number(b.created_at || 0) - Number(a.created_at || 0)) || byNick(a, b);
+          case "created_asc": return (Number(a.created_at || 0) - Number(b.created_at || 0)) || byNick(a, b);
+          case "status": return ((statusOrder[a.status || "active"] ?? 2) - (statusOrder[b.status || "active"] ?? 2)) || byNick(a, b);
+          default: return ((BACKEND_RANK[b.role || "user"] ?? 0) - (BACKEND_RANK[a.role || "user"] ?? 0)) || byNick(a, b);
+        }
+      });
     box.textContent = ""; $("admAccEmpty").hidden = list.length > 0;
     const me = window.Society?.self?.();
     list.forEach((acc) => {
-      const row = el("article", null, "moderation-role-item" + (acc.nick === me ? " is-self" : ""));
-      const id = el("div"); id.append(userLink(acc.nick));
-      const meta = el("div", null, "role-meta");
-      meta.append(el("small", acc.source === "google" ? "Google vinculado" : "Conta antiga"), el("small", acc.google_linked ? "🔗 Google" : "🔒 Senha"), el("small", (ROLE[acc.role] || ROLE.user)[0]));
-      if (acc.nick === me) meta.append(el("small", "Você")); id.append(meta);
-      const a = el("div", null, "moderation-role-actions");
+      const isSelf = acc.nick === me;
+      const row = el("article", null, "moderation-role-item adm-account" + (isSelf ? " is-self" : ""));
+      const idWrap = el("div", null, "adm-account-id");
+      idWrap.append(profileAvatar(acc, "adm-profile-result-avatar adm-account-avatar"));
+      const copyBox = el("div", null, "adm-account-copy");
+      const accName = el("b", acc.display_name || acc.nick, "adm-account-name");
+      if (window.RoleColors) window.RoleColors.apply(accName, acc);
+      copyBox.append(accName, userLink(acc.nick));
+      const meta = el("div", null, "role-meta adm-account-meta");
+      meta.append(el("span", (ROLE[acc.role] || ROLE.user)[0], "role-badge " + (ROLE[acc.role] || ROLE.user)[1]), statusChip(acc), coinChip(acc));
+      if (acc.created_at) meta.append(el("small", "desde " + joinedLabel(Number(acc.created_at) * 1000)));
+      meta.append(el("small", acc.google_linked ? "Google vinculado" : "Senha"));
+      if (isSelf) meta.append(el("small", "Você"));
+      copyBox.append(meta);
+      idWrap.append(copyBox);
+
+      const a = el("div", null, "moderation-role-actions adm-account-actions");
       a.append(btn("👤 Prévia", () => profile(acc.nick)));
-      const sel = document.createElement("select"); sel.setAttribute("aria-label", "Cargo de @" + acc.nick);
-      ORDER.forEach((r) => sel.append(new Option(ROLE[r][0], r))); sel.value = acc.role || "user"; sel.disabled = acc.nick === me;
-      const save = btn("Salvar cargo", () => {
-        const next = sel.value; if (!confirm("Alterar @" + acc.nick + " de " + ROLE[acc.role || "user"][0] + " para " + ROLE[next][0] + "?")) return;
-        act({ t: "admin_role_set", nick: acc.nick, role: next }, "Cargo de @" + acc.nick + " → " + ROLE[next][0]); save.disabled = true;
-      });
-      const dis = () => { save.disabled = acc.nick === me || sel.value === (acc.role || "user"); }; dis(); sel.addEventListener("change", dis);
-      a.append(sel, save); row.append(id, a); box.append(row);
+      // Cargo: só admin/dev altera; dev só via SQL (espelho do backend).
+      if (acc.role === "dev") {
+        a.append(el("small", "Cargo DEV só muda via SQL no D1.", "adm-account-note"));
+      } else if (canSetRole()) {
+        const sel = document.createElement("select");
+        sel.className = "adm-select adm-role-select";
+        sel.setAttribute("aria-label", "Cargo de @" + acc.nick);
+        ["user", "mod", "admin"].forEach((r) => sel.append(new Option(ROLE[r][0], r)));
+        sel.value = ["user", "mod", "admin"].includes(acc.role) ? acc.role : "user";
+        sel.disabled = isSelf;
+        const save = btn("Salvar cargo", () => {
+          const next = sel.value;
+          if (!confirm("Alterar @" + acc.nick + " de " + (ROLE[acc.role || "user"] || ROLE.user)[0] + " para " + ROLE[next][0] + "?")) return;
+          act({ t: "admin_role_set", nick: acc.nick, role: next }, "Cargo de @" + acc.nick + " → " + ROLE[next][0]); save.disabled = true;
+        });
+        const dis = () => { save.disabled = isSelf || sel.value === (acc.role || "user"); }; dis(); sel.addEventListener("change", dis);
+        a.append(sel, save);
+      } else {
+        a.append(el("small", "Cargo: " + (ROLE[acc.role] || ROLE.user)[0] + " (só admin/dev altera)", "adm-account-note"));
+      }
+      // Moedas + ban: dev/mod/adm, respeitando a hierarquia do backend.
+      if (isStaff() && canTargetUser(acc, me)) {
+        if (acc.status === "banned") {
+          a.append(el("small", "Banido não recebe moedas.", "adm-account-note"));
+        } else {
+          const amt = document.createElement("input");
+          amt.type = "number"; amt.min = "1"; amt.step = "1"; amt.inputMode = "numeric";
+          amt.placeholder = "Qtd. moedas"; amt.className = "adm-coin-amount";
+          amt.setAttribute("aria-label", "Quantidade de moedas para @" + acc.nick);
+          const note = document.createElement("input");
+          note.type = "text"; note.maxLength = 200; note.placeholder = "Motivo (obrigatório)";
+          note.className = "adm-coin-note";
+          note.setAttribute("aria-label", "Motivo da concessão de moedas para @" + acc.nick);
+          const give = btn("Dar moedas", () => {
+            const amount = Number(amt.value);
+            if (!Number.isInteger(amount) || amount <= 0) { msg("Informe uma quantidade de moedas maior que zero.", true); amt.focus(); return; }
+            const reason = note.value.trim();
+            if (reason.length < 3) { msg("Informe o motivo da concessão (mínimo 3 caracteres).", true); note.focus(); return; }
+            if (!confirm("Conceder " + amount + " moedas a @" + acc.nick + "?\nMotivo: " + reason)) return;
+            give.disabled = true;
+            act({ t: "admin_coins_adjust", target_id: acc.id || acc.nick, amount, note: reason, idempotency_key: "ui-grant:" + acc.nick + ":" + Date.now() }, "Moedas concedidas a @" + acc.nick);
+          });
+          a.append(amt, note, give);
+        }
+        if (acc.status === "banned") {
+          a.append(btn("Desbanir", () => { if (confirm("Desbanir @" + acc.nick + "?")) act({ t: "admin_user_action", action: "unban", target_id: acc.id || acc.nick }, "@" + acc.nick + " desbanido"); }));
+        } else {
+          if (acc.status === "muted") a.append(btn("Remover silêncio", () => { if (confirm("Remover o silenciamento de @" + acc.nick + "?")) act({ t: "admin_user_action", action: "unban", target_id: acc.id || acc.nick }, "Silêncio de @" + acc.nick + " removido"); }));
+          a.append(btn("Banir", () => { if (confirm("Banir @" + acc.nick + "? A sessão da pessoa é encerrada na hora.")) act({ t: "admin_user_action", action: "ban", target_id: acc.id || acc.nick }, "@" + acc.nick + " banido"); }, "moderation-warn"));
+        }
+      }
+      row.append(idWrap, a); box.append(row);
     });
+  }
+
+  /* ── Loja: itens (dev/adm cadastram, mod visualiza) e pedidos ── */
+  const SHOP_SLOT_LABEL = { frame: "Moldura", banner: "Banner", title: "Título", badge: "Emblema/Selo", membership: "Membro", pass: "Passe", skin: "Skin", diamonds: "Diamantes" };
+  const canManageShop = () => canSetRole();
+  function shopItemVisual(item) {
+    const box = el("span", null, "adm-shop-item-visual");
+    if (item.image_url) {
+      const img = document.createElement("img");
+      img.src = item.image_url; img.alt = ""; img.loading = "lazy";
+      img.onerror = () => { box.textContent = item.icon || "🎁"; };
+      box.append(img);
+    } else box.textContent = item.icon || "🎁";
+    return box;
+  }
+  function resetShopForm() {
+    const f = $("admShopForm"); if (!f) return;
+    $("admShopId").value = "";
+    ["admShopName", "admShopSlug", "admShopDesc", "admShopIcon", "admShopImage", "admShopPrice", "admShopStock"].forEach((id) => { const n = $(id); if (n) n.value = ""; });
+    $("admShopType").value = "game";
+    $("admShopSlot").value = "pass";
+    $("admShopActive").checked = true;
+    const m = $("admShopFormMsg"); if (m) m.textContent = "";
+    S.shopEditingId = null;
+    const save = $("admShopSave"); if (save) save.textContent = "Salvar item";
+  }
+  function fillShopForm(item) {
+    resetShopForm();
+    $("admShopId").value = item.id || "";
+    S.shopEditingId = item.id || null;
+    $("admShopName").value = item.name || "";
+    $("admShopSlug").value = item.slug || "";
+    $("admShopDesc").value = item.description || "";
+    $("admShopType").value = item.item_type || "cosmetic";
+    $("admShopSlot").value = item.slot || "pass";
+    $("admShopPrice").value = item.price_coins != null ? item.price_coins : "";
+    $("admShopStock").value = item.stock == null ? "" : item.stock;
+    $("admShopIcon").value = item.icon || "";
+    $("admShopImage").value = item.image_url || "";
+    $("admShopActive").checked = item.active !== false;
+    const save = $("admShopSave"); if (save) save.textContent = "Salvar alterações";
+    const f = $("admShopForm"); if (f) f.hidden = false;
+    $("admShopName").focus();
+  }
+  function renderShopItems() {
+    const box = $("admShopItems"); if (!box) return;
+    const manage = canManageShop();
+    const newBtn = $("admShopNew"); if (newBtn) newBtn.hidden = !manage;
+    box.textContent = "";
+    const empty = $("admShopItemsEmpty"); if (empty) empty.hidden = S.shopItems.length > 0;
+    S.shopItems.forEach((item) => {
+      const card = el("article", null, "adm-shop-item" + (item.active ? "" : " is-inactive"));
+      const top = el("div", null, "adm-shop-item-top");
+      top.append(shopItemVisual(item));
+      const copyBox = el("div", null, "adm-shop-item-copy");
+      copyBox.append(el("b", item.name, "adm-shop-item-name"), el("small", (SHOP_SLOT_LABEL[item.slot] || item.slot) + " · " + item.slug, "adm-shop-item-sub"));
+      if (item.description) copyBox.append(el("p", item.description, "adm-shop-item-desc"));
+      top.append(copyBox);
+      const price = el("div", null, "adm-shop-item-price");
+      price.innerHTML = '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg>';
+      price.append(el("b", Number(item.price_coins || 0).toLocaleString("pt-BR")), el("small", item.item_type === "game" ? "item do jogo · entrega manual" : "cosmético equipável"));
+      top.append(price);
+      card.append(top);
+      const meta = el("div", null, "adm-shop-item-meta");
+      meta.append(el("span", item.active ? "Ativo" : "Inativo", "adm-status-chip " + (item.active ? "is-active" : "is-banned")));
+      meta.append(el("span", item.stock == null ? "Estoque: ilimitado" : (item.stock <= 0 ? "Esgotado" : "Estoque: " + item.stock), "adm-shop-stock" + (item.stock != null && item.stock <= 0 ? " is-out" : "")));
+      card.append(meta);
+      if (manage) {
+        const a = el("div", null, "adm-shop-item-actions");
+        a.append(btn("Editar", () => fillShopForm(item)));
+        a.append(btn(item.active ? "Desativar" : "Ativar", () => act({ t: "mod_shop_item_update", id: item.id, item: { active: item.active ? 0 : 1 } }, "Item " + (item.active ? "desativado" : "ativado") + ": " + item.name)));
+        a.append(btn("Excluir", () => { if (confirm("Excluir o item \"" + item.name + "\"?\n\nPedidos já feitos continuam registrados (nome/preço), mas posse/equipamento somem.")) act({ t: "mod_shop_item_delete", id: item.id }, "Item excluído: " + item.name); }, "moderation-warn"));
+        card.append(a);
+      }
+      box.append(card);
+    });
+  }
+  function renderShopOrders() {
+    const box = $("admShopOrders"); if (!box) return;
+    const pending = S.shopOrders.filter((o) => o.status === "pending").length;
+    const cnt = $("admShopOrdersCount"); if (cnt) cnt.textContent = pending ? "· " + pending + " pendente(s)" : "";
+    const list = S.shopOrders.filter((o) => S.shopOrderFilter === "all" || o.status === S.shopOrderFilter);
+    box.textContent = "";
+    const empty = $("admShopOrdersEmpty"); if (empty) empty.hidden = list.length > 0;
+    list.forEach((order) => {
+      const card = el("article", null, "adm-shop-order");
+      const head = el("div", null, "adm-shop-order-head");
+      const who = el("div", null, "adm-shop-order-who");
+      who.append(el("b", order.item_name), userLink(order.buyer_nick || "?"));
+      head.append(who, el("span", order.status === "pending" ? "Pendente" : "Entregue", "adm-status-chip " + (order.status === "pending" ? "is-muted" : "is-active")));
+      card.append(head);
+      card.append(el("p", Number(order.price_coins || 0).toLocaleString("pt-BR") + " moedas · pedido em " + fmt(order.created_at), "adm-shop-order-meta"));
+      if (order.status === "delivered") {
+        card.append(el("p", "Entregue por @" + (order.delivered_by_nick || "?") + " em " + fmt(order.delivered_at) + (order.delivery_note ? " · " + order.delivery_note : ""), "adm-shop-order-meta"));
+      } else if (isStaff()) {
+        const note = document.createElement("input");
+        note.type = "text"; note.maxLength = 300; note.placeholder = "Nota da entrega (opcional)";
+        note.className = "adm-coin-note adm-shop-order-note";
+        note.setAttribute("aria-label", "Nota da entrega do pedido de " + order.item_name);
+        const deliver = btn("Marcar entregue", () => {
+          if (!confirm("Marcar como entregue?\n" + order.item_name + " para @" + order.buyer_nick)) return;
+          deliver.disabled = true;
+          act({ t: "mod_shop_order_deliver", id: order.id, note: note.value.trim() }, "Pedido entregue: " + order.item_name);
+        });
+        const a = el("div", null, "adm-shop-order-actions");
+        a.append(note, deliver);
+        card.append(a);
+      }
+      box.append(card);
+    });
+  }
+  function refreshShop() {
+    if (!isStaff()) return;
+    send({ t: "mod_shop_items_list" });
+    send({ t: "mod_shop_orders_list" });
   }
 
   function renderLog() {
@@ -436,17 +650,20 @@
     $("admLogEmpty").hidden = S.log.length > 0;
     S.log.forEach((e) => { const li = el("li", null, e.err ? "is-error" : ""); li.append(el("time", new Intl.DateTimeFormat("pt-BR", { timeStyle: "medium" }).format(new Date(e.ts * 1000))), el("span", e.text)); ul.append(li); });
   }
-  const renderAll = () => { renderAccess(); renderTools(); renderStats(); renderChips(); renderReports(); renderMutes(); renderAccounts(); renderLog(); };
+  const renderAll = () => { renderAccess(); renderTools(); renderStats(); renderChips(); renderReports(); renderMutes(); renderAccounts(); renderShopItems(); renderShopOrders(); renderLog(); };
 
   function refresh() {
     if (has("admin")) send({ t: "moderation_list" });
-    if (has("dev")) send({ t: "admin_roles_list" });
+    if (isStaff()) send({ t: "admin_roles_list" });
+    refreshShop();
   }
 
   /* ── Eventos ── */
   function onMessage(m) {
     if (m.t === "moderation_data") { S.reports = m.reports || []; S.mutes = m.mutes || []; renderStats(); renderChips(); renderReports(); renderMutes(); renderProfileShortcuts(); }
     else if (m.t === "admin_roles") { S.accounts = m.list || []; renderStats(); renderAccounts(); }
+    else if (m.t === "mod_shop_items") { S.shopItems = m.items || []; renderShopItems(); }
+    else if (m.t === "mod_shop_orders") { S.shopOrders = m.orders || []; renderShopOrders(); }
     else if (/_saved$/.test(m.t)) { msg(m.m, false); log(m.m || "Ação concluída"); setTimeout(refresh, 400); }
     else if (/_error$/.test(m.t)) { msg(m.m, true); log(m.m || "Erro", true); }
   }
@@ -466,6 +683,51 @@
     $("admUnmuteSel").onclick = () => { const n = [...S.selMutes]; if (!n.length || !confirm("Remover o silenciamento de " + n.length + " jogador(es)?")) return; n.forEach((nick) => send({ t: "moderation_unmute", target: nick })); log("Em lote: " + n.length + " silenciamento(s) removido(s)"); S.selMutes.clear(); setTimeout(refresh, 600); };
     $("admAccSearch").addEventListener("input", (e) => { S.accQ = e.target.value; renderAccounts(); });
     $("admAccSort").onchange = (e) => { S.accSort = e.target.value; renderAccounts(); };
+    const shopNew = $("admShopNew");
+    if (shopNew) shopNew.onclick = () => { resetShopForm(); const f = $("admShopForm"); if (f) f.hidden = false; $("admShopName").focus(); };
+    const shopCancel = $("admShopCancel");
+    if (shopCancel) shopCancel.onclick = () => { const f = $("admShopForm"); if (f) f.hidden = true; resetShopForm(); };
+    const shopType = $("admShopType");
+    if (shopType) shopType.onchange = () => {
+      const gameSlots = ["membership", "pass", "skin", "diamonds"];
+      const cur = $("admShopSlot").value;
+      if (shopType.value === "cosmetic" && gameSlots.includes(cur)) $("admShopSlot").value = "frame";
+      if (shopType.value === "game" && !gameSlots.includes(cur)) $("admShopSlot").value = "pass";
+    };
+    const shopForm = $("admShopForm");
+    if (shopForm) shopForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const formMsg = (t, err) => { const n = $("admShopFormMsg"); if (n) { n.textContent = t || ""; n.classList.toggle("is-error", Boolean(err)); } };
+      const name = $("admShopName").value.trim();
+      const price = Number($("admShopPrice").value);
+      if (!name) { formMsg("Informe o nome do item.", true); return; }
+      if (!Number.isInteger(price) || price < 0) { formMsg("Informe um preço válido em moedas.", true); return; }
+      const stockRaw = $("admShopStock").value.trim();
+      const stock = stockRaw === "" ? null : Number(stockRaw);
+      if (stock !== null && (!Number.isInteger(stock) || stock < 0)) { formMsg("Estoque inválido (número ≥ 0 ou vazio para ilimitado).", true); return; }
+      const item = {
+        name,
+        slug: $("admShopSlug").value.trim(),
+        description: $("admShopDesc").value.trim(),
+        item_type: $("admShopType").value,
+        slot: $("admShopSlot").value,
+        price_coins: price,
+        css_class: "",
+        icon: $("admShopIcon").value.trim(),
+        image_url: $("admShopImage").value.trim(),
+        stock,
+        active: $("admShopActive").checked ? 1 : 0,
+      };
+      const id = S.shopEditingId || $("admShopId").value;
+      if (id) act({ t: "mod_shop_item_update", id, item }, "Item atualizado: " + name);
+      else act({ t: "mod_shop_item_create", item }, "Item cadastrado: " + name);
+      shopForm.hidden = true;
+      resetShopForm();
+    });
+    const shopRefresh = $("admShopRefresh");
+    if (shopRefresh) shopRefresh.onclick = () => { refreshShop(); msg("Atualizando loja…"); };
+    const orderFilter = $("admShopOrderFilter");
+    if (orderFilter) orderFilter.onchange = (e) => { S.shopOrderFilter = e.target.value; renderShopOrders(); };
     const profileSearch = $("admProfileSearch");
     if (profileSearch) {
       let timer = 0;
@@ -482,7 +744,7 @@
     $("admLogClear").onclick = () => { S.log = []; renderLog(); };
     $("admAuto").onchange = (e) => { clearInterval(S.timer); if (e.target.checked) S.timer = setInterval(() => { if ($("tab-admin")?.classList.contains("on")) refresh(); }, 30000); };
     $("admExportReports").onclick = () => csv([["id", "status", "categoria", "denunciado", "denunciante", "data", "detalhes", "revisado_por"], ...visibleReports().map((r) => [r.id, r.status, CAT[r.category] || r.category, r.target, r.reporter, new Date(r.created_at * 1000).toISOString(), r.details, r.reviewed_by || ""])], "denuncias.csv");
-    $("admExportAcc").onclick = () => csv([["nick", "cargo", "origem", "google"], ...S.accounts.map((a) => [a.nick, a.role, a.source, a.google_linked ? "sim" : "nao"])], "contas.csv");
+    $("admExportAcc").onclick = () => csv([["nick", "nome", "cargo", "moedas", "status", "desde", "google"], ...S.accounts.map((a) => [a.nick, a.display_name || "", a.role, Number(a.coins || 0), a.status || "", a.created_at ? new Date(Number(a.created_at) * 1000).toISOString() : "", a.google_linked ? "sim" : "nao"])], "contas.csv");
     setInterval(() => document.querySelectorAll(".adm-remaining").forEach((n) => { n.textContent = remain(Number(n.dataset.until)); }), 1000);
   }
 

@@ -1,0 +1,143 @@
+/* Society MLBB — melhoria inspirada no MLBB Hub (UX), sem copiar marca/textos/assets.
+   Aditivo: injeta seções na home existente, sem alterar o frontend aprovado. */
+(function () {
+  "use strict";
+
+  var MILESTONES = [
+    { at: 120, name: "Turtle", tip: "Primeira Turtle: chegue com jungle, roam e mid por perto." },
+    { at: 240, name: "Turtle", tip: "Janela de Turtle: limpe a wave antes de rotacionar." },
+    { at: 360, name: "Turtle", tip: "Última janela forte de Turtle antes do Lord." },
+    { at: 480, name: "Lord", tip: "Lord nasce: visão no rio e waves empurradas antes de começar." },
+    { at: 720, name: "Lord aprimorado", tip: "Lord fica mais forte: não inicie sem vantagem ou visão." },
+    { at: 1080, name: "Lord evoluído", tip: "Lord evoluído decide o jogo: priorize visão e não lute sozinho." }
+  ];
+
+  function parseTime(value) {
+    var m = String(value || "").trim().match(/^(\d{1,2}):([0-5]\d)$/);
+    if (!m) return null;
+    return Number(m[1]) * 60 + Number(m[2]);
+  }
+  function fmt(sec) {
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m + ":" + String(s).padStart(2, "0");
+  }
+  function nextObjectives(nowSec) {
+    return MILESTONES.filter(function (x) { return x.at > nowSec; })
+      .map(function (x) { return { name: x.name, at: x.at, inSec: x.at - nowSec, tip: x.tip }; });
+  }
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { parseTime: parseTime, fmt: fmt, nextObjectives: nextObjectives, MILESTONES: MILESTONES };
+  }
+  if (typeof document === "undefined") return;
+
+  function go(tabName) {
+    if (window.Society && typeof window.Society.tab === "function") { window.Society.tab(tabName); return; }
+    var btn = document.querySelector('#nav button[data-t="' + tabName + '"], #mobileNav button[data-t="' + tabName + '"]');
+    if (btn) btn.click();
+  }
+
+  function build() {
+    var home = document.querySelector(".home-page");
+    if (!home || home.querySelector(".hub-decision")) return false;
+    var hero = home.querySelector(".home-hero");
+    if (!hero) return false;
+
+    /* Busca de herói em destaque no hero (reaproveita a busca global) */
+    var copy = hero.querySelector(".home-hero-copy") || hero;
+    var form = document.createElement("form");
+    form.className = "hub-hero-search";
+    form.innerHTML = '<label class="hub-sr" for="hubHeroSearch">Buscar herói</label>' +
+      '<input id="hubHeroSearch" type="search" placeholder="Buscar herói, build ou counter…" autocomplete="off">' +
+      '<button type="submit">Buscar</button>';
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var q = form.querySelector("input").value.trim();
+      if (!q) { go("heroes"); return; }
+      if (window.SocietyPalette && typeof window.SocietyPalette.open === "function") window.SocietyPalette.open(q);
+      else if (window.Society && typeof window.Society.searchBuilds === "function") window.Society.searchBuilds(q);
+      else go("heroes");
+    });
+    var heroActions = copy.querySelector(".home-hero-actions");
+    if (heroActions) copy.insertBefore(form, heroActions); else copy.appendChild(form);
+    // Sem selo de patch/data na home: a meta é da comunidade e os votos
+    // aparecem nas próprias indicações (tier list), não num aviso no hero.
+
+    /* Barra de decisão rápida */
+    var bar = document.createElement("nav");
+    bar.className = "hub-decision";
+    bar.setAttribute("aria-label", "Decisão rápida");
+    [
+      ["Vou jogar agora", "meta", "Meta por rota antes do pick"],
+      ["Escolher herói / counter", "heroes", "Catálogo completo de heróis"],
+      ["Montar build", "builds", "Builds testadas pela comunidade"],
+      ["Treinar", "quiz", "Quiz e ferramentas para evoluir"]
+    ].forEach(function (item) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = "<b></b><small></small>";
+      b.querySelector("b").textContent = item[0];
+      b.querySelector("small").textContent = item[2];
+      b.addEventListener("click", function () { go(item[1]); });
+      bar.appendChild(b);
+    });
+    hero.after(bar);
+
+    /* Timer de objetivos */
+    var timer = document.createElement("section");
+    timer.className = "hub-timer home-section";
+    timer.innerHTML = '<header class="home-section-heading"><div>' +
+      '<p class="home-eyebrow">TIMER DE OBJETIVOS</p>' +
+      '<h3>Qual é o próximo objetivo?</h3>' +
+      '<p class="home-section-sub">Informe o tempo da partida e veja Turtle, Lord e Lord evoluído.</p></div></header>' +
+      '<form class="hub-timer-form"><label>Tempo de jogo <input name="t" inputmode="text" autocomplete="off" placeholder="mm:ss" value="01:30" aria-label="Tempo de jogo em minutos e segundos (mm:ss)"></label>' +
+      '<button type="submit">Calcular</button></form><div class="hub-timer-out" aria-live="polite"></div>';
+    bar.after(timer);
+    var out = timer.querySelector(".hub-timer-out");
+    function render() {
+      var sec = parseTime(timer.querySelector("input").value);
+      if (sec === null) { out.innerHTML = '<p class="hub-timer-empty">Use o formato mm:ss, por exemplo 07:30.</p>'; return; }
+      var next = nextObjectives(sec).slice(0, 3);
+      if (!next.length) { out.innerHTML = '<p class="hub-timer-empty">Depois do Lord evoluído, jogue pela visão e pelo próximo Lord.</p>'; return; }
+      out.innerHTML = "";
+      next.forEach(function (x, i) {
+        var card = document.createElement("article");
+        card.className = "hub-obj" + (i === 0 ? " is-next" : "");
+        card.innerHTML = "<span></span><b></b><small></small>";
+        card.querySelector("span").textContent = fmt(x.at);
+        card.querySelector("b").textContent = x.name + " em " + fmt(x.inSec);
+        card.querySelector("small").textContent = x.tip;
+        out.appendChild(card);
+      });
+    }
+    timer.querySelector("form").addEventListener("submit", function (e) { e.preventDefault(); render(); });
+    timer.querySelector("input").addEventListener("input", render);
+    render();
+
+    /* FAQ curta */
+    var faq = document.createElement("section");
+    faq.className = "hub-faq home-section";
+    faq.innerHTML = '<header class="home-section-heading"><div><p class="home-eyebrow">PERGUNTAS RÁPIDAS</p>' +
+      '<h3>Sobre a Society</h3></div></header>';
+    [
+      ["É grátis?", "Sim. Meta, heróis, builds e ferramentas são abertos para consultar."],
+      ["Preciso de conta?", "Para publicar build, votar, sugerir meta e responder o quiz, sim."],
+      ["Como ganho moedas?", "Em prêmios de torneio. A moderação (dev/mod/adm) também pode conceder, com motivo registrado no extrato. Quiz, builds e meta não pagam moedas."],
+      ["De onde vem a meta?", "Das indicações e votos da comunidade — não são dados oficiais nem estatísticas inventadas."],
+      ["É oficial?", "Não. A Society é um projeto independente, sem vínculo com a Moonton."]
+    ].forEach(function (qa) {
+      var d = document.createElement("details");
+      var s = document.createElement("summary"); s.textContent = qa[0];
+      var p = document.createElement("p"); p.textContent = qa[1];
+      d.append(s, p); faq.appendChild(d);
+    });
+    var note = home.querySelector(".home-unofficial-note");
+    if (note) note.before(faq); else home.appendChild(faq);
+    return true;
+  }
+
+  if (!build()) {
+    var obs = new MutationObserver(function () { if (build()) obs.disconnect(); });
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+    setTimeout(function () { obs.disconnect(); }, 15000);
+  }
+})();

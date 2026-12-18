@@ -188,23 +188,21 @@
       var data = await S.api('/api/coins?page=' + page);
       saldoEl.textContent = 'Saldo: ' + data.balance + ' moedas';
       if (!append) lista.replaceChildren();
-      var rotulos = {
-        quiz: 'Quiz do dia', build_approved: 'Build aprovada', build_likes: 'Marco de curtidas',
-        meta_approved: 'Sugestão de meta aprovada', tournament: 'Prêmio de torneio',
-        shop_buy: 'Compra na loja', admin_adjust: 'Ajuste da moderação', clawback: 'Estorno da moderação',
-        daily: 'Bônus diário',
+        var rotulos = {
+        tournament: 'Prêmio de torneio',
+        shop_buy: 'Compra na loja', admin_adjust: 'Moedas da moderação (dev/mod/adm)', clawback: 'Estorno da moderação',
       };
       data.entries.forEach(function (e) {
         var row = el('div', null, 'ledger-row');
         var esq = el('div');
         esq.appendChild(el('b', rotulos[e.reason] || e.reason));
-        esq.appendChild(el('small', S.dataCurta(e.created_at) + (e.note ? ' · ' + e.note : '')));
+        esq.appendChild(el('small', S.dataCurta(e.created_at) + (e.actor_nick ? ' · por @' + e.actor_nick : '') + (e.note ? ' · ' + e.note : '')));
         var amt = el('span', (e.amount > 0 ? '+' : '') + e.amount, 'amt ' + (e.amount >= 0 ? 'pos' : 'neg'));
         row.append(esq, amt);
         lista.appendChild(row);
       });
       if (!data.entries.length && !append) {
-        lista.appendChild(el('p', 'Nenhuma movimentação ainda. Responda o quiz e publique builds para ganhar moedas.', 'social-muted'));
+        lista.appendChild(el('p', 'Nenhuma movimentação ainda. Moedas entram com prêmio de torneio ou concessão da moderação (dev/mod/adm) — tudo fica registrado aqui.', 'social-muted'));
       }
       document.getElementById('extratoMais').hidden = data.entries.length < data.page_size;
       document.getElementById('extratoMais').dataset.page = String(page);

@@ -5,21 +5,14 @@
 import { ApiError } from "./respond.js";
 import { nowSec, uuid, getUserById } from "./db.js";
 
-// Valores iniciais de recompensa (ajuste aqui num lugar só).
-export const COIN_REWARDS = {
-  quizPerCorrect: 10,
-  quizDailyCap: 50,
-  buildApproved: 25,
-  buildLikeMilestones: { 10: 15, 25: 30, 50: 60 },
-  metaApproved: 15,
-  // Prêmio de torneio = tournaments.prize_coins (definido na criação).
-  // Vice-campeão: sem prêmio nesta fase.
-  // Bônus diário de login: desativado (0) para não virar farm.
-  dailyLoginBonus: 0,
-};
+// Moedas entram SOMENTE por duas portas:
+//  1) prêmio de torneio (tournaments.prize_coins, creditado ao campeão);
+//  2) concessão manual da moderação (dev/mod/adm) via POST /api/mod/action
+//     action=adjust_coins, sempre com actor_id + motivo no ledger.
+// Quiz, build aprovada, meta aprovada, curtidas e login NÃO creditam moedas.
 
-// Teto diário total de moedas GANHAS por usuário (créditos), exceto
-// admin_adjust e tournament (prêmio definido pela moderação).
+// Teto diário dos créditos via creditCoins com applyDailyCap (defesa extra;
+// hoje só tournament/admin_adjust creditam — ambos isentos, ver comentário acima).
 export const DAILY_EARN_CAP = 200;
 
 // --- datas no fuso America/Sao_Paulo (sem horário de verão desde 2019) ---

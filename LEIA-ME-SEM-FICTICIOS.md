@@ -11,9 +11,14 @@ Rode na pasta do projeto:
 npx wrangler d1 execute society --local --file scripts/limpar-ficticios.sql
 ```
 
-Isso apaga todas as builds e torneios do banco local e os usuários de
-teste/seed (email `@exemplo.com` / `@exemplo.local`). Sua conta real,
-quiz, meta e loja ficam intactos.
+Isso apaga builds, torneios, votos, curtidas e moedas SOMENTE de
+usuários de teste/seed (email `@exemplo.*`, nicks gerados pelo
+`test-local.mjs`, `adminseed`/`jogadorseed`), os torneios
+"Copa de Teste..." e os itens de loja de exemplo/teste; recalcula os
+contadores de votos/curtidas do que restou (a tier list nasce zerada) e
+remove duplicatas sem autor da meta. Sua conta real e o conteúdo real
+ficam intactos. Os testes (`node scripts/test-local.mjs`) agora rodam
+num banco isolado temporário e não poluem mais este banco.
 
 ## Testar
 ```
@@ -30,12 +35,18 @@ Antes de qualquer limpeza em produção, faça backup:
 npx wrangler d1 export society --remote --output backup-antes-limpeza.sql
 npx wrangler d1 execute society --remote --file scripts/limpar-ficticios.sql
 ```
-Não rode o segundo comando sem aprovar antes: ele apaga todas as builds
-e torneios do banco de produção.
+Não rode o segundo comando sem aprovar antes: em produção ele apaga os
+dados dos usuários de teste/seed e os itens de exemplo cadastrados.
 
 ## O que mudou
 - `scripts/seed-local.sql`: sem as 2 builds de exemplo.
-- `scripts/seed-fase2.mjs`: sem o "Torneio de Exemplo".
+- `scripts/seed-fase2.mjs`: sem o "Torneio de Exemplo", sem itens de loja
+  de exemplo (a loja nasce vazia) e com votos da meta sempre zerados.
 - `conteudo/builds.json` e `docs/data/builds.json`: lista vazia.
 - Estados vazios convidativos na home, builds e torneios.
-- Novo `scripts/limpar-ficticios.sql` (acima).
+- `scripts/limpar-ficticios.sql` (acima): escopado a teste/seed, com
+  recálculo de votos/curtidas reais e dedupe da meta sem autor.
+- Moedas: só prêmio de torneio e concessão dev/mod/adm com motivo
+  (quiz/build/meta/curtidas/login não pagam mais) — textos atualizados.
+- `scripts/test-local.mjs`: banco isolado por execução (`--persist-to`
+  temporário), sem poluir o banco local de desenvolvimento.

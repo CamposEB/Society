@@ -56,6 +56,7 @@ body.is-guest #nav button[data-t="settings"],
 body.is-guest #nav button[data-t="shop"]{opacity:.55}
 @media (min-width:900px){.guest-banner{bottom:24px}}
 </style>
+<link rel="stylesheet" href="/css/home-hub.css">
 </head>
 <body>
 
@@ -80,6 +81,7 @@ body.is-guest #nav button[data-t="shop"]{opacity:.55}
   <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.2 9.2c-.5-.8-1.4-1.2-2.7-1.2-1.4 0-2.4.7-2.4 1.7 0 2.7 5.6.8 5.6 3.6 0 1.1-1.1 2-2.8 2-1.3 0-2.4-.5-3-1.4M12.1 6.7v10.6"/></symbol>
 </svg>
 
 <!-- ═════════ LOGIN / CADASTRO ═════════
@@ -264,7 +266,7 @@ body.is-guest #nav button[data-t="shop"]{opacity:.55}
   </form>
 
   <a id="topbarDiscord" class="tb-icon-link" href="https://discord.gg/pXdxDDJWdk" target="_blank" rel="noopener noreferrer" aria-label="Entrar no Discord da comunidade">
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M6 6.2C7.6 5.2 9.2 4.7 10.3 4.6l.4.9a11 11 0 0 1 2.6 0l.4-.9c1.1.1 2.7.6 4.3 1.6 1.7 2.4 2.5 5.1 2.2 8.3-1.2.9-2.5 1.5-3.8 1.9l-.9-1.5c.5-.2 1-.4 1.4-.7l-.3-.3a9 9 0 0 1-7.2 0l-.3.3c.4.3.9.5 1.4.7l-.9 1.5c-1.3-.4-2.6-1-3.8-1.9-.3-3.2.5-5.9 2.2-8.3ZM9.2 11a1.5 1.6 0 1 0 0 3.2 1.5 1.6 0 0 0 0-3.2Zm5.6 0a1.5 1.6 0 1 0 0 3.2 1.5 1.6 0 0 0 0-3.2Z"/></svg>
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.011c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
   </a>
 
   <div id="topbarAccount">
@@ -446,17 +448,23 @@ body.is-guest #nav button[data-t="shop"]{opacity:.55}
       <p id="admMutesEmpty" class="moderation-empty" hidden>Não há silenciamentos ativos.</p>
     </section>
 
-    <!-- ═══════════ CONTAS E PAPÉIS (DEV) ═══════════ -->
-    <section class="moderation-section" data-min="dev">
+    <!-- ═══════════ USUÁRIOS E CARGOS (EQUIPE: DEV/MOD/ADM) ═══════════ -->
+    <section class="moderation-section" data-min="staff">
       <header class="moderation-section-header">
         <div>
-          <p class="moderation-eyebrow">ACESSO RESTRITO · DEV</p>
-          <h3>Contas e papéis</h3>
+          <p class="moderation-eyebrow">EQUIPE · DEV/MOD/ADM</p>
+          <h3>Usuários e cargos</h3>
+          <p class="adm-hint">Busque, filtre e ordene. Ações de cada linha seguem o cargo de quem age: só admin/dev muda cargo; dev/mod/adm concede moedas com motivo (fica no extrato) e bane/desbane.</p>
         </div>
         <div class="adm-header-actions">
           <select id="admAccSort" class="adm-select" aria-label="Ordenar contas">
             <option value="role">Por cargo</option>
             <option value="nick">Por nick</option>
+            <option value="coins_desc">Mais moedas</option>
+            <option value="coins_asc">Menos moedas</option>
+            <option value="created_desc">Mais recentes</option>
+            <option value="created_asc">Mais antigos</option>
+            <option value="status">Por status</option>
           </select>
           <button id="admExportAcc"  class="moderation-secondary" type="button">⤓ CSV</button>
           <button id="admAccRefresh" class="moderation-secondary" type="button">↻ Atualizar</button>
@@ -499,8 +507,8 @@ body.is-guest #nav button[data-t="shop"]{opacity:.55}
           <circle cx="10.8" cy="10.8" r="6.3"/>
           <path d="m15.5 15.5 4.2 4.2"/>
         </svg>
-        <input id="admAccSearch" type="search" placeholder="Buscar conta por nick..."
-               autocomplete="off" aria-label="Buscar conta">
+        <input id="admAccSearch" type="search" placeholder="Buscar por nick ou nome..."
+               autocomplete="off" aria-label="Buscar conta por nick ou nome">
       </div>
 
       <div class="moderation-chips" id="admRoleChips" role="tablist"
@@ -511,6 +519,81 @@ body.is-guest #nav button[data-t="shop"]{opacity:.55}
         <span>🔍</span>
         <b>Nenhuma conta encontrada.</b>
         <small>Ajuste a busca ou clique em Atualizar.</small>
+      </p>
+    </section>
+
+    <!-- ═══════════ LOJA: ITENS E PEDIDOS (EQUIPE) ═══════════ -->
+    <section class="moderation-section" data-min="staff" id="admShopSection">
+      <header class="moderation-section-header">
+        <div>
+          <p class="moderation-eyebrow">LOJA · ITENS E PEDIDOS</p>
+          <h3>Itens da loja</h3>
+          <p class="adm-hint">Só dev/adm cadastra e edita itens; mod visualiza. Preços em moedas de prêmio de torneio — ajuste aqui quando quiser.</p>
+        </div>
+        <div class="adm-header-actions">
+          <button id="admShopNew" class="moderation-secondary" type="button">＋ Novo item</button>
+          <button id="admShopRefresh" class="moderation-secondary" type="button">↻ Atualizar</button>
+        </div>
+      </header>
+
+      <form id="admShopForm" class="adm-shop-form" hidden>
+        <input type="hidden" id="admShopId">
+        <label>Nome<input id="admShopName" required maxlength="80" placeholder="Ex.: Passe Semanal"></label>
+        <label>Slug (identificador)<input id="admShopSlug" maxlength="60" placeholder="vazio = gerar do nome"></label>
+        <label>Tipo
+          <select id="admShopType">
+            <option value="game">Item do jogo (entrega manual)</option>
+            <option value="cosmetic">Cosmético equipável</option>
+          </select>
+        </label>
+        <label>Categoria
+          <select id="admShopSlot">
+            <option value="pass">Passe</option>
+            <option value="membership">Membro</option>
+            <option value="skin">Skin</option>
+            <option value="diamonds">Diamantes</option>
+            <option value="frame">Moldura</option>
+            <option value="banner">Banner</option>
+            <option value="title">Título</option>
+            <option value="badge">Emblema/Selo</option>
+          </select>
+        </label>
+        <label>Preço (moedas)<input id="admShopPrice" type="number" min="0" step="1" required placeholder="Ex.: 300"></label>
+        <label>Estoque (vazio = ilimitado)<input id="admShopStock" type="number" min="0" step="1" placeholder="Ilimitado"></label>
+        <label>Ícone (emoji)<input id="admShopIcon" maxlength="16" placeholder="🎫"></label>
+        <label>URL da imagem (opcional)<input id="admShopImage" type="url" maxlength="500" placeholder="https://… ou /img/…"></label>
+        <label class="adm-shop-wide">Descrição<textarea id="admShopDesc" maxlength="300" rows="3"></textarea></label>
+        <label class="adm-shop-check"><input id="admShopActive" type="checkbox" checked> Item ativo (visível e comprável)</label>
+        <p id="admShopFormMsg" class="adm-shop-form-msg" role="status"></p>
+        <div class="adm-shop-form-actions">
+          <button id="admShopSave" class="moderation-secondary" type="submit">Salvar item</button>
+          <button id="admShopCancel" class="moderation-secondary" type="button">Cancelar</button>
+        </div>
+      </form>
+
+      <div id="admShopItems" class="adm-shop-items"></div>
+      <p id="admShopItemsEmpty" class="moderation-empty" hidden>
+        <span>🛒</span>
+        <b>Nenhum item cadastrado.</b>
+        <small>Dev/adm: use “Novo item” para cadastrar o primeiro item real.</small>
+      </p>
+
+      <header class="moderation-section-header adm-shop-orders-head">
+        <div>
+          <p class="moderation-eyebrow">PEDIDOS</p>
+          <h3>Pedidos para entregar <span id="admShopOrdersCount" class="adm-shop-count"></span></h3>
+        </div>
+        <select id="admShopOrderFilter" class="adm-select" aria-label="Filtrar pedidos por status">
+          <option value="pending">Pendentes</option>
+          <option value="all">Todos</option>
+          <option value="delivered">Entregues</option>
+        </select>
+      </header>
+      <div id="admShopOrders" class="adm-shop-orders"></div>
+      <p id="admShopOrdersEmpty" class="moderation-empty" hidden>
+        <span>✅</span>
+        <b>Nenhum pedido aqui.</b>
+        <small>Pedidos pendentes aparecem quando alguém compra um item do jogo na loja.</small>
       </p>
     </section>
 
@@ -640,5 +723,6 @@ body.is-guest #nav button[data-t="shop"]{opacity:.55}
 <script src="/js/admin-panel.js"></script>
 <script src="/js/shop.js"></script>
 <script src="/js/auth.js"></script>
+<script src="/js/home-hub.js" defer></script>
 </body>
 </html>

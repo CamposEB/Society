@@ -162,6 +162,24 @@
             </label>
             <button id="profileRemoveAvatar" class="profile-subtle-button" type="button">Remover foto</button>
             <button id="profileRemoveBanner" class="profile-subtle-button" type="button">Remover banner</button>
+            <div id="avatarCropControls" class="profile-crop-controls" hidden>
+              <label>Enquadramento da foto
+                <span>X <input type="range" id="avatarFocalX" min="0" max="100" value="50"></span>
+                <span>Y <input type="range" id="avatarFocalY" min="0" max="100" value="50"></span>
+              </label>
+              <label>Zoom
+                <input type="range" id="avatarZoom" min="100" max="300" value="100">
+              </label>
+            </div>
+            <div id="bannerCropControls" class="profile-crop-controls" hidden>
+              <label>Enquadramento do banner
+                <span>X <input type="range" id="bannerFocalX" min="0" max="100" value="50"></span>
+                <span>Y <input type="range" id="bannerFocalY" min="0" max="100" value="50"></span>
+              </label>
+              <label>Zoom
+                <input type="range" id="bannerZoom" min="100" max="300" value="100">
+              </label>
+            </div>
             <label>Nome de exibição
               <input id="profileDisplayNameInput" maxlength="28" required>
             </label>

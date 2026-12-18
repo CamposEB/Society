@@ -4,17 +4,26 @@ import { parseFavoriteHeroes } from "./validate.js";
 import { isModOrAbove } from "./session.js";
 
 export const COSMETIC_SLOTS = ["frame", "banner", "title", "badge"];
+export const GAME_SLOTS = ["membership", "pass", "skin", "diamonds"];
+export const SHOP_SLOTS = [...COSMETIC_SLOTS, ...GAME_SLOTS];
+export const SHOP_ITEM_TYPES = ["cosmetic", "game"];
 
 export function serializeShopItem(row, { owned = false, equipped = false } = {}) {
   if (!row) return null;
+  const stock = row.stock == null ? null : Number(row.stock);
   return {
     id: row.id,
     slug: row.slug,
     name: row.name,
     description: row.description ?? null,
     slot: row.slot,
+    item_type: SHOP_ITEM_TYPES.includes(row.item_type) ? row.item_type : "cosmetic",
     price_coins: Number(row.price_coins || 0),
     css_class: row.css_class ?? null,
+    image_url: row.image_url ?? null,
+    icon: row.icon ?? null,
+    stock,
+    sold_out: stock !== null && stock <= 0,
     active: Number(row.active ?? 1) === 1,
     sort_order: Number(row.sort_order || 0),
     owned: Boolean(owned),
@@ -117,6 +126,14 @@ export function publicProfile(user, stats, cosmetics, viewer = null) {
     display_name: user.display_name,
     avatar_url: user.avatar_url ?? null,
     banner_url: canSeeDetails ? (user.banner_url ?? null) : null,
+    avatar_r2_key: user.avatar_r2_key ?? null,
+    banner_r2_key: canSeeDetails ? (user.banner_r2_key ?? null) : null,
+    avatar_focal_x: user.avatar_focal_x == null ? null : Number(user.avatar_focal_x),
+    avatar_focal_y: user.avatar_focal_y == null ? null : Number(user.avatar_focal_y),
+    avatar_zoom: user.avatar_zoom == null ? null : Number(user.avatar_zoom),
+    banner_focal_x: canSeeDetails ? (user.banner_focal_x == null ? null : Number(user.banner_focal_x)) : null,
+    banner_focal_y: canSeeDetails ? (user.banner_focal_y == null ? null : Number(user.banner_focal_y)) : null,
+    banner_zoom: canSeeDetails ? (user.banner_zoom == null ? null : Number(user.banner_zoom)) : null,
     role: user.role,
     rank: canSeeDetails ? (user.rank ?? null) : null,
     lane: canSeeDetails ? (user.lane ?? null) : null,

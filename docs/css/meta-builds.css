@@ -72,7 +72,7 @@
 .build-list-section{margin-top:12px}
 .build-list-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
 .build-list-heading h4{margin:0;font-size:.91rem}
-.build-list-heading small{color:var(--text-muted);font-size:.68rem}
+.build-list-heading small{display:block;margin-top:2px;color:var(--text-muted);font-size:.68rem;line-height:1.4}
 .community-build-list{display:grid;gap:0;overflow:hidden;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface)}
 .build-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;min-width:0;min-height:60px;border-bottom:1px solid var(--border);background:var(--surface)}
 .build-row:last-child{border-bottom:0}

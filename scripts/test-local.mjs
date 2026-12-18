@@ -3,11 +3,21 @@
 // os cenários. Uso:  node scripts/test-local.mjs
 // Requer .dev.vars (o script cria um arquivo de teste se não existir).
 import { spawn, execSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createHmac } from "node:crypto";
 
 const BASE = "http://localhost:8788";
 const SUFFIX = Date.now().toString(36);
+// Banco ISOLADO por execução (--persist-to em diretório temporário, apagado
+// no fim): o teste nunca polui o banco local de desenvolvimento com
+// usuários/builds/torneios/itens fictícios entre rodadas.
+const TEST_PERSIST = mkdtempSync(join(tmpdir(), "society-test-"));
+const PERSIST = `--persist-to "${TEST_PERSIST}"`;
+function cleanupTestDb() {
+  try { rmSync(TEST_PERSIST, { recursive: true, force: true }); } catch { /* o SO pode segurar arquivos por alguns instantes */ }
+}
 let passed = 0;
 let failed = 0;
 const failures = [];
@@ -87,15 +97,13 @@ async function waitForServer(child, getOutput, timeoutMs = 90000) {
 
 async function main() {
   ensureDevVars();
-  console.log("[test] aplicando migrations locais...");
-  execSync("npx wrangler d1 migrations apply society --local", {
+  console.log("[test] aplicando migrations no banco isolado de teste...");
+  execSync(`npx wrangler d1 migrations apply mlbb-society --local ${PERSIST}`, {
     stdio: "inherit",
     env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
   });
-  // O banco local persiste entre execuções: limpa os limites para a
-  // janela de 1h não bloquear os cadastros/pedidos deste teste.
   try {
-    execSync('npx wrangler d1 execute society --local --command "DELETE FROM rate_limits"', {
+    execSync(`npx wrangler d1 execute mlbb-society --local ${PERSIST} --command "DELETE FROM rate_limits"`, {
       stdio: "ignore",
       env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
       cwd: new URL("..", import.meta.url),
@@ -103,9 +111,9 @@ async function main() {
   } catch { /* tabela pode ainda não existir em banco novo */ }
 
   let output = "";
-  // Sem --d1: o binding DB vem do wrangler.toml e usa o MESMO arquivo
-  // local das migrations (com --d1 DB o wrangler criava um banco vazio).
-  const child = spawn("npx wrangler pages dev docs --port 8788", {
+  // Sem --d1: o binding DB vem do wrangler.toml; --persist-to aponta para o
+  // MESMO diretório isolado das migrations/SQLs deste teste.
+  const child = spawn(`npx wrangler pages dev docs --port 8788 --persist-to "${TEST_PERSIST}"`, {
     shell: true,
     env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
     cwd: new URL("..", import.meta.url),
@@ -127,6 +135,17 @@ async function main() {
   try {
     await waitForServer(child, () => output);
     console.log("[test] servidor no ar. Cenários:\n");
+
+    // ---------- Etapa 0: banco limpo nasce zerado (sem fictícios) ----------
+    console.log("Etapa 0 — estados vazios");
+    let r0 = await api("GET", "/api/builds");
+    check("banco limpo: nenhuma build fictícia", r0.status === 200 && (r0.data?.builds || []).length === 0, `status=${r0.status}`);
+    r0 = await api("GET", "/api/tournaments");
+    check("banco limpo: nenhum torneio de teste", r0.status === 200 && (r0.data?.tournaments || []).length === 0, `status=${r0.status}`);
+    r0 = await api("GET", "/api/shop");
+    check("banco limpo: loja vazia, sem itens de exemplo", r0.status === 200 && (r0.data?.items || []).length === 0, `status=${r0.status}`);
+    r0 = await api("GET", "/api/meta");
+    check("banco limpo: tier list sem votos/indicações fictícias", r0.status === 200 && (r0.data?.entries || []).length === 0, `status=${r0.status}`);
 
     // ---------- Etapa 2: auth por senha ----------
     console.log("Etapa 2 — auth senha");
@@ -223,7 +242,7 @@ async function main() {
     const beforeExpiry = tokensSeen().length;
     await api("POST", "/api/auth/forgot-password", { body: { email: resetUserEmail } });
     const token2 = await waitForToken(beforeExpiry + 1);
-    execSync("npx wrangler d1 execute society --local --command \"UPDATE password_reset_tokens SET expires_at = 1 WHERE used_at IS NULL\"", {
+    execSync(`npx wrangler d1 execute mlbb-society --local ${PERSIST} --command "UPDATE password_reset_tokens SET expires_at = 1 WHERE used_at IS NULL"`, {
       stdio: "ignore",
       env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
       cwd: new URL("..", import.meta.url),
@@ -281,7 +300,7 @@ async function main() {
     const modNick = `m6${SUFFIX}`.slice(0, 14);
     r = await api("POST", "/api/auth/register", { body: { nick: modNick, email: `mod${SUFFIX}@exemplo.com`, password } });
     const modCookie = r.cookie;
-    execSync(`npx wrangler d1 execute society --local --command "UPDATE users SET role = 'mod' WHERE lower(nick) = '${modNick.toLowerCase()}'"`, {
+    execSync(`npx wrangler d1 execute mlbb-society --local ${PERSIST} --command "UPDATE users SET role = 'mod' WHERE lower(nick) = '${modNick.toLowerCase()}'"`, {
       stdio: "ignore",
       env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
       cwd: new URL("..", import.meta.url),
@@ -384,7 +403,7 @@ async function main() {
     const adminNick = `adm${SUFFIX}`.slice(0, 14);
     r = await api("POST", "/api/auth/register", { body: { nick: adminNick, password } });
     const adminCookie = r.cookie;
-    execSync(`npx wrangler d1 execute society --local --command "UPDATE users SET role = 'admin' WHERE lower(nick) = '${adminNick.toLowerCase()}'"`, {
+    execSync(`npx wrangler d1 execute mlbb-society --local ${PERSIST} --command "UPDATE users SET role = 'admin' WHERE lower(nick) = '${adminNick.toLowerCase()}'"`, {
       stdio: "ignore",
       env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
       cwd: new URL("..", import.meta.url),
@@ -441,26 +460,37 @@ async function main() {
     check("débito sem saldo falha com 400", r.status === 400, `status=${r.status}`);
     r = await api("GET", "/api/coins", { cookie: coinsCookie });
     check("saldo inalterado após débito falho", r.data?.balance === 100);
-    r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "adjust_coins", target_type: "user", target_id: coinsNick, amount: 10, note: "mod tentando ajustar" } });
-    check("mod não faz ajuste manual (só admin/dev)", r.status === 403);
+    r = await api("POST", "/api/mod/action", { cookie: coinsCookie, body: { action: "adjust_coins", target_type: "user", target_id: nick, amount: 10, note: "usuário comum tentando" } });
+    check("usuário comum bloqueado na API de dar moedas (403)", r.status === 403, `status=${r.status}`);
+    r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "adjust_coins", target_type: "user", target_id: coinsNick, amount: 10, note: "concessão do mod com motivo" } });
+    check("mod pode conceder moedas (dev/mod/adm)", r.status === 200 && r.data?.applied === true && r.data?.balance === 110, `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("GET", "/api/coins", { cookie: coinsCookie });
+    const concessaoMod = (r.data?.entries || []).find((e) => e.amount === 10);
+    check("extrato registra quem deu e o motivo", concessaoMod?.actor_nick === modNick && /mod/.test(concessaoMod?.note || ""), JSON.stringify(concessaoMod || {}));
     r = await api("POST", "/api/mod/action", { cookie: adminCookie, body: { action: "adjust_coins", target_type: "user", target_id: coinsNick, amount: -30, note: "débito de teste" } });
-    check("admin debita 30", r.status === 200 && r.data?.balance === 70);
+    check("admin debita 30", r.status === 200 && r.data?.balance === 80);
     r = await api("GET", "/api/coins", { cookie: coinsCookie });
     const somaExtrato = (r.data?.entries || []).reduce((acc, e) => acc + e.amount, 0);
-    check("extrato bate com o saldo (100-30=70)", r.data?.balance === 70 && somaExtrato === 70, `saldo=${r.data?.balance} soma=${somaExtrato}`);
+    check("extrato bate com o saldo (100+10-30=80)", r.data?.balance === 80 && somaExtrato === 80, `saldo=${r.data?.balance} soma=${somaExtrato}`);
     r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "clawback_coins", target_type: "user", target_id: coinsNick, amount: 9999, note: "estorno de teste" } });
-    check("clawback limita ao saldo (nunca negativo)", r.status === 200 && r.data?.amount === 70 && r.data?.balance === 0, `status=${r.status} ${r.text.slice(0, 160)}`);
+    check("clawback limita ao saldo (nunca negativo)", r.status === 200 && r.data?.amount === 80 && r.data?.balance === 0, `status=${r.status} ${r.text.slice(0, 160)}`);
 
     // ---------- F2 Etapa 2: perfil completo + loja ----------
     console.log("F2 Etapa 2 — loja e cosméticos");
     r = await api("POST", "/api/mod/shop-items", { cookie: coinsCookie, body: { slug: "moldura-teste", name: "Moldura de Teste", slot: "frame", price_coins: 50, css_class: "cos-frame-dourado" } });
     check("usuário comum não cadastra item (403)", r.status === 403);
-    r = await api("POST", "/api/mod/shop-items", { cookie: modCookie, body: { slug: `moldura-${SUFFIX}`, name: "Moldura de Teste", slot: "frame", price_coins: 50, css_class: "cos-frame-dourado" } });
-    check("mod cadastra item da loja", r.status === 201, `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("POST", "/api/mod/shop-items", { cookie: modCookie, body: { slug: `moldura-mod-${SUFFIX}`, name: "Moldura de Teste", slot: "frame", price_coins: 50, css_class: "cos-frame-dourado" } });
+    check("mod NÃO cadastra item, só visualiza (403)", r.status === 403, `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("GET", "/api/mod/shop-items", { cookie: modCookie });
+    check("mod visualiza a lista de itens da loja", r.status === 200 && Array.isArray(r.data?.items), `status=${r.status}`);
+    r = await api("GET", "/api/mod/shop-items", { cookie: coinsCookie });
+    check("usuário comum não lista itens na moderação (403)", r.status === 403);
+    r = await api("POST", "/api/mod/shop-items", { cookie: adminCookie, body: { slug: `moldura-${SUFFIX}`, name: "Moldura de Teste", slot: "frame", price_coins: 50, css_class: "cos-frame-dourado" } });
+    check("admin cadastra item da loja", r.status === 201 && r.data?.item?.item_type === "cosmetic", `status=${r.status} ${r.text.slice(0, 160)}`);
     const frameItemId = r.data?.item?.id;
-    r = await api("POST", "/api/mod/shop-items", { cookie: modCookie, body: { slug: `emblema-caro-${SUFFIX}`, name: "Emblema Caro", slot: "badge", price_coins: 10000 } });
+    r = await api("POST", "/api/mod/shop-items", { cookie: adminCookie, body: { slug: `emblema-caro-${SUFFIX}`, name: "Emblema Caro", slot: "badge", price_coins: 10000 } });
     const caroItemId = r.data?.item?.id;
-    r = await api("POST", "/api/mod/shop-items", { cookie: modCookie, body: { slug: `titulo-gratis-${SUFFIX}`, name: "Título Grátis", slot: "title", price_coins: 0 } });
+    r = await api("POST", "/api/mod/shop-items", { cookie: adminCookie, body: { slug: `titulo-gratis-${SUFFIX}`, name: "Título Grátis", slot: "title", price_coins: 0 } });
     const freeItemId = r.data?.item?.id;
 
     r = await api("POST", "/api/shop/buy", { cookie: coinsCookie, body: { item_id: frameItemId } });
@@ -527,10 +557,10 @@ async function main() {
     r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "approve_meta", target_type: "meta", target_id: metaId } });
     check("mod aprova sugestão de meta", r.status === 200 && r.data?.status === "approved", `status=${r.status} ${r.text.slice(0, 160)}`);
     r = await api("GET", "/api/coins", { cookie: coinsCookie });
-    check("aprovação credita 15 moedas 1x", r.data?.balance === saldoAntesMeta + 15, `antes=${saldoAntesMeta} depois=${r.data?.balance}`);
+    check("aprovar meta NÃO credita moedas", r.data?.balance === saldoAntesMeta, `antes=${saldoAntesMeta} depois=${r.data?.balance}`);
     r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "approve_meta", target_type: "meta", target_id: metaId } });
     const saldoDepoisReapprove = (await api("GET", "/api/coins", { cookie: coinsCookie })).data?.balance;
-    check("reaprovar não credita de novo", saldoDepoisReapprove === saldoAntesMeta + 15);
+    check("reaprovar meta continua sem creditar", saldoDepoisReapprove === saldoAntesMeta);
 
     r = await api("GET", "/api/meta?lane=EXP");
     check("aprovada aparece na lista da rota", (r.data?.entries || []).some((e) => e.id === metaId));
@@ -563,8 +593,8 @@ async function main() {
 
     // ---------- F2 Etapa 4: quiz diário ----------
     console.log("F2 Etapa 4 — quiz");
-    // Isola o pool: desativa perguntas de execuções anteriores do seed.
-    execSync('npx wrangler d1 execute society --local --command "UPDATE quiz_questions SET active = 0"', {
+    // Isola o pool: desativa perguntas de seed anteriores neste banco.
+    execSync(`npx wrangler d1 execute mlbb-society --local ${PERSIST} --command "UPDATE quiz_questions SET active = 0"`, {
       stdio: "ignore",
       env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
       cwd: new URL("..", import.meta.url),
@@ -603,10 +633,10 @@ async function main() {
     const saldoQuizAntes = (await api("GET", "/api/coins", { cookie: quizCookie })).data?.balance || 0;
 
     r = await api("POST", "/api/quiz/answer", { cookie: quizCookie, body: { answers: respostasCertas } });
-    check("responder 5 certas credita 50 moedas", r.status === 200 && r.data?.score === 5 && r.data?.coins_awarded === 50, `status=${r.status} ${r.text.slice(0, 200)}`);
+    check("responder 5 certas NÃO credita moedas (quiz é treino)", r.status === 200 && r.data?.score === 5 && r.data?.coins_awarded === 0, `status=${r.status} ${r.text.slice(0, 200)}`);
     check("explicações só aparecem depois de responder", (r.data?.results || []).every((x) => typeof x.explanation === "string" && x.correct_index === 1));
     const saldoQuizDepois = (await api("GET", "/api/coins", { cookie: quizCookie })).data?.balance || 0;
-    check("saldo aumentou exatamente 50", saldoQuizDepois === saldoQuizAntes + 50, `antes=${saldoQuizAntes} depois=${saldoQuizDepois}`);
+    check("saldo do quiz inalterado", saldoQuizDepois === saldoQuizAntes, `antes=${saldoQuizAntes} depois=${saldoQuizDepois}`);
 
     r = await api("POST", "/api/quiz/answer", { cookie: quizCookie, body: { answers: respostasCertas } });
     check("responder 2x no mesmo dia falha (409)", r.status === 409);
@@ -619,7 +649,7 @@ async function main() {
     check("ranking do dia inclui o usuário", r.status === 200 && (r.data?.ranking || []).some((x) => x.nick === quizUserNick && x.total === 5), `status=${r.status} ${r.text.slice(0, 160)}`);
 
     // Dia seguinte (simulado movendo a tentativa para ontem no SQL local).
-    execSync(`npx wrangler d1 execute society --local --command "UPDATE quiz_attempts SET quiz_date = '2000-01-01' WHERE user_id IN (SELECT id FROM users WHERE nick = '${quizUserNick}') AND quiz_date != '2000-01-01'; UPDATE coin_ledger SET idempotency_key = 'quiz:' || user_id || ':2000-01-01' WHERE reason = 'quiz' AND user_id IN (SELECT id FROM users WHERE nick = '${quizUserNick}')"`, {
+    execSync(`npx wrangler d1 execute mlbb-society --local ${PERSIST} --command "UPDATE quiz_attempts SET quiz_date = '2000-01-01' WHERE user_id IN (SELECT id FROM users WHERE nick = '${quizUserNick}') AND quiz_date != '2000-01-01'"`, {
       stdio: "ignore",
       env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
       cwd: new URL("..", import.meta.url),
@@ -628,7 +658,7 @@ async function main() {
     check("dia seguinte libera novo quiz", r.status === 200 && r.data?.answered === false && r.data?.questions?.length === 5, `status=${r.status}`);
     const respostas2 = r.data.questions.map(() => 1);
     r = await api("POST", "/api/quiz/answer", { cookie: quizCookie, body: { answers: respostas2 } });
-    check("responder no dia seguinte credita de novo", r.status === 200 && r.data?.coins_awarded === 50, `status=${r.status} ${r.text.slice(0, 160)}`);
+    check("responder no dia seguinte continua sem moedas", r.status === 200 && r.data?.coins_awarded === 0, `status=${r.status} ${r.text.slice(0, 160)}`);
 
     // ---------- F2 Etapa 5: torneios ----------
     console.log("F2 Etapa 5 — torneios");
@@ -729,24 +759,24 @@ async function main() {
     const saldoProfFinal = (await api("GET", "/api/coins", { cookie: profCookie })).data?.balance || 0;
     check("prêmio credita 1x só", saldoProfFinal === saldoProfAntes + 100);
 
-    // ---------- F2 Etapa 6: integração (recompensas de build, ranking) ----------
+    // ---------- F2 Etapa 6: integração (build aprova SEM moedas, ranking) ----------
     console.log("F2 Etapa 6 — integração");
     const saldoBuildAntes = (await api("GET", "/api/coins", { cookie: coinsCookie })).data?.balance || 0;
     r = await api("POST", "/api/builds", { cookie: coinsCookie, body: { hero: "Chou", lane: "EXP", items: ["Botas Ligeiras", "Lâmina dos Sete Mares", "Batalha Infinita"] } });
     const buildRecompensaId = r.data?.build?.id;
     check("build da integração nasce pending", r.data?.build?.status === "pending");
     r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "approve", target_type: "build", target_id: buildRecompensaId } });
-    check("aprovar build credita 25 ao autor", r.status === 200);
+    check("aprovar build funciona", r.status === 200);
     let saldoBuildDepois = (await api("GET", "/api/coins", { cookie: coinsCookie })).data?.balance || 0;
-    check("saldo do autor +25", saldoBuildDepois === saldoBuildAntes + 25, `antes=${saldoBuildAntes} depois=${saldoBuildDepois}`);
+    check("aprovar build NÃO credita moedas", saldoBuildDepois === saldoBuildAntes, `antes=${saldoBuildAntes} depois=${saldoBuildDepois}`);
     await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "approve", target_type: "build", target_id: buildRecompensaId } });
     saldoBuildDepois = (await api("GET", "/api/coins", { cookie: coinsCookie })).data?.balance || 0;
-    check("reaprovar não credita de novo", saldoBuildDepois === saldoBuildAntes + 25);
+    check("reaprovar build continua sem creditar", saldoBuildDepois === saldoBuildAntes);
 
     // Marco de 10 curtidas: prepara 9 no SQL local e deixa a 10ª pela API.
     const nicksMarco = [coinsNick, profNick, quizUserNick, adminNick, modNick, nick, resetNick, nickNovo]
       .map((n) => `'${String(n).toLowerCase()}'`).join(", ");
-    execSync(`npx wrangler d1 execute society --local --command "UPDATE builds SET likes_count = 9 WHERE id = '${build1}'; INSERT OR IGNORE INTO build_likes (build_id, user_id, created_at) SELECT '${build1}', id, 1700000000 FROM users WHERE lower(nick) IN (${nicksMarco})"`, {
+    execSync(`npx wrangler d1 execute mlbb-society --local ${PERSIST} --command "UPDATE builds SET likes_count = 9 WHERE id = '${build1}'; INSERT OR IGNORE INTO build_likes (build_id, user_id, created_at) SELECT '${build1}', id, 1700000000 FROM users WHERE lower(nick) IN (${nicksMarco})"`, {
       stdio: "ignore",
       env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
       cwd: new URL("..", import.meta.url),
@@ -758,12 +788,12 @@ async function main() {
     r = await api("POST", `/api/builds/${build1}/like`, { cookie: marcoCookie });
     check("10ª curtida conta", r.status === 200 && r.data?.likes_count === 10, `status=${r.status} ${r.text.slice(0, 160)}`);
     let saldoAutorDepois = (await api("GET", "/api/coins", { cookie: authorCookie })).data?.balance || 0;
-    check("marco de 10 credita 15 ao autor", saldoAutorDepois === saldoAutorAntes + 15, `antes=${saldoAutorAntes} depois=${saldoAutorDepois}`);
+    check("marco de curtidas NÃO paga moedas", saldoAutorDepois === saldoAutorAntes, `antes=${saldoAutorAntes} depois=${saldoAutorDepois}`);
     await api("POST", `/api/builds/${build1}/like`, { cookie: marcoCookie });
     r = await api("POST", `/api/builds/${build1}/like`, { cookie: marcoCookie });
-    check("recruzar o marco não credita de novo", r.status === 200 && r.data?.likes_count === 10);
+    check("recruzar o marco mantém a contagem", r.status === 200 && r.data?.likes_count === 10);
     saldoAutorDepois = (await api("GET", "/api/coins", { cookie: authorCookie })).data?.balance || 0;
-    check("saldo do autor inalterado na recruzada", saldoAutorDepois === saldoAutorAntes + 15);
+    check("saldo do autor inalterado na recruzada", saldoAutorDepois === saldoAutorAntes);
 
     r = await api("GET", "/api/ranking?type=builds");
     check("ranking de builds lista a build1", r.status === 200 && (r.data?.ranking || []).some((x) => x.build_id === build1));
@@ -799,13 +829,16 @@ async function main() {
     console.log("F2 Etapa 7 — seed");
     execSync("node scripts/seed-fase2.mjs", {
       stdio: "ignore",
-      env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
+      env: { ...process.env, WRANGLER_HIDE_BANNER: "true", SOCIETY_PERSIST_TO: TEST_PERSIST },
       cwd: new URL("..", import.meta.url),
     });
     r = await api("GET", "/api/shop", { cookie: marcoCookie });
-    check("seed: loja tem a Moldura Dourada", (r.data?.items || []).some((i) => i.slug === "frame-dourada" && i.price_coins === 100));
+    check("seed: loja SEM catálogo fictício de exemplo", !(r.data?.items || []).some((i) => ["frame-dourada", "frame-rubi", "frame-sombria", "banner-campeao", "titulo-lenda"].includes(i.slug)), JSON.stringify((r.data?.items || []).map((i) => i.slug)).slice(0, 200));
+    const itensReais = (r.data?.items || []).filter((i) => i.item_type === "game");
+    check("seed: itens reais do jogo com preços significativos", ["membro-estrela", "passe-semanal", "passe-mensal", "skin-epica", "diamantes-86"].every((s) => itensReais.some((i) => i.slug === s && i.price_coins >= 300)), JSON.stringify(itensReais.map((i) => [i.slug, i.price_coins])).slice(0, 240));
+    check("seed: passe semanal tem estoque limitado e membro ilimitado", itensReais.find((i) => i.slug === "passe-semanal")?.stock === 20 && itensReais.find((i) => i.slug === "membro-estrela")?.stock === null);
     r = await api("GET", "/api/meta?lane=EXP");
-    check("seed: meta inicial de conteudo/meta.json (Barats EXP)", (r.data?.entries || []).some((e) => e.hero === "Barats" && e.author === null), JSON.stringify(r.data?.entries || []).slice(0, 200));
+    check("seed: meta inicial de conteudo/meta.json (Barats EXP) com votos zerados", (r.data?.entries || []).some((e) => e.hero === "Barats" && e.author === null && e.useful_count === 0 && e.disagree_count === 0), JSON.stringify(r.data?.entries || []).slice(0, 200));
     r = await api("GET", "/api/tournaments");
     check("seed: nenhum torneio fictício é criado", !(r.data?.tournaments || []).some((t) => t.id === "seed-tournament-1"));
     r = await api("GET", "/api/quiz/today", { cookie: marcoCookie });
@@ -845,7 +878,7 @@ async function main() {
 
     // ---------- Etapa 9: seed local ----------
     console.log("Etapa 9 — seed local");
-    execSync("npx wrangler d1 execute society --local --file scripts/seed-local.sql", {
+    execSync(`npx wrangler d1 execute mlbb-society --local ${PERSIST} --file scripts/seed-local.sql`, {
       stdio: "ignore",
       env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
       cwd: new URL("..", import.meta.url),
@@ -920,7 +953,7 @@ async function main() {
     const devNick = `dv3${SUFFIX}`.slice(0, 14);
     r = await api("POST", "/api/auth/register", { body: { nick: devNick, password } });
     check("usuário dev criado como user", r.status === 201 && r.data?.user?.role === "user");
-    execSync(`npx wrangler d1 execute society --local --command "UPDATE users SET role = 'dev' WHERE lower(nick) = '${devNick.toLowerCase()}'"`, {
+    execSync(`npx wrangler d1 execute mlbb-society --local ${PERSIST} --command "UPDATE users SET role = 'dev' WHERE lower(nick) = '${devNick.toLowerCase()}'"`, {
       stdio: "ignore",
       env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
       cwd: new URL("..", import.meta.url),
@@ -942,6 +975,14 @@ async function main() {
     r = await api("GET", "/api/mod/users?limit=100", { cookie: devCookie });
     check("dev lista contas com cargos reais", r.status === 200 && (r.data?.users || []).some((u) => u.nick === devNick && u.role === "dev") &&
       !(r.data?.users || []).some((u) => "email" in u || "password_hash" in u), `status=${r.status}`);
+    r = await api("GET", `/api/mod/users?role=dev&q=${encodeURIComponent(devNick)}`, { cookie: devCookie });
+    check("mod/users filtra por cargo e busca (nick/nome)", r.status === 200 && (r.data?.users || []).length >= 1 && (r.data?.users || []).every((u) => u.role === "dev"), `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("GET", "/api/mod/users?sort=coins_desc&limit=100", { cookie: modCookie });
+    const saldosOrdenados = (r.data?.users || []).map((u) => u.coins);
+    check("mod lista usuários com moedas, avatar e status", r.status === 200 &&
+      (r.data?.users || []).some((u) => typeof u.coins === "number" && "avatar_url" in u && typeof u.status === "string" && "muted_until" in u),
+      `status=${r.status} ${r.text.slice(0, 160)}`);
+    check("mod/users ordena por moedas (desc)", saldosOrdenados.every((v, i) => i === 0 || saldosOrdenados[i - 1] >= v), JSON.stringify(saldosOrdenados.slice(0, 8)));
     r = await api("GET", "/api/mod/users");
     check("lista de contas sem sessão retorna 401", r.status === 401);
     r = await api("GET", "/api/mod/users", { cookie: coinsCookie });
@@ -1026,13 +1067,69 @@ async function main() {
     const soNick = `so3${SUFFIX}`.slice(0, 14);
     r = await api("POST", "/api/auth/register", { body: { nick: soNick, password } });
     const soCookie = r.cookie;
-    execSync(`npx wrangler d1 execute society --local --command "UPDATE users SET password_hash = NULL WHERE lower(nick) = '${soNick.toLowerCase()}'"`, {
+    execSync(`npx wrangler d1 execute mlbb-society --local ${PERSIST} --command "UPDATE users SET password_hash = NULL WHERE lower(nick) = '${soNick.toLowerCase()}'"`, {
       stdio: "ignore",
       env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
       cwd: new URL("..", import.meta.url),
     });
     r = await api("POST", "/api/auth/change-password", { cookie: soCookie, body: { current_password: "qualquer1", new_password: "nova-senha-999" } });
     check("conta só social recebe orientação clara (400)", r.status === 400 && /Discord/.test(r.data?.error || ""), `status=${r.status} ${r.text.slice(0, 160)}`);
+
+    // ---------- Etapa 13: loja real — itens (dev/adm) e pedidos ----------
+    console.log("Etapa 13 — loja real: CRUD de itens e pedidos");
+    r = await api("POST", "/api/mod/shop-items", { cookie: adminCookie, body: { name: "Passe Diário Teste", slot: "pass", price_coins: 777, description: "item de teste da etapa 13", icon: "🎫", stock: 2 } });
+    check("admin cria item do jogo sem slug (gera do nome)", r.status === 201 && r.data?.item?.slug === "passe-diario-teste" && r.data?.item?.item_type === "game" && r.data?.item?.stock === 2, `status=${r.status} ${r.text.slice(0, 200)}`);
+    const passeTesteId = r.data?.item?.id;
+    r = await api("PATCH", "/api/mod/shop-items", { cookie: modCookie, body: { item_id: passeTesteId, price_coins: 1 } });
+    check("mod não edita item da loja (403)", r.status === 403, `status=${r.status}`);
+    r = await api("PATCH", "/api/mod/shop-items", { cookie: adminCookie, body: { item_id: passeTesteId, price_coins: 888 } });
+    check("admin edita o preço do item", r.status === 200 && r.data?.item?.price_coins === 888, `status=${r.status} ${r.text.slice(0, 160)}`);
+
+    r = await api("POST", "/api/mod/action", { cookie: adminCookie, body: { action: "adjust_coins", target_type: "user", target_id: marcoNick, amount: 10000, note: "fundos para teste de pedidos" } });
+    check("admin concede moedas ao comprador da etapa 13", r.status === 200 && r.data?.applied === true, `status=${r.status} ${r.text.slice(0, 160)}`);
+    const saldoAntesPedido = (await api("GET", "/api/coins", { cookie: marcoCookie })).data?.balance || 0;
+
+    r = await api("POST", "/api/shop/buy", { cookie: marcoCookie, body: { item_id: passeTesteId } });
+    const pedido1 = r.data?.order?.id || r.data?.order_id;
+    check("compra de item do jogo debita e gera pedido pendente", r.status === 201 && r.data?.order?.status === "pending" && r.data?.balance === saldoAntesPedido - 888, `status=${r.status} ${r.text.slice(0, 200)}`);
+    r = await api("GET", "/api/coins", { cookie: marcoCookie });
+    check("compra registrada no extrato (shop_buy -888)", (r.data?.entries || []).some((e) => e.amount === -888 && e.reason === "shop_buy"), JSON.stringify((r.data?.entries || []).slice(0, 3)));
+    r = await api("GET", "/api/shop", { cookie: marcoCookie });
+    check("estoque baixou para 1 após a compra", (r.data?.items || []).find((i) => i.id === passeTesteId)?.stock === 1);
+    r = await api("GET", "/api/me/shop-orders", { cookie: marcoCookie });
+    check("comprador vê o pedido pendente (Meus pedidos)", r.status === 200 && (r.data?.orders || []).some((o) => o.id === pedido1 && o.status === "pending"));
+    r = await api("GET", "/api/mod/shop-orders", { cookie: modCookie });
+    check("pedido visível na fila da moderação", r.status === 200 && (r.data?.orders || []).some((o) => o.id === pedido1 && o.buyer_nick === marcoNick && o.status === "pending"), `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("GET", "/api/mod/shop-orders", { cookie: coinsCookie });
+    check("usuário comum não vê a fila de pedidos (403)", r.status === 403);
+
+    r = await api("POST", "/api/shop/buy", { cookie: marcoCookie, body: { item_id: passeTesteId } });
+    const pedido2 = r.data?.order?.id || r.data?.order_id;
+    check("item do jogo pode ser comprado de novo (novo pedido)", r.status === 201 && pedido2 && pedido2 !== pedido1 && r.data?.balance === saldoAntesPedido - 1776, `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("POST", "/api/shop/buy", { cookie: marcoCookie, body: { item_id: passeTesteId } });
+    check("estoque zerado bloqueia a compra (esgotado)", r.status === 400, `status=${r.status} ${r.text.slice(0, 160)}`);
+
+    r = await api("POST", "/api/mod/shop-orders", { cookie: modCookie, body: { action: "deliver", order_id: pedido1, note: "Entregue no jogo via ID" } });
+    check("mod marca pedido entregue com nota", r.status === 200 && r.data?.order?.status === "delivered" && r.data?.order?.delivered_by_nick === modNick, `status=${r.status} ${r.text.slice(0, 200)}`);
+    r = await api("POST", "/api/mod/shop-orders", { cookie: modCookie, body: { action: "deliver", order_id: pedido1 } });
+    check("entregar pedido já entregue falha (409)", r.status === 409, `status=${r.status}`);
+    r = await api("GET", "/api/me/shop-orders", { cookie: marcoCookie });
+    check("comprador vê pedido entregue e o outro pendente", (r.data?.orders || []).some((o) => o.id === pedido1 && o.status === "delivered") && (r.data?.orders || []).some((o) => o.id === pedido2 && o.status === "pending"));
+
+    r = await api("PATCH", "/api/mod/shop-items", { cookie: adminCookie, body: { item_id: passeTesteId, active: 0 } });
+    check("admin desativa o item", r.status === 200 && r.data?.item?.active === false, `status=${r.status}`);
+    r = await api("GET", "/api/shop", { cookie: marcoCookie });
+    check("item desativado some da vitrine", !(r.data?.items || []).some((i) => i.id === passeTesteId));
+    r = await api("GET", "/api/mod/shop-items", { cookie: modCookie });
+    check("mod visualiza o item inativo na moderação", (r.data?.items || []).some((i) => i.id === passeTesteId && i.active === false));
+    r = await api("DELETE", `/api/mod/shop-items?id=${encodeURIComponent(passeTesteId)}`, { cookie: adminCookie });
+    check("admin exclui o item", r.status === 200 && r.data?.deleted === passeTesteId, `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("GET", "/api/mod/shop-items", { cookie: adminCookie });
+    check("item excluído sai da lista da moderação", !(r.data?.items || []).some((i) => i.id === passeTesteId));
+    r = await api("GET", "/api/mod/shop-orders", { cookie: modCookie });
+    check("pedido permanece após excluir o item (snapshot)", (r.data?.orders || []).some((o) => o.id === pedido2 && o.item_name === "Passe Diário Teste" && o.price_coins === 888));
+    r = await api("POST", "/api/mod/shop-orders", { cookie: coinsCookie, body: { action: "deliver", order_id: pedido2 } });
+    check("usuário comum não entrega pedido (403)", r.status === 403, `status=${r.status}`);
 
     console.log(`\n[test] ${passed} passaram, ${failed} falharam.`);
     if (failed) {
@@ -1045,10 +1142,12 @@ async function main() {
       if (process.platform === "win32") execSync(`taskkill /PID ${child.pid} /T /F`, { stdio: "ignore" });
       else child.kill("SIGTERM");
     } catch { /* já encerrou */ }
+    cleanupTestDb();
   }
 }
 
 main().catch((e) => {
   console.error("[test] erro fatal:", e.message);
+  cleanupTestDb();
   process.exit(1);
 });
