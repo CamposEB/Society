@@ -1732,7 +1732,7 @@
   }
   async function uploadImage(file, kind) {
     if (!file || !file.type.startsWith("image/")) throw new Error("Selecione um arquivo de imagem.");
-    const maxBytes = kind === "banner" ? MAX_BANNER_DATA_LENGTH / 4 : MAX_AVATAR_DATA_LENGTH / 4;
+    const maxBytes = kind === "banner" ? MAX_BANNER_DATA_LENGTH : MAX_AVATAR_DATA_LENGTH;
     if (file.size > maxBytes) throw new Error(`A imagem deve ter no máximo ${Math.round(maxBytes / 1024 / 1024)} MB.`);
     const formData = new FormData();
     formData.append("file", file);

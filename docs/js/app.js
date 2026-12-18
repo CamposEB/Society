@@ -59,6 +59,7 @@ let BUILD_LIST_STATE = "idle", BUILD_DETAIL_ID = null, BUILD_LAST_KEY = "", BUIL
 let selectedBuildItems = [], selectedItemCategory = "all", COMMUNITY_SETUP_DONE = false;
 
 let HERO_REQUEST_SEQ = 0;
+let BUILD_REQUEST_SEQ = 0;
 
 let DM_THREADS = [];
 let DM_FILTER = "all";
@@ -875,14 +876,20 @@ window.Society = {
     tab("builds");
     try {
       const panel = $("buildFormPanel");
-      if (panel && panel.hidden) $("buildFormToggle").click();
+      const toggle = $("buildFormToggle");
+      if (panel && panel.hidden) toggle.click();
+      if (toggle.hidden !== panel.hidden) toggle.click();
       const field = $("buildHero");
       if (field) {
         field.value = hero;
         field.dispatchEvent(new Event("input", {bubbles:true}));
         field.dispatchEvent(new Event("change", {bubbles:true}));
       }
-      (panel || field)?.scrollIntoView({behavior:"smooth", block:"start"});
+      setTimeout(() => {
+        const target = panel || field;
+        if (target) target.scrollIntoView({behavior:"smooth", block:"start"});
+        if (field) field.focus({preventScroll:true});
+      }, 100);
     } catch (e) { console.error("[society] startBuild", e); }
   },
   startMeta: hero => {

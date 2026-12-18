@@ -391,6 +391,8 @@
 
       case "community_build_submit":
         if (!requireLogin(emit)) return Promise.resolve();
+        window.BUILD_REQUEST_SEQ = window.BUILD_REQUEST_SEQ || 0;
+        var buildRequestId = 1000000 + (++window.BUILD_REQUEST_SEQ);
         return api("/api/builds", { method: "POST", body: {
             hero: m.hero, lane: m.lane,
             items: String(m.items || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean),
@@ -401,7 +403,7 @@
             emit({ t: "community_saved", scope: "builds",
               m: data.build && data.build.status === "approved"
                 ? "Build publicada!" : "Build enviada para a moderação. Obrigado!" });
-            return sendBuilds(emit, { sort: "popular", period: "all" });
+            return sendBuilds(emit, { sort: "popular", period: "all", request_id: buildRequestId });
           })
           .catch(function (err) { fail("builds", err); });
 

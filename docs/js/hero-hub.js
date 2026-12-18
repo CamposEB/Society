@@ -521,9 +521,22 @@
     var tags = el('div', null, 'hh-tags');
     tags.append(el('span', laneName(b.lane), 'hh-tag'), el('span', b.patch, 'hh-tag is-muted'));
     head.appendChild(tags);
-    head.appendChild(el('small', 'por ' + b.author + ' · ' + S().relDate(b.created_at), 'hh-muted'));
+    if (b.author && b.author.avatar_url) {
+      var avatarImg = el('img', null, 'hh-author-avatar');
+      avatarImg.src = b.author.avatar_url;
+      avatarImg.alt = b.author.nick || b.author.display_name || 'Autor';
+      avatarImg.loading = 'lazy';
+      avatarImg.decoding = 'async';
+      var avatarWrap = el('span', null, 'hh-author-avatar-wrap');
+      avatarWrap.appendChild(avatarImg);
+      head.insertBefore(avatarWrap, head.firstChild);
+    }
+    head.appendChild(el('small', 'por ' + (b.author.nick || b.author.display_name || b.author) + ' · ' + S().relDate(b.created_at), 'hh-muted'));
     var rb = roleBadge(b.author_role);
-    if (rb) head.appendChild(rb);
+    if (rb) {
+      rb.classList.add('hh-author-role-small');
+      head.appendChild(rb);
+    }
     c.appendChild(head);
     c.appendChild(itemsRow(b, false));
     var bcost = costLine(b);

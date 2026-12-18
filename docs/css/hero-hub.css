@@ -205,3 +205,42 @@
   .hh-fact{ min-width:0; flex:1 1 45%; padding:10px 12px; }
   .hh-tab{ padding:13px 14px; font-size:.82rem; }
 }
+
+/* author avatar in build cards */
+.hh-author-avatar-wrap{
+  display:flex; align-items:center; margin-right:8px; flex-shrink:0;
+}
+.hh-author-avatar{
+  width:28px; height:28px; border-radius:50%; object-fit:cover; border:2px solid var(--hh-line);
+}
+
+/* small role badge for build cards */
+.hh-author-role-small{
+  padding:2px 6px; font-size:.6rem; margin-left:4px;
+}
+
+/* Mobile optimizations: reduce GPU-heavy effects and transitions on touch devices */
+@media (max-width: 720px) and (pointer: coarse) {
+  .hh-skills .hh-skill,
+  .hh-counters .hh-counter,
+  .hh-skins .hh-skin,
+  .hh-official-block .hh-skin {
+    transition: none !important;
+  }
+  .hh-official-block .hh-skin:hover {
+    transform: none !important;
+  }
+  .hh-counter-hero:hover {
+    background: rgba(255, 255, 255, 0.03) !important;
+    border-color: transparent !important;
+  }
+  .hh-official-block .hh-skin:hover .hh-skin-imgwrap {
+    border-color: var(--ho-gold) !important;
+    box-shadow: none !important;
+  }
+  .hh-portrait-lg {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+    border-width: 1px !important;
+  }
+  .hh-statbox { backdrop-filter: none !important; }
+}

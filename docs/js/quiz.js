@@ -208,7 +208,10 @@
     $("quizReward").textContent = "Treino · sem moedas";
     options.textContent = "";
 
-    S.o.forEach((label, index) => {
+    var optionsArr = S.o || [];
+    if (!Array.isArray(optionsArr)) optionsArr = [];
+
+    optionsArr.forEach((label, index) => {
       const button = el("button", null, "quiz-opt");
       button.type = "button";
       button.append(el("span", LETTERS[index] || String(index + 1), "quiz-opt-key"), el("span", label));

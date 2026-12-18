@@ -32,6 +32,17 @@ export function parseCookies(request) {
   return out;
 }
 
+function cookieDomain(request) {
+  try {
+    const host = new URL(request.url).hostname;
+    if (["localhost", "127.0.0.1", "::1"].includes(host)) return "";
+    if (host.endsWith(".pages.dev")) return host;
+    const parts = host.split(".");
+    if (parts.length >= 3) return parts.slice(-2).join(".");
+    return host;
+  } catch { return ""; }
+}
+
 function buildCookie(request, value, maxAge) {
   const parts = [
     `${SESSION_COOKIE}=${value}`,
@@ -40,6 +51,8 @@ function buildCookie(request, value, maxAge) {
     "SameSite=Lax",
     `Max-Age=${Math.max(0, Math.floor(maxAge))}`,
   ];
+  const domain = cookieDomain(request);
+  if (domain) parts.push(`Domain=${domain}`);
   if (cookieSecure(request)) parts.push("Secure");
   return parts.join("; ");
 }

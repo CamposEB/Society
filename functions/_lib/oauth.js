@@ -92,6 +92,8 @@ export async function handleOAuthStart(context, provider) {
   const signed = await signPayload(payload, signingSecret(provider, env));
   const challenge = await pkceChallenge(verifier);
 
+  // TEMP-DEBUG-DISCORD: redirect_uri do authorize (deve bater 1:1 com o exchange).
+  console.warn(`[TEMP-DEBUG-DISCORD] authorize provider=${provider} APP_ORIGIN=${appOrigin(request, env)} redirect_uri=${redirectUriFor(request, env, provider)}`);
   const params = new URLSearchParams({
     response_type: "code",
     client_id: cfg.clientId,
@@ -114,6 +116,21 @@ export async function handleOAuthStart(context, provider) {
   return new Response(null, { status: 302, headers });
 }
 
+// TEMP-DEBUG-DISCORD (remover após diagnosticar): loga status/corpo do
+// provedor SEM secret, code, verifier nem tokens. Nunca commitar assim.
+function debugSafeBody(data) {
+  if (!data || typeof data !== "object") return data;
+  const out = { ...data };
+  for (const k of ["access_token", "refresh_token", "id_token", "client_secret", "code", "code_verifier"]) {
+    if (k in out) out[k] = "[REDACTED]";
+  }
+  if ("email" in out && typeof out.email === "string") {
+    const [local, domain] = out.email.split("@");
+    out.email = domain ? `${(local || "?").slice(0, 1)}***@${domain}` : "***";
+  }
+  return out;
+}
+
 async function exchangeCode(provider, env, code, verifier, redirectUri) {
   const cfg = providerConfig(provider, env);
   const body = new URLSearchParams({
@@ -130,6 +147,8 @@ async function exchangeCode(provider, env, code, verifier, redirectUri) {
     body: body.toString(),
   });
   const data = await res.json().catch(() => ({}));
+  // TEMP-DEBUG-DISCORD: status + corpo (redigido) da troca de token.
+  console.warn(`[TEMP-DEBUG-DISCORD] token-exchange provider=${provider} status=${res.status} redirect_uri=${redirectUri} body=${JSON.stringify(debugSafeBody(data)).slice(0, 500)}`);
   if (!res.ok || !data.access_token) {
     throw new ApiError("Não foi possível concluir o login social.", 502);
   }
@@ -142,6 +161,8 @@ async function fetchProfile(provider, accessToken) {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
   const data = await res.json().catch(() => ({}));
+  // TEMP-DEBUG-DISCORD: status + corpo (redigido) da busca do usuário.
+  console.warn(`[TEMP-DEBUG-DISCORD] userinfo provider=${provider} status=${res.status} body=${JSON.stringify(debugSafeBody(data)).slice(0, 500)}`);
   if (!res.ok || !data) throw new ApiError("Não foi possível concluir o login social.", 502);
 
   if (provider === "google") {

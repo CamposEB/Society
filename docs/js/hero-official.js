@@ -197,7 +197,7 @@
 
     if (f.charAt(0) === '/') return f;
 
-    if (f.indexOf('//') === 0) f = 'https:' + f;
+    if (f.indexOf('//') === 0) { f = 'https:' + f; }
 
     if (/^https?:\/\//i.test(f)) {
       if (CDN_HOSTS.test(f)) {
@@ -205,7 +205,7 @@
       }
       return f;
     }
-    return f;
+    return '/' + f;
   }
 
   // Toda <img> passa por aqui — referrerPolicy + cdnUrl num lugar só.
@@ -214,7 +214,7 @@
     i.referrerPolicy = 'no-referrer';
     i.loading = 'lazy';
     i.decoding = 'async';
-    if (src) i.src = cdnUrl(src);
+    i.src = src ? cdnUrl(src) : '/assets/skin-placeholder.png';
     if (alt != null) i.alt = alt;
     if (cls) i.className = cls;
     return i;
