@@ -1,0 +1,213 @@
+/* ══════════════════════════════════════════════════════════════
+   CONFIGURAÇÕES — view settings.html
+   As classes settings-* existiam na view antiga, mas nenhum CSS
+   as definia (nem no site-antigo): a tela renderizava sem cards.
+   Estilo montado com os tokens e padrões do próprio site
+   (tokens.css / components.css / profile.css), sem redesenho.
+   ══════════════════════════════════════════════════════════════ */
+
+.settings-page {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 4px 0 40px;
+}
+.settings-page *, .settings-page *::before, .settings-page *::after { box-sizing: border-box; }
+
+/* ── Cabeçalho ── */
+.settings-heading { padding: 5px 0 2px; }
+.settings-heading h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 4vw, 1.95rem);
+  letter-spacing: -.01em;
+}
+.settings-heading p:last-child {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+}
+
+/* ── Cards ── */
+.settings-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+}
+.settings-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.settings-card-heading > span {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  font-size: 1.05rem;
+  background: rgba(var(--accent-rgb), .1);
+  border: 1px solid rgba(var(--accent-rgb), .28);
+  border-radius: var(--radius-md);
+}
+.settings-card-heading h3 { margin: 0; font-size: 1.05rem; }
+.settings-card-heading p {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: .88rem;
+}
+
+/* ── Conta: rótulo + valor ── */
+.settings-account-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 14px;
+}
+.settings-account-list > div {
+  min-width: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+.settings-account-list dt {
+  color: var(--text-muted);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.settings-account-list dd {
+  margin: 4px 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.settings-note {
+  margin: 0 0 14px;
+  color: var(--text-muted);
+  font-size: .88rem;
+}
+
+/* ── Formulário de senha ── */
+.settings-form {
+  display: grid;
+  gap: 14px;
+  max-width: 520px;
+}
+.settings-form > label {
+  display: grid;
+  gap: 6px;
+  color: var(--text-soft);
+  font-size: .88rem;
+  font-weight: 600;
+}
+.settings-password-field {
+  display: flex;
+  gap: 8px;
+}
+.settings-password-field input {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+}
+.settings-password-field button {
+  flex: 0 0 auto;
+  background: transparent;
+  color: var(--text-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0 14px;
+  font-size: .85rem;
+}
+.settings-password-field button:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--text-soft);
+}
+.settings-form .settings-note { margin: 0; }
+.settings-form .settings-primary { justify-self: start; }
+
+/* ── Botões ── */
+.settings-primary {
+  background: var(--primary);
+  color: var(--text-inverse);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  padding: 9px 18px;
+  font-weight: 700;
+}
+.settings-primary:hover:not(:disabled) { background: var(--primary-hover); }
+.settings-secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 9px 18px;
+  font-weight: 600;
+}
+.settings-secondary:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--text-soft);
+}
+
+/* ── Sessão atual ── */
+.settings-session {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.settings-session small {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-muted);
+}
+
+/* ── Checkboxes (privacidade / notificações) ── */
+.settings-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.settings-check:hover { border-color: var(--text-soft); }
+.settings-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: var(--accent);
+}
+.settings-card .settings-primary { margin-top: 6px; }
+
+/* ── Feedback ── */
+.settings-feedback {
+  margin: 0;
+  min-height: 1.2em;
+  font-size: .88rem;
+  color: var(--text-muted);
+}
+.settings-feedback:empty { min-height: 0; }
+
+/* ── Mobile ── */
+@media (max-width: 640px) {
+  .settings-card { padding: 16px; }
+  .settings-account-list { grid-template-columns: 1fr; }
+  .settings-form { max-width: none; }
+  .settings-form .settings-primary,
+  .settings-card .settings-primary,
+  .settings-card .settings-secondary { width: 100%; }
+  .settings-session .settings-secondary { width: auto; }
+}

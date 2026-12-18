@@ -1,42 +1,155 @@
-const CACHE_NAME = 'society-mlbb-v4'; // Atualize a versão para forçar o recache
-const ASSETS = [
-  './',
-  './css/static.css',
-  './js/shell.js',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
-];
+// /sw.js
+// Service worker do Society MLBB.
+//
+// Estratégia:
+//   - Navegação (HTML) ........... network-first, cai pro cache se offline
+//   - /js, /css ... network-first (código muda sem mudar URL!)
+//   - /views/*.html ...... network-first (as abas do app.js mudam sem mudar URL!)
+//   - outros /* .......... cache-first com revalidação em background
+//   - /api/*, /ws, externos ..... nunca intercepta
+//   - Não-GET ................... nunca intercepta
+//
+// REGRA DE OURO: TODO caminho do respondWith precisa devolver um Response.
+// Devolver undefined dispara "Failed to convert value to 'Response'".
+const C = "society-v3-site-antigo";                 // bump a versão quando mudar a estratégia
+const OFFLINE_HTML = new Response(
+  '<!doctype html><meta charset="utf-8"><title>Offline</title>' +
+  '<body style="font-family:system-ui;background:#0d0d10;color:#e8e8ec;' +
+  'display:grid;place-items:center;min-height:100vh;margin:0;text-align:center">' +
+  '<div><h1>Sem conexão</h1><p>Verifique sua internet e tente novamente.</p></div></body>',
+  { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } }
+);
 
-self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      // Tenta cachear cada item. Se um falhar, não quebra os outros.
-      return Promise.all(
-        ASSETS.map(url => cache.add(url).catch(err => console.warn('Falha ao cachear:', url, err)))
+// ─── install ────────────────────────────────────────────────
+self.addEventListener("install", (event) => {
+  self.skipWaiting();
+});
+
+// ─── activate ───────────────────────────────────────────────
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    try {
+      const names = await caches.keys();
+      await Promise.all(
+        names
+          .filter((name) => (name.startsWith("lobby-") || name.startsWith("society-")) && name !== C)
+          .map((name) => caches.delete(name))
       );
-    })
-  );
-  self.skipWaiting(); // Ativa o novo SW imediatamente
+    } catch (err) {
+      console.warn("[sw] falha limpando caches antigos:", err);
+    }
+    try {
+      await self.clients.claim();
+    } catch {}
+  })());
 });
 
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys().then(keys => Promise.all(
-      keys.map(key => {
-        if (key !== CACHE_NAME) return caches.delete(key);
-      })
-    )).then(() => self.clients.claim())
-  );
-});
+// ─── helpers ────────────────────────────────────────────────
+function isCodeAsset(pathname) {
+  // JS, CSS e views HTML mudam sem mudar a URL → precisam ser network-first
+  return pathname.startsWith("/js/") ||
+         pathname.startsWith("/css/") ||
+         pathname.startsWith("/views/") ||
+         pathname.endsWith(".js") ||
+         pathname.endsWith(".mjs") ||
+         pathname.endsWith(".css") ||
+         pathname.endsWith(".html");
+}
 
-self.addEventListener('fetch', (e) => {
-  // Ignora requisições que não sejam GET (ex: POST)
-  if (e.request.method !== 'GET') return;
+async function putInCache(req, res) {
+  try {
+    if (res && res.ok) {
+      const cache = await caches.open(C);
+      await cache.put(req, res.clone());
+    }
+  } catch {}
+}
 
-  e.respondWith(
-    caches.match(e.request).then((res) => {
-      return res || fetch(e.request);
-    })
-  );
+// ─── fetch ──────────────────────────────────────────────────
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+
+  // Só mexe em GET
+  if (req.method !== "GET") return;
+
+  // Só same-origin
+  let url;
+  try {
+    url = new URL(req.url);
+  } catch {
+    return;
+  }
+  if (url.origin !== self.location.origin) return;
+
+  // Não intercepta API, WebSocket nem endpoints especiais
+  if (url.pathname.startsWith("/api/") ||
+      url.pathname.startsWith("/ws") ||
+      url.pathname.startsWith("/data/official/")) {
+    return;
+  }
+
+  // ─── Navegação (HTML) → network-first, cache como fallback ───
+  if (req.mode === "navigate" || req.destination === "document") {
+    event.respondWith(
+      (async () => {
+        try {
+          const fresh = await fetch(req);
+          putInCache(req, fresh);
+          return fresh;
+        } catch {
+          const cached = await caches.match(req);
+          return cached || OFFLINE_HTML;
+        }
+      })()
+    );
+    return;
+  }
+
+  // ─── JS / CSS / views HTML → NETWORK-FIRST (sempre pega a versão nova) ───
+  if (url.pathname.startsWith("/") && isCodeAsset(url.pathname)) {
+    event.respondWith(
+      (async () => {
+        try {
+          const fresh = await fetch(req, { cache: "no-cache" });
+          putInCache(req, fresh);
+          return fresh;
+        } catch {
+          // offline: cai pro cache (última versão que funcionou)
+          const cached = await caches.match(req);
+          if (cached) return cached;
+          return new Response("", {
+            status: 503,
+            statusText: "Service Unavailable",
+            headers: { "Content-Type": "text/plain" },
+          });
+        }
+      })()
+    );
+    return;
+  }
+
+  // ─── Outros assets (/img, fonts, ícones) → cache-first ─
+  if (url.pathname.startsWith("/")) {
+    event.respondWith(
+      (async () => {
+        const cached = await caches.match(req);
+        if (cached) {
+          fetch(req).then((res) => putInCache(req, res)).catch(() => {});
+          return cached;
+        }
+        try {
+          const fresh = await fetch(req);
+          putInCache(req, fresh);
+          return fresh;
+        } catch {
+          return new Response("", {
+            status: 503,
+            statusText: "Service Unavailable",
+            headers: { "Content-Type": "text/plain" },
+          });
+        }
+      })()
+    );
+    return;
+  }
 });

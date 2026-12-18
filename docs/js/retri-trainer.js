@@ -16,8 +16,8 @@
   const STORE_KEY = "society.retri.v2";
   const BASE_DPS = 1800;
 
-  /* Caminho absoluto: funciona tanto na raiz do site quanto em /static/. */
-  const RETRI_ICON = "assets/ca%C3%A7ar.png";
+  /* Caminho absoluto: funciona tanto na raiz do site quanto em /. */
+  const RETRI_ICON = "/assets/ca%C3%A7ar.png";
 
   /* Quanto antes da linha o estado "aproximando" acende (× dano do Caçar). */
   const NEAR_FACTOR = 1.35;

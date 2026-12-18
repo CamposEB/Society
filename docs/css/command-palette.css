@@ -1,4 +1,4 @@
-/* /static/css/command-palette.css — busca rápida (Ctrl/⌘+K) */
+/* /css/command-palette.css — busca rápida (Ctrl/⌘+K) */
 .cmdk{ --cm-bg:#111214; --cm-line:rgba(255,255,255,.1); --cm-text:#f1f2f4; --cm-muted:var(--muted,#98a0ab); --cm-gold:#f2c14e;
   position:fixed; inset:0; z-index:2000; display:flex; justify-content:center; align-items:flex-start; padding:12vh 16px 16px; }
 .cmdk[hidden]{ display:none; }

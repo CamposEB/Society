@@ -4,6 +4,12 @@ GOOGLE_CLIENT_SECRET=
 DISCORD_CLIENT_ID=
 DISCORD_CLIENT_SECRET=
 SESSION_SECRET=
+# Origem pública usada no redirect_uri do OAuth. Deve bater com o endereço
+# onde as Pages são servidas E com as Redirect URIs do Discord Developer Portal:
+#   local:  APP_ORIGIN=http://localhost:8788
+#           -> http://localhost:8788/api/auth/discord/callback
+#   prod.:  APP_ORIGIN=https://society-128.pages.dev
+#           -> https://society-128.pages.dev/api/auth/discord/callback
 APP_ORIGIN=
 RESEND_API_KEY=
 EMAIL_FROM=

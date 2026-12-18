@@ -4,6 +4,7 @@
 // Requer .dev.vars (o script cria um arquivo de teste se não existir).
 import { spawn, execSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { createHmac } from "node:crypto";
 
 const BASE = "http://localhost:8788";
 const SUFFIX = Date.now().toString(36);
@@ -774,17 +775,20 @@ async function main() {
     check("ranking por saldo não existe (400)", r.status === 400);
 
     for (const [path, trecho] of [
-      ["/loja.html", "Loja de cosméticos"],
-      ["/torneios.html", "Torneios da comunidade"],
-      ["/ranking.html", "Ranking da comunidade"],
-      ["/meta.html", "meta-api.js"],
-      ["/quiz.html", "quiz-api.js"],
-      ["/heroi.html", "heroi-builds-link.js"],
-      ["/index.html", 'data-shortcut="shop"'],
-      ["/index.html", 'data-shortcut="ranking"'],
-      ["/builds.html", 'data-shortcut="tournaments"'],
-      ["/perfil.html", "Minhas moedas"],
-      ["/perfil.html", "Meus cosméticos"],
+      // Fase 3: páginas antigas viraram stubs p/ a SPA (/?aba=...) e o
+      // conteúdo real vive em /views/*.html carregado pelo app.js.
+      ["/loja.html", "/?aba=shop"],
+      ["/torneios.html", "/?aba=tournaments"],
+      ["/ranking.html", "/?aba=quiz"],
+      ["/meta.html", "/?aba=meta"],
+      ["/quiz.html", "/?aba=quiz"],
+      ["/heroi.html", "/?aba=heroes"],
+      ["/index.html", 'data-t="shop"'],
+      ["/index.html", 'data-shortcut="quiz"'],
+      ["/index.html", 'data-shortcut="tournaments"'],
+      ["/perfil.html", "/?aba=profile"],
+      ["/views/profile.html", "profileEditor"],
+      ["/views/profile.html", "Estatísticas"],
     ]) {
       const res = await fetch(BASE + path);
       const html = await res.text();
@@ -803,7 +807,7 @@ async function main() {
     r = await api("GET", "/api/meta?lane=EXP");
     check("seed: meta inicial de conteudo/meta.json (Barats EXP)", (r.data?.entries || []).some((e) => e.hero === "Barats" && e.author === null), JSON.stringify(r.data?.entries || []).slice(0, 200));
     r = await api("GET", "/api/tournaments");
-    check("seed: torneio de exemplo aberto aparece", (r.data?.tournaments || []).some((t) => t.id === "seed-tournament-1" && t.status === "open"));
+    check("seed: nenhum torneio fictício é criado", !(r.data?.tournaments || []).some((t) => t.id === "seed-tournament-1"));
     r = await api("GET", "/api/quiz/today", { cookie: marcoCookie });
     check("seed: quiz do dia funciona com marco01 (sem gabarito)",
       r.status === 200 && r.data?.questions?.length === 5 && !(r.data.questions || []).some((q) => "correct_index" in q),
@@ -812,19 +816,19 @@ async function main() {
     // ---------- Etapa 8: páginas novas ----------
     console.log("Etapa 8 — páginas");
     const paginas = [
-      ["/entrar.html", "Entrar com Google"],
+      ["/entrar.html", "Entrar com Discord"],
       ["/entrar.html", "Esqueci minha senha"],
       ["/entrar.html", "não há como recuperar a senha"],
       ["/esqueci-senha.html", "Esqueci minha senha"],
       ["/redefinir-senha.html?token=teste", "Redefinir senha"],
-      ["/perfil.html", "Minhas builds"],
-      ["/comunidade.html", "data-rei-dos-coins"],
+      ["/perfil.html", "/?aba=profile"],
+      ["/comunidade.html", "/?aba=builds"],
       ["/termos.html", "sem afiliação com a Moonton"],
       ["/privacidade.html", "PBKDF2-SHA256"],
-      ["/index.html", 'data-shortcut="community"'],
+      ["/index.html", 'data-shortcut="tournaments"'],
       ["/js/pages-config.js", "comunidade.html"],
-      ["/index.html", "Recarregar diamantes"],
-      ["/builds.html", "Recarregar diamantes"],
+      ["/index.html", "Entrar com Discord"],
+      ["/entrar.html", "Recarregar diamantes"],
       ["/", "Society"],
     ];
     for (const [path, trecho] of paginas) {
@@ -849,7 +853,186 @@ async function main() {
     r = await api("POST", "/api/auth/login", { body: { identifier: "adminseed", password: "society123" } });
     check("admin do seed loga com a senha local", r.status === 200 && r.data?.user?.role === "admin", `status=${r.status} ${r.text.slice(0, 160)}`);
     r = await api("GET", "/api/builds?hero=Melissa");
-    check("build aprovada do seed aparece na comunidade", r.status === 200 && (r.data?.builds || []).some((b) => b.hero === "Melissa" && b.author?.nick === "jogadorseed"));
+    check("seed local não cria builds fictícias", r.status === 200 && !(r.data?.builds || []).some((b) => b.author?.nick === "jogadorseed"));
+
+    // ---------- Etapa 10: perfil persistido no D1 (migration 0003) ----------
+    console.log("Etapa 10 — perfil persistido");
+    const pfNick = `pf3${SUFFIX}`.slice(0, 14);
+    r = await api("POST", "/api/auth/register", { body: { nick: pfNick, email: `perfil3-${SUFFIX}@exemplo.com`, password } });
+    const pfCookie = r.cookie;
+    check("usuário da etapa do perfil criado", r.status === 201, `status=${r.status}`);
+    const avatarJpeg = "data:image/jpeg;base64,QUJDREVGRw==";
+    r = await api("POST", "/api/me/profile", {
+      cookie: pfCookie,
+      body: {
+        profile_frame: "gold", profile_theme: "classic", profile_accent: "#D4B45A",
+        profile_title: "Caçador de Tartarugas", avatar_shape: "squircle",
+        name_color: "role", visibility: "public", show_stats: false, show_activity: true,
+        stars: 42, stream_url: "https://twitch.tv/teste",
+        favorite_heroes: ["chou", "Atlas"], avatar_url: avatarJpeg,
+        banner_url: "https://cdn.exemplo.com/banner.jpg",
+        notifications: { messages: false, invites: true, events: true, activity: false },
+      },
+    });
+    check("perfil estendido salva aparência/privacidade", r.status === 200 &&
+      r.data?.user?.profile_frame === "gold" && r.data?.user?.profile_theme === "classic" &&
+      r.data?.user?.profile_accent === "#d4b45a" && r.data?.user?.avatar_shape === "squircle" &&
+      r.data?.user?.name_color === "role" && r.data?.user?.show_stats === false &&
+      r.data?.user?.stars === 42 && r.data?.user?.stream_url === "https://twitch.tv/teste" &&
+      JSON.stringify(r.data?.user?.favorite_heroes) === JSON.stringify(["Chou", "Atlas"]) &&
+      r.data?.user?.avatar_url === avatarJpeg &&
+      r.data?.user?.banner_url === "https://cdn.exemplo.com/banner.jpg" &&
+      r.data?.user?.notifications?.messages === false && r.data?.user?.notifications?.invites === true,
+      `status=${r.status} ${r.text.slice(0, 240)}`);
+    r = await api("GET", "/api/me", { cookie: pfCookie });
+    check("aparência persiste na sessão (outro aparelho)", r.data?.user?.profile_title === "Caçador de Tartarugas" && r.data?.user?.profile_frame === "gold");
+    for (const [nome, bodyRuim] of [
+      ["moldura com espaços é rejeitada", { profile_frame: "Moldura Ruim!" }],
+      ["cor sem # é rejeitada", { profile_accent: "vermelho" }],
+      ["forma de avatar inválida é rejeitada", { avatar_shape: "hexagon" }],
+      ["stream de domínio estranho é rejeitado", { stream_url: "https://evil.example.com/canal" }],
+      ["herói favorito fora do catálogo é rejeitado", { favorite_heroes: ["Herói Inventado"] }],
+      ["estrelas negativas são rejeitadas", { stars: -1 }],
+      ["avatar http é rejeitado", { avatar_url: "http://exemplo.com/a.jpg" }],
+      ["banner PNG data-url é rejeitado", { banner_url: "data:image/png;base64,QUJD" }],
+      ["visibilidade inválida é rejeitada", { visibility: "secreto" }],
+    ]) {
+      const bad = await api("POST", "/api/me/profile", { cookie: pfCookie, body: bodyRuim });
+      check(nome, bad.status === 400, `status=${bad.status}`);
+    }
+    r = await api("GET", `/api/users/${pfNick}`);
+    check("perfil público mostra aparência/favoritos sem email",
+      r.status === 200 && r.data?.profile?.profile_frame === "gold" &&
+      (r.data?.profile?.favorite_heroes || []).includes("Chou") &&
+      r.data?.profile?.email === undefined && r.data?.profile?.stats === null,
+      `status=${r.status} ${r.text.slice(0, 200)}`);
+    r = await api("GET", `/api/users/${pfNick}`, { cookie: pfCookie });
+    check("dono vê as próprias estatísticas mesmo com show_stats off", r.data?.profile?.stats !== null);
+    r = await api("POST", "/api/me/profile", { cookie: pfCookie, body: { visibility: "private", bio: "segredo" } });
+    check("visibilidade private salva", r.status === 200 && r.data?.user?.visibility === "private" && r.data?.user?.is_private === true);
+    r = await api("GET", `/api/users/${pfNick}`);
+    check("perfil privado esconde detalhes do público", r.data?.profile?.details_hidden === true && r.data?.profile?.bio === null,
+      JSON.stringify(r.data?.profile || {}).slice(0, 200));
+    await api("POST", "/api/me/profile", { cookie: pfCookie, body: { visibility: "public" } });
+
+    // ---------- Etapa 11: cargo dev (padrão da conta Campos) ----------
+    console.log("Etapa 11 — cargo dev");
+    const devNick = `dv3${SUFFIX}`.slice(0, 14);
+    r = await api("POST", "/api/auth/register", { body: { nick: devNick, password } });
+    check("usuário dev criado como user", r.status === 201 && r.data?.user?.role === "user");
+    execSync(`npx wrangler d1 execute society --local --command "UPDATE users SET role = 'dev' WHERE lower(nick) = '${devNick.toLowerCase()}'"`, {
+      stdio: "ignore",
+      env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
+      cwd: new URL("..", import.meta.url),
+    });
+    r = await api("POST", "/api/auth/login", { body: { identifier: devNick, password } });
+    const devCookie = r.cookie;
+    check("login dev reflete role=dev do banco", r.status === 200 && r.data?.user?.role === "dev");
+    r = await api("GET", `/api/users/${devNick}`);
+    check("perfil público expõe role dev (badge)", r.data?.profile?.role === "dev");
+    r = await api("POST", "/api/builds", { cookie: devCookie, body: { hero: "Chou", lane: "EXP", items: items3 } });
+    check("build de dev nasce aprovada", r.status === 201 && r.data?.build?.status === "approved", `status=${r.status} ${r.text.slice(0, 160)}`);
+    const devBuildId = r.data?.build?.id;
+    r = await api("GET", "/api/builds?hero=Chou");
+    const devBuild = (r.data?.builds || []).find((b) => b.id === devBuildId);
+    check("build pública carrega cargo do autor", devBuild?.author?.role === "dev" && devBuild?.author?.nick === devNick,
+      JSON.stringify(devBuild?.author || {}).slice(0, 200));
+    r = await api("GET", "/api/mod/queue", { cookie: devCookie });
+    check("dev acessa a fila de moderação", r.status === 200, `status=${r.status}`);
+    r = await api("GET", "/api/mod/users?limit=100", { cookie: devCookie });
+    check("dev lista contas com cargos reais", r.status === 200 && (r.data?.users || []).some((u) => u.nick === devNick && u.role === "dev") &&
+      !(r.data?.users || []).some((u) => "email" in u || "password_hash" in u), `status=${r.status}`);
+    r = await api("GET", "/api/mod/users");
+    check("lista de contas sem sessão retorna 401", r.status === 401);
+    r = await api("GET", "/api/mod/users", { cookie: coinsCookie });
+    check("usuário comum não lista contas (403)", r.status === 403);
+    r = await api("POST", "/api/mod/action", { cookie: devCookie, body: { action: "set_role", target_type: "user", target_id: coinsNick, role: "mod" } });
+    check("dev promove papel via API", r.status === 200 && r.data?.role === "mod", `status=${r.status} ${r.text.slice(0, 160)}`);
+    await api("POST", "/api/mod/action", { cookie: devCookie, body: { action: "set_role", target_type: "user", target_id: coinsNick, role: "user" } });
+
+    // ---------- Etapa 12: Discord (redirect/vínculo) + troca de senha ----------
+    console.log("Etapa 12 — Discord e troca de senha");
+    const devVarsText = existsSync(new URL("../.dev.vars", import.meta.url))
+      ? readFileSync(new URL("../.dev.vars", import.meta.url), "utf8") : "";
+    const sessionSecret = (devVarsText.match(/^SESSION_SECRET=(.*)$/m) || [])[1]?.trim();
+    const discordConfigurado = /^DISCORD_CLIENT_ID=.+$/m.test(devVarsText) && /^DISCORD_CLIENT_SECRET=.+$/m.test(devVarsText);
+    if (discordConfigurado) {
+      const inicio = await fetch(`${BASE}/api/auth/discord`, { redirect: "manual" });
+      const loc = inicio.headers.get("location") || "";
+      const redirectUri = new URLSearchParams(loc.split("?")[1] || "").get("redirect_uri");
+      check("redirect_uri do Discord é o callback local",
+        inicio.status === 302 && redirectUri === "http://localhost:8788/api/auth/discord/callback",
+        `status=${inicio.status} redirect_uri=${redirectUri}`);
+      check("redirect pede escopos identify/email com PKCE",
+        loc.includes("code_challenge=") && decodeURIComponent(loc).includes("identify"));
+    } else {
+      check("Discord sem credenciais cai no erro claro (Etapa 4 cobre)", true);
+    }
+    // Vínculo social: o cookie sociedade_link é assinado com SESSION_SECRET,
+    // exatamente como o callback do Discord o emite após verificar o perfil.
+    check("SESSION_SECRET de teste disponível p/ assinar o vínculo", Boolean(sessionSecret));
+    const linkEmail = `link${SUFFIX}@exemplo.com`;
+    const linkNick = `lk3${SUFFIX}`.slice(0, 14);
+    r = await api("POST", "/api/auth/register", { body: { nick: linkNick, email: linkEmail, password } });
+    check("conta pré-vínculo criada", r.status === 201, `status=${r.status}`);
+    function b64urlNode(input) {
+      return Buffer.from(input).toString("base64").replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+    }
+    const linkPayload = {
+      purpose: "link-oauth", provider: "discord", provider_uid: `discord-${SUFFIX}`,
+      email: linkEmail, display_name: "Jogador Discord", avatar_url: null,
+      exp: Math.floor(Date.now() / 1000) + 600,
+    };
+    const linkBody = b64urlNode(JSON.stringify(linkPayload));
+    const linkSig = b64urlNode(createHmac("sha256", sessionSecret).update(linkBody).digest());
+    async function linkComSenha(senha) {
+      const res = await fetch(BASE + "/api/auth/link-oauth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Cookie: `society_link=${linkBody}.${linkSig}` },
+        body: JSON.stringify({ identifier: linkEmail, password: senha }),
+        redirect: "manual",
+      });
+      const data = await res.json().catch(() => ({}));
+      return { status: res.status, data, cookie: cookieFrom(res) };
+    }
+    const linkErrado = await linkComSenha("senha-errada-123");
+    check("vínculo com senha errada é rejeitado sem vazar", linkErrado.status === 401 && linkErrado.data?.error === "Usuário ou senha incorretos.");
+    const linkOk = await linkComSenha(password);
+    check("vínculo Discord→senha com senha certa entra", linkOk.status === 200 && linkOk.data?.user?.nick === linkNick && Boolean(linkOk.cookie),
+      `status=${linkOk.status} ${JSON.stringify(linkOk.data).slice(0, 160)}`);
+    r = await api("GET", "/api/me", { cookie: linkOk.cookie });
+    check("sessão do vínculo persiste", r.status === 200 && r.data?.user?.nick === linkNick);
+    const linkDeNovo = await linkComSenha(password);
+    check("revínculo da mesma identidade é idempotente", linkDeNovo.status === 200 && linkDeNovo.data?.user?.nick === linkNick);
+
+    const cpNick = `cp3${SUFFIX}`.slice(0, 14);
+    r = await api("POST", "/api/auth/register", { body: { nick: cpNick, password } });
+    const cpCookie = r.cookie;
+    check("usuário da troca de senha criado", r.status === 201);
+    r = await api("POST", "/api/auth/change-password", { cookie: cpCookie, body: { current_password: "errada-123", new_password: "nova-senha-999" } });
+    check("troca com senha atual errada falha (401)", r.status === 401, `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("POST", "/api/auth/change-password", { cookie: cpCookie, body: { current_password: password, new_password: "nova-senha-999" } });
+    check("troca com senha atual certa funciona", r.status === 200 && r.data?.ok === true, `status=${r.status} ${r.text.slice(0, 160)}`);
+    const cpCookieNovo = r.cookie || cpCookie;
+    r = await api("GET", "/api/me", { cookie: cpCookie });
+    check("sessão antiga é derrubada na troca", r.status === 401);
+    r = await api("GET", "/api/me", { cookie: cpCookieNovo });
+    check("nova sessão da troca funciona", r.status === 200 && r.data?.user?.nick === cpNick);
+    r = await api("POST", "/api/auth/login", { body: { identifier: cpNick, password } });
+    check("senha antiga não entra após a troca", r.status === 401);
+    r = await api("POST", "/api/auth/login", { body: { identifier: cpNick, password: "nova-senha-999" } });
+    check("login com a senha trocada funciona", r.status === 200);
+    // Conta só social (sem password_hash): a troca orienta, não finge sucesso.
+    const soNick = `so3${SUFFIX}`.slice(0, 14);
+    r = await api("POST", "/api/auth/register", { body: { nick: soNick, password } });
+    const soCookie = r.cookie;
+    execSync(`npx wrangler d1 execute society --local --command "UPDATE users SET password_hash = NULL WHERE lower(nick) = '${soNick.toLowerCase()}'"`, {
+      stdio: "ignore",
+      env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
+      cwd: new URL("..", import.meta.url),
+    });
+    r = await api("POST", "/api/auth/change-password", { cookie: soCookie, body: { current_password: "qualquer1", new_password: "nova-senha-999" } });
+    check("conta só social recebe orientação clara (400)", r.status === 400 && /Discord/.test(r.data?.error || ""), `status=${r.status} ${r.text.slice(0, 160)}`);
 
     console.log(`\n[test] ${passed} passaram, ${failed} falharam.`);
     if (failed) {

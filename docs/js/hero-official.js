@@ -1,4 +1,4 @@
-// /static/js/hero-official.js
+// /js/hero-official.js
 // Camada de DADOS OFICIAIS dos heróis (export_official.py / export_skins.py).
 // NÃO monta nada por conta própria — hero-hub.js e hero-tabs.js chamam as
 // funções renderXxx e inserem os Nodes onde fizer sentido.
@@ -37,7 +37,7 @@
 (function () {
   'use strict';
 
-  var BASE = 'data/official/';
+  var BASE = '/data/official/';
   var FAIL_TTL = 60 * 1000;    // 1 min: tempo que um 404 fica em cache negativo
 
   var indexCache = null;
@@ -185,7 +185,7 @@
 
   /**
    * Roteia uma URL de imagem:
-   *   - "/static/..." ou "/api/..." → retorna como está
+   *   - "/..." ou "/api/..." → retorna como está
    *   - "https://cdn/..."           → roteia pelo /api/img (evita 500 do CDN)
    *   - "//cdn/..."                 → normaliza pra https e roteia
    *   - ""                          → ''
@@ -195,13 +195,13 @@
     var f = String(url).trim();
     if (!f) return '';
 
-    if (f.charAt(0) === '/') return f.replace(/^\/static\//, '');
+    if (f.charAt(0) === '/') return f;
 
     if (f.indexOf('//') === 0) f = 'https:' + f;
 
     if (/^https?:\/\//i.test(f)) {
       if (CDN_HOSTS.test(f)) {
-        return 'img/cdn/' + new URL(f).hostname + decodeURIComponent(new URL(f).pathname);
+        try { var u = new URL(f); return '/img/cdn/' + u.hostname + decodeURIComponent(u.pathname); } catch (e) { return f; }
       }
       return f;
     }
@@ -214,7 +214,7 @@
     i.referrerPolicy = 'no-referrer';
     i.loading = 'lazy';
     i.decoding = 'async';
-    if (src) { i.src = cdnUrl(src); i.onerror = function () { i.onerror = null; if (/^https?:\/\//i.test(String(src))) i.src = String(src); }; }
+    if (src) i.src = cdnUrl(src);
     if (alt != null) i.alt = alt;
     if (cls) i.className = cls;
     return i;

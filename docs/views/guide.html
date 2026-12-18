@@ -1,0 +1,61 @@
+<div class="guide-view" id="guideView">
+
+  <!-- ═════════════ LISTA DE GUIAS ═════════════ -->
+  <main class="guide-page" id="guideList">
+
+    <header class="guide-hero">
+      <div>
+        <p class="guide-eyebrow">Aprenda e evolua</p>
+        <h1>Guias de MLBB</h1>
+        <p>
+          Tutoriais práticos do básico ao avançado: fundamentos, heróis, rotas, selva,
+          luta em equipe, macro e ranked. Cada guia é independente — escolha o que você
+          quer dominar hoje.
+        </p>
+      </div>
+      <span aria-hidden="true">📘</span>
+    </header>
+
+    <section class="guide-controls" aria-label="Filtros de guias">
+
+      <!-- Categorias: geradas pelo guide.js -->
+      <nav class="guide-filters" id="guideFilters" role="tablist" aria-label="Filtrar guias por categoria"></nav>
+
+      <div class="guide-controls-row">
+        <div class="guide-difficulty" role="group" aria-label="Filtrar por dificuldade">
+          <button type="button" class="guide-difficulty-btn is-active" data-difficulty="all" aria-pressed="true">Todas</button>
+          <button type="button" class="guide-difficulty-btn" data-difficulty="beginner" aria-pressed="false">Iniciante</button>
+          <button type="button" class="guide-difficulty-btn" data-difficulty="intermediate" aria-pressed="false">Intermediário</button>
+          <button type="button" class="guide-difficulty-btn" data-difficulty="advanced" aria-pressed="false">Avançado</button>
+        </div>
+
+        <label class="guide-search">
+          <span aria-hidden="true">⌕</span>
+          <input id="guideSearch" type="search" placeholder="Buscar guia, herói ou termo..." autocomplete="off" aria-label="Buscar guia">
+        </label>
+      </div>
+    </section>
+
+    <div class="guide-status">
+      <p class="guide-count" aria-live="polite">
+        <b id="guideCount">0</b> <span id="guideCountLabel">guias encontrados</span>
+      </p>
+      <p class="guide-read-info" id="guideReadInfo"></p>
+    </div>
+
+    <!-- Cards: gerados pelo guide.js -->
+    <section class="guide-grid" id="guideGrid" aria-label="Lista de guias"></section>
+
+    <div id="guideEmpty" class="guide-empty" hidden>
+      <span aria-hidden="true">🔎</span>
+      <h2>Nenhum guia encontrado</h2>
+      <p>Tente outra combinação de filtros ou limpe a busca.</p>
+      <button type="button" id="guideClearFilters" class="guide-cta">Limpar filtros</button>
+    </div>
+
+  </main>
+
+  <!-- ═════════════ PÁGINA DE LEITURA (preenchida pelo guide.js) ═════════════ -->
+  <article class="guide-detail" id="guideDetail" hidden aria-live="polite"></article>
+
+</div>

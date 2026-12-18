@@ -1,4 +1,4 @@
-// /static/js/heroes-catalog.js
+// /js/heroes-catalog.js
 // Catálogo de heróis — estilo MLBBHub.
 // Substitui a renderização do hero-hub.js na página #/heroes.
 // Depende de: hero-catalog.js (HeroCatalog + index) e hero-official.js (cdnUrl).
@@ -52,7 +52,7 @@
   // ─── Carrega dados ───
   function carregar() {
     if (_all) return Promise.resolve(_all);
-    return fetch('data/official/index.json', { cache: 'force-cache' })
+    return fetch('/data/official/index.json', { cache: 'force-cache' })
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
@@ -139,7 +139,7 @@
   function makeCard(h) {
     var a = document.createElement('a');
     a.className = 'hc-card';
-    a.href = 'heroi.html#' + h.slug;
+    a.href = '#/heroi/' + h.slug;
     a.setAttribute('data-slug', h.slug);
 
     // ─── Art ───
@@ -151,7 +151,7 @@
     img.loading = 'lazy';
     img.decoding = 'async';
     img.alt = h.name;
-    var orig = h.wallpaper || h.head || h.square; img.src = imgUrl(orig); img.onerror = function () { img.onerror = null; if (/^https?:\/\//i.test(String(orig || ''))) img.src = orig; };
+    img.src = imgUrl(h.wallpaper || h.head || h.square);
     art.appendChild(img);
 
     // Tier badge

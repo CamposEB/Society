@@ -1,5 +1,6 @@
-// Seed LOCAL da fase 2: cosméticos da loja, perguntas de exemplo do quiz,
-// meta inicial (de conteudo/meta.json) e um torneio de exemplo aberto.
+// Seed LOCAL da fase 2: cosméticos da loja, perguntas de exemplo do quiz e
+// meta inicial (de conteudo/meta.json). Sem torneio fictício: a tela de
+// torneios mostra o estado vazio convidativo até o primeiro torneio real.
 // NUNCA rode com --remote: este script sempre usa --local.
 //
 // Uso:
@@ -16,34 +17,6 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 const raiz = new URL("..", import.meta.url);
 const q = (v) => (v == null ? "NULL" : `'${String(v).replaceAll("'", "''")}'`);
 const now = Math.floor(Date.now() / 1000);
-
-function acharDono() {
-  try {
-    const out = execSync(
-      'npx wrangler d1 execute society --local --json --command "SELECT id, nick FROM users WHERE role IN (\'admin\',\'dev\',\'mod\') ORDER BY CASE role WHEN \'admin\' THEN 0 WHEN \'dev\' THEN 1 ELSE 2 END LIMIT 1"',
-      { cwd: raiz, encoding: "utf8", env: { ...process.env, WRANGLER_HIDE_BANNER: "true" } },
-    );
-    const parsed = JSON.parse(out);
-    const row = parsed?.[0]?.results?.[0];
-    if (row?.id) return row;
-  } catch { /* cai para o fallback */ }
-  try {
-    const out = execSync(
-      'npx wrangler d1 execute society --local --json --command "SELECT id, nick FROM users ORDER BY created_at ASC LIMIT 1"',
-      { cwd: raiz, encoding: "utf8", env: { ...process.env, WRANGLER_HIDE_BANNER: "true" } },
-    );
-    const row = JSON.parse(out)?.[0]?.results?.[0];
-    if (row?.id) return row;
-  } catch { /* sem banco */ }
-  return null;
-}
-
-const dono = acharDono();
-if (!dono) {
-  console.error("Nenhum usuário no banco local. Rode antes: npx wrangler d1 execute society --local --file scripts/seed-local.sql");
-  process.exit(1);
-}
-console.log(`Torneio de exemplo criado por @${dono.nick} (${dono.id})`);
 
 const itensLoja = [
   // slug vira o id nos itens de seed (simples e estável)
@@ -106,14 +79,6 @@ try {
   console.log("Aviso: não foi possível ler conteudo/meta.json; meta inicial pulada.", e.message);
 }
 
-linhas.push(
-  `INSERT OR IGNORE INTO tournaments (id, title, description, format, status, max_entries, prize_coins,
-                                      registration_deadline, starts_at, created_by, champion_id, created_at, updated_at)
-   VALUES ('seed-tournament-1', 'Torneio de Exemplo — Fase 2 (local)',
-           'Torneio mata-mata de exemplo para testar inscrições, chave e placares no ambiente local.',
-           'single_elimination', 'open', 16, 100, ${now + 7 * 86400}, ${now + 8 * 86400}, ${q(dono.id)}, NULL, ${now}, ${now});`,
-);
-
 mkdirSync(new URL(".wrangler/", raiz), { recursive: true });
 const sqlPath = new URL(".wrangler/seed-fase2.sql", raiz);
 writeFileSync(sqlPath, linhas.join("\n"));
@@ -122,4 +87,4 @@ execSync("npx wrangler d1 execute society --local --file .wrangler/seed-fase2.sq
   stdio: "pipe",
   env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
 });
-console.log(`Seed da fase 2 aplicado: ${itensLoja.length} itens de loja, ${perguntas.length} perguntas, 1 torneio de exemplo.`);
+console.log(`Seed da fase 2 aplicado: ${itensLoja.length} itens de loja, ${perguntas.length} perguntas, nenhum torneio fictício.`);

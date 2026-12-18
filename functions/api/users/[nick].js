@@ -28,7 +28,7 @@ export async function onRequestGet(context) {
     ]);
 
     return json({
-      profile: publicProfile(user, stats, cosmetics),
+      profile: publicProfile(user, stats, cosmetics, session?.user || null),
       builds: (results || []).map((row) => serializeBuild(row, { liked: liked.has(row.id) })),
     });
   } catch (e) {

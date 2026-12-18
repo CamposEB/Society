@@ -1165,7 +1165,7 @@ button.pf-social-item:hover, a.pf-social-item:hover { background: color-mix(in s
 
 
 /* ═══════════════════════════════════════════════════════════════
-   MODO LITE (v28) — controlado por /static/js/perf.js
+   MODO LITE (v28) — controlado por /js/perf.js
    html[data-perf="lite"]  → celular / aparelho fraco / escolha do usuário
    html[data-perf="full"]  → tudo ligado
    (substitui o antigo bloco @media (pointer: coarse) "MODO LEVE")

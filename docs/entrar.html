@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Entrar · Society MLBB</title>
-<meta name="description" content="Entre na Society MLBB com Google, Discord ou usuário e senha para publicar builds da comunidade.">
+<meta name="description" content="Entre na Society MLBB com Discord ou usuário e senha para publicar builds da comunidade.">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
@@ -54,7 +54,8 @@
     </div>
 
     <div class="btn-stack">
-      <a class="btn btn-google" href="/api/auth/google"><span class="g" aria-hidden="true">G</span> Entrar com Google</a>
+      <!-- Google dormente: botão oculto até as credenciais existirem. -->
+      <a class="btn btn-google" href="/api/auth/google" hidden><span class="g" aria-hidden="true">G</span> Entrar com Google</a>
       <a class="btn btn-discord" href="/api/auth/discord">Entrar com Discord</a>
     </div>
 
@@ -78,7 +79,7 @@
 
     <form id="registerForm" novalidate hidden>
       <p class="social-note"><b>Recomendamos cadastrar um email.</b> Sem email, <b>não há como recuperar a senha</b> se você esquecer.
-      Quem entra com Google/Discord usa a recuperação da própria conta Google/Discord.</p>
+      Quem entra com Discord usa a recuperação da própria conta Discord.</p>
       <label class="social-field">Nick <small>3–14 caracteres: letras, números e _</small>
         <input name="nick" maxlength="14" autocomplete="username" placeholder="seu_nick">
       </label>

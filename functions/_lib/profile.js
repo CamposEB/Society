@@ -1,5 +1,7 @@
 // Estatísticas públicas do perfil e cosméticos equipados, calculados do banco.
 import { effectiveStatus } from "./db.js";
+import { parseFavoriteHeroes } from "./validate.js";
+import { isModOrAbove } from "./session.js";
 
 export const COSMETIC_SLOTS = ["frame", "banner", "title", "badge"];
 
@@ -100,21 +102,44 @@ export async function userStats(db, userId) {
 }
 
 // Perfil público: nunca inclui email nem saldo de moedas.
-export function publicProfile(user, stats, cosmetics) {
+// Privacidade: visibility=private esconde os detalhes de quem não é o dono
+// nem mod+; show_stats=0 oculta as estatísticas do público.
+export function publicProfile(user, stats, cosmetics, viewer = null) {
+  const isSelf = Boolean(viewer && viewer.id === user.id);
+  const canSeeDetails = isSelf || isModOrAbove(viewer || {}) ||
+    (user.visibility ?? "public") !== "private";
+  const hideStats = !canSeeDetails ||
+    (!isSelf && !isModOrAbove(viewer || {}) && Number(user.show_stats ?? 1) !== 1);
+  const favorites = parseFavoriteHeroes(user);
   return {
     id: user.id,
     nick: user.nick,
     display_name: user.display_name,
     avatar_url: user.avatar_url ?? null,
+    banner_url: canSeeDetails ? (user.banner_url ?? null) : null,
     role: user.role,
-    rank: user.rank ?? null,
-    lane: user.lane ?? null,
-    main_hero: user.main_hero ?? null,
-    game_id: user.game_id ?? null,
-    bio: user.bio ?? null,
+    rank: canSeeDetails ? (user.rank ?? null) : null,
+    lane: canSeeDetails ? (user.lane ?? null) : null,
+    main_hero: canSeeDetails ? (user.main_hero ?? null) : null,
+    favorite_heroes: canSeeDetails ? favorites : [],
+    game_id: canSeeDetails ? (user.game_id ?? null) : null,
+    bio: canSeeDetails ? (user.bio ?? null) : null,
+    profile_frame: user.profile_frame ?? null,
+    profile_theme: user.profile_theme ?? null,
+    profile_accent: user.profile_accent ?? null,
+    profile_title: canSeeDetails ? (user.profile_title ?? null) : null,
+    avatar_shape: user.avatar_shape ?? "round",
+    name_color: user.name_color ?? "default",
+    visibility: user.visibility ?? "public",
+    is_private: (user.visibility ?? "public") === "private",
+    details_hidden: !canSeeDetails,
+    show_stats: Number(user.show_stats ?? 1) === 1,
+    show_activity: Number(user.show_activity ?? 1) === 1,
+    stream_url: canSeeDetails ? (user.stream_url ?? null) : null,
+    stars: canSeeDetails && user.stars != null ? Number(user.stars) : null,
     status: effectiveStatus(user),
     created_at: user.created_at,
     cosmetics,
-    stats,
+    stats: hideStats ? null : stats,
   };
 }

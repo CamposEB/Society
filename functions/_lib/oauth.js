@@ -171,7 +171,7 @@ async function finishLogin(context, user, extraCookies = []) {
   const headers = new Headers();
   headers.append("Set-Cookie", session.header);
   for (const cookie of extraCookies) headers.append("Set-Cookie", cookie);
-  const target = Number(user.needs_nick) === 1 ? "/perfil.html?primeiro=1" : "/comunidade.html";
+  const target = Number(user.needs_nick) === 1 ? "/?primeiro=1" : "/";
   headers.set("Location", target);
   return new Response(null, { status: 302, headers });
 }

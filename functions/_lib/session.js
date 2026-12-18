@@ -1,6 +1,7 @@
 // Sessão por cookie HttpOnly; no banco fica só o hash SHA-256 do token.
 import { ApiError } from "./respond.js";
 import { nowSec, effectiveStatus, isMuted } from "./db.js";
+import { parseNotifications, parseFavoriteHeroes } from "./validate.js";
 import { randomToken, sha256Hex, base64UrlEncode, base64UrlDecode, timingSafeEqual } from "./password.js";
 
 export const SESSION_COOKIE = "society_session";
@@ -148,6 +149,21 @@ export function publicUser(user) {
     equipped_banner: user.equipped_banner ?? null,
     equipped_title: user.equipped_title ?? null,
     equipped_badge: user.equipped_badge ?? null,
+    profile_frame: user.profile_frame ?? null,
+    profile_theme: user.profile_theme ?? null,
+    profile_accent: user.profile_accent ?? null,
+    profile_title: user.profile_title ?? null,
+    banner_url: user.banner_url ?? null,
+    avatar_shape: user.avatar_shape ?? "round",
+    name_color: user.name_color ?? "default",
+    visibility: user.visibility ?? "public",
+    is_private: (user.visibility ?? "public") === "private",
+    show_stats: Number(user.show_stats ?? 1) === 1,
+    show_activity: Number(user.show_activity ?? 1) === 1,
+    stream_url: user.stream_url ?? null,
+    stars: user.stars == null ? null : Number(user.stars),
+    favorite_heroes: parseFavoriteHeroes(user),
+    notifications: parseNotifications(user),
     status,
     muted_until: status === "muted" ? user.muted_until : null,
     needs_nick: Number(user.needs_nick) === 1,

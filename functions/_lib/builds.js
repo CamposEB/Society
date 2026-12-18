@@ -35,6 +35,9 @@ export function serializeBuild(row, { liked = false } = {}) {
       id: row.author_id,
       nick: row.author_nick,
       display_name: row.author_display_name ?? row.author_nick,
+      // Cargo do banco (user|mod|admin|dev): sustenta o badge DEV/ADM/MOD nas builds.
+      role: row.author_role ?? null,
+      name_color: row.author_name_color ?? "default",
       avatar_url: row.author_avatar_url ?? null,
       equipped: {
         frame: row.frame_name ? { id: row.author_frame_id, name: row.frame_name, css_class: row.frame_css ?? null } : null,
@@ -48,7 +51,8 @@ export function serializeBuild(row, { liked = false } = {}) {
 
 export const BUILD_SELECT = `
   SELECT b.*, u.nick AS author_nick, u.display_name AS author_display_name,
-         u.avatar_url AS author_avatar_url,
+         u.avatar_url AS author_avatar_url, u.role AS author_role,
+         u.name_color AS author_name_color,
          u.equipped_frame AS author_frame_id, u.equipped_banner AS author_banner_id,
          u.equipped_title AS author_title_id, u.equipped_badge AS author_badge_id,
          sf.name AS frame_name, sf.css_class AS frame_css,

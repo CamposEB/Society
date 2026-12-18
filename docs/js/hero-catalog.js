@@ -1,11 +1,11 @@
-// /static/js/hero-catalog.js
+// /js/hero-catalog.js
 // Catálogo de heróis (global). Carregue ANTES de app.js, hero-hub.js, hero-tabs.js.
 // Expõe: window.HERO_CATALOG  [{id, name, file, roles[], slug}]
 //        window.HeroCatalog   helpers (find, imageUrl, roleLabel, norm, all, ROLES)
 //        window.MLBB_HERO_BASE
 //        evento "hero-catalog-ready"
 //
-// Fonte primária: /static/data/official/index.json (nosso export)
+// Fonte primária: /data/official/index.json (nosso export)
 // Fallback: GitHub raw do catálogo antigo (compatibilidade)
 //
 // Imagens: URLs absolutas do CDN da Moonton (akmweb.youngjoygame.com)
@@ -15,12 +15,12 @@
   'use strict';
 
   var FONTES = [
-    'data/official/index.json',
+    '/data/official/index.json',
     'https://raw.githubusercontent.com/Ceplin03/database-mlbb.Mobile-Legends-Bang-Bang/master/hero.json'
   ];
 
   window.HERO_CATALOG = window.HERO_CATALOG || [];
-  window.MLBB_HERO_BASE = window.MLBB_HERO_BASE || 'img/icons/herois/';
+  window.MLBB_HERO_BASE = window.MLBB_HERO_BASE || '/img/icons/herois/';
 
   // Hosts externos que passam pelo proxy /api/img (deve espelhar o whitelist do server.py)
   var CDN_HOSTS = /(?:^|\/\/)(akmweb\.youngjoygame\.com|esportpedia\.b-cdn\.net|static\.wikia\.nocookie\.net|cdn\.mobilelegends\.com)\//i;
@@ -36,7 +36,7 @@
 
   /**
    * Roteia uma URL de imagem:
-   *   - "/static/..." ou "/api/..."  → retorna como está (já é local)
+   *   - "/..." ou "/api/..."  → retorna como está (já é local)
    *   - "https://cdn/..."            → roteia pelo /api/img (evita 500 do CDN)
    *   - "//cdn/..."                  → normaliza pra https e roteia
    *   - "arquivo.png"                → prepende MLBB_HERO_BASE
@@ -48,7 +48,7 @@
     if (!f) return '';
 
     // Já é path local
-    if (f.charAt(0) === '/') return f.replace(/^\/static\//, '');
+    if (f.charAt(0) === '/') return f;
 
     // Protocol-relative (//host/path) → vira https://host/path
     if (f.indexOf('//') === 0) f = 'https:' + f;
@@ -57,7 +57,7 @@
     if (/^https?:\/\//i.test(f)) {
       // Se for CDN conhecido, roteia pelo proxy
       if (CDN_HOSTS.test(f)) {
-        return 'img/cdn/' + new URL(f).hostname + decodeURIComponent(new URL(f).pathname);
+        try { var u = new URL(f); return '/img/cdn/' + u.hostname + decodeURIComponent(u.pathname); } catch (e) { return f; }
       }
       // Outras URLs externas — deixa o browser buscar direto
       return f;

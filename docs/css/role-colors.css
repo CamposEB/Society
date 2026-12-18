@@ -1,4 +1,4 @@
-/* /static/css/role-colors.css
+/* /css/role-colors.css
    Cores de nome por cargo — carregado por último para vencer os estilos base. */
 .role-name { font-weight: 800; }
 .role-name.role-name-dev   { color: #ff5d6c !important; text-shadow: 0 0 14px rgba(255, 93, 108, .32); }

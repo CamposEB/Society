@@ -799,9 +799,9 @@
   // ================= LOAD =================
   async function loadTools() {
     try {
-      // Versão estática: conteúdo já injetado no DOM
-      
-      
+      const response = await fetch("/views/tools.html");
+      if (!response.ok) throw new Error("Falha ao carregar ferramentas: HTTP " + response.status);
+      content.innerHTML = await response.text();
       content.classList.remove("tools-loading");
 
       // Esconde os cards das ferramentas que não estão em ENABLED_TOOLS.

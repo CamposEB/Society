@@ -10,6 +10,12 @@
 
   function aplicarReiDosCoins() {
     document.querySelectorAll('[data-rei-dos-coins]').forEach(function (a) {
+      if (REI_DOS_COINS_URL.indexOf('exemplo.invalid') !== -1) {
+        // Parceria ainda sem link oficial: esconde em vez de apontar p/ domínio fictício.
+        a.hidden = true;
+        a.removeAttribute('href');
+        return;
+      }
       a.href = REI_DOS_COINS_URL;
       a.target = '_blank';
       a.rel = 'sponsored noopener';
