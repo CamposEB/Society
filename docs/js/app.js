@@ -30,9 +30,12 @@ Promise.all(Object.entries(views).map(async ([name, url]) => {
 });
 
 
-/* ===== Streamers Parceiros (Fase 1) ===== */
+/* ===== Streamers Parceiros (Fase 1) =====
+   Estas funções ficam FORA de initializeApp(), onde o helper
+   const $ = id => document.getElementById(id) está escopado; por isso usam
+   document.getElementById diretamente (mesma semântica, sem $ global). */
 async function loadStreamers(){
-  const list = $("streamersList"); const empty = $("streamersEmpty");
+  const list = document.getElementById("streamersList"); const empty = document.getElementById("streamersEmpty");
   if (!list) return;
   list.innerHTML = '<p class="section-sub">Carregando...</p>';
   try {
@@ -87,10 +90,10 @@ async function loadStreamers(){
 }
 
 async function loadMyStreamerApplications(){
-  const gate = $("streamerApplyGate"); const form = $("streamerApplyForm");
-  const list = $("streamerMyList"); const empty = $("streamerMyEmpty");
+  const gate = document.getElementById("streamerApplyGate"); const form = document.getElementById("streamerApplyForm");
+  const list = document.getElementById("streamerMyList"); const empty = document.getElementById("streamerMyEmpty");
   if (!form) return;
-  const logged = !!SELF;
+  const logged = !!window.Society?.self?.();
   if (gate) gate.hidden = logged;
   form.hidden = !logged;
   if (!logged) { if (list) list.textContent = ''; if (empty) empty.hidden = true; return; }
@@ -118,7 +121,7 @@ async function loadMyStreamerApplications(){
     });
     // block duplicate pending
     const hasPending = items.some(a => a.status === 'pending');
-    const btn = $("streamerApplyBtn");
+    const btn = document.getElementById("streamerApplyBtn");
     if (btn) { btn.disabled = hasPending; btn.textContent = hasPending ? 'Aguardando an?lise' : 'Enviar solicita??o'; }
   } catch (e) {
     if (list) list.innerHTML = '<p class="form-msg is-error">N?o foi poss?vel carregar suas solicita??es.</p>';
@@ -127,16 +130,16 @@ async function loadMyStreamerApplications(){
 
 async function submitStreamerApplication(ev){
   ev.preventDefault();
-  const msg = $("streamerApplyMsg"); const btn = $("streamerApplyBtn");
+  const msg = document.getElementById("streamerApplyMsg"); const btn = document.getElementById("streamerApplyBtn");
   if (msg) { msg.textContent = ''; msg.className = 'form-msg'; }
-  if (!SELF) { if (msg) { msg.textContent = 'Entre para solicitar.'; msg.classList.add('is-error'); } return; }
+  if (!window.Society?.self?.()) { if (msg) { msg.textContent = 'Entre para solicitar.'; msg.classList.add('is-error'); } return; }
   const body = {
-    platform: $("streamerPlatform")?.value || '',
-    channel_name: $("streamerChannelName")?.value || '',
-    channel_url: $("streamerChannelUrl")?.value || '',
-    lane: $("streamerLane")?.value || '',
-    main_hero: $("streamerMainHero")?.value || '',
-    schedule: $("streamerSchedule")?.value || ''
+    platform: document.getElementById("streamerPlatform")?.value || '',
+    channel_name: document.getElementById("streamerChannelName")?.value || '',
+    channel_url: document.getElementById("streamerChannelUrl")?.value || '',
+    lane: document.getElementById("streamerLane")?.value || '',
+    main_hero: document.getElementById("streamerMainHero")?.value || '',
+    schedule: document.getElementById("streamerSchedule")?.value || ''
   };
   if (btn) { btn.disabled = true; btn.textContent = 'Enviando...'; }
   try {
@@ -148,19 +151,19 @@ async function submitStreamerApplication(ev){
     const data = await r.json().catch(()=> ({}));
     if (!r.ok) throw new Error(data.error || 'Erro ao enviar.');
     if (msg) { msg.textContent = 'Solicita??o enviada! Ela ficar? p?blica s? ap?s aprova??o da modera??o.'; msg.classList.add('is-ok'); }
-    const form = $("streamerApplyForm"); if (form) form.reset();
+    const form = document.getElementById("streamerApplyForm"); if (form) form.reset();
     await loadMyStreamerApplications();
   } catch (e) {
     if (msg) { msg.textContent = e.message || 'Erro ao enviar.'; msg.classList.add('is-error'); }
   } finally {
-    const btn2 = $("streamerApplyBtn"); if (btn2 && btn2.textContent === 'Enviando...') { btn2.disabled = false; btn2.textContent = 'Enviar solicita??o'; }
+    const btn2 = document.getElementById("streamerApplyBtn"); if (btn2 && btn2.textContent === 'Enviando...') { btn2.disabled = false; btn2.textContent = 'Enviar solicita??o'; }
   }
 }
 
 function setupStreamersUI(){
-  const form = $("streamerApplyForm");
+  const form = document.getElementById("streamerApplyForm");
   if (form && !form._bound) { form._bound = true; form.addEventListener('submit', submitStreamerApplication); }
-  const reload = $("streamersReload");
+  const reload = document.getElementById("streamersReload");
   if (reload && !reload._bound) { reload._bound = true; reload.addEventListener('click', () => { loadStreamers(); loadMyStreamerApplications(); }); }
 }
 
