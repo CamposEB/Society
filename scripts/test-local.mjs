@@ -888,6 +888,37 @@ async function main() {
     r = await api("GET", "/api/builds?hero=Melissa");
     check("seed local não cria builds fictícias", r.status === 200 && !(r.data?.builds || []).some((b) => b.author?.nick === "jogadorseed"));
 
+
+    // ---------- Regress?es (perfil/login/discord) ----------
+    console.log("Regress?es ? perfil/login/discord");
+    const { cookieDomain, clearSessionCookieHeaders, sessionCookieHeader } = await import("../functions/_lib/session.js");
+    function fakeReq(url){ return new Request(url, { headers: { "Content-Type":"application/json" } }); }
+    check("cookieDomain produ??o", cookieDomain(fakeReq("https://society-128.pages.dev/api/me")) === "society-128.pages.dev");
+    check("cookieDomain preview pages.dev", cookieDomain(fakeReq("https://relancamento-cloudflare.society-128.pages.dev/api/me")) === "society-128.pages.dev");
+    check("cookieDomain localhost vazio", cookieDomain(fakeReq("http://localhost:8788/api/me")) === "");
+    check("cookieDomain 127.0.0.1 vazio", cookieDomain(fakeReq("http://127.0.0.1:8788/api/me")) === "");
+    check("cookieDomain host desconhecido vazio", cookieDomain(fakeReq("https://evil.example.com/api/me")) === "");
+    check("cookieDomain nunca pages.dev", cookieDomain(fakeReq("https://x.pages.dev/api/me")) === "");
+    const prodSession = sessionCookieHeader(fakeReq("https://society-128.pages.dev/api/me"), "tok", 60);
+    check("sess?o produ??o tem atributos", prodSession.includes("Path=/") && prodSession.includes("HttpOnly") && prodSession.includes("SameSite=Lax") && prodSession.includes("Secure") && prodSession.includes("Domain=society-128.pages.dev") && prodSession.includes("Max-Age=60"));
+    const localSession = sessionCookieHeader(fakeReq("http://127.0.0.1:8788/api/me"), "tok", 60);
+    check("sess?o local sem Domain/Secure indevido", !localSession.includes("Domain="));
+    const prodClear = clearSessionCookieHeaders(fakeReq("https://society-128.pages.dev/api/auth/logout"));
+    check("logout produ??o limpa Domain correto", prodClear.some(h => h.includes("Domain=society-128.pages.dev") && h.includes("Max-Age=0") && h.includes("Path=/") && h.includes("HttpOnly") && h.includes("SameSite=Lax") && h.includes("Secure")));
+    check("logout produ??o n?o usa pages.dev", prodClear.every(h => !h.includes("Domain=pages.dev")));
+    const prevClear = clearSessionCookieHeaders(fakeReq("https://relancamento-cloudflare.society-128.pages.dev/api/auth/logout"));
+    check("logout preview limpa cookie compartilhado", prevClear.some(h => h.includes("Domain=society-128.pages.dev") && h.includes("Max-Age=0")));
+    check("logout preview tamb?m limpa host-only legado", prevClear.some(h => h.includes("Max-Age=0") && !h.includes("Domain=")));
+
+    const { resolveAppOrigin, redirectUriFor } = await import("../functions/_lib/oauth.js");
+    const prodReq = fakeReq("https://society-128.pages.dev/api/auth/discord");
+    const prevReq = fakeReq("https://relancamento-cloudflare.society-128.pages.dev/api/auth/discord");
+    check("origin produ??o allowlist", resolveAppOrigin(prodReq, { APP_ORIGIN: "https://society-128.pages.dev" }) === "https://society-128.pages.dev");
+    check("origin preview allowlist", resolveAppOrigin(prevReq, { APP_ORIGIN: "https://society-128.pages.dev" }) === "https://relancamento-cloudflare.society-128.pages.dev");
+    check("origin host desconhecido cai para produ??o", resolveAppOrigin(fakeReq("https://evil.example.com/api/auth/discord"), { APP_ORIGIN: "https://evil.example.com" }) === "https://society-128.pages.dev");
+    check("redirect_uri prod exato", redirectUriFor(prodReq, {}, "discord", "https://society-128.pages.dev") === "https://society-128.pages.dev/api/auth/discord/callback");
+    check("redirect_uri preview exato", redirectUriFor(prevReq, {}, "discord", "https://relancamento-cloudflare.society-128.pages.dev") === "https://relancamento-cloudflare.society-128.pages.dev/api/auth/discord/callback");
+
     // ---------- Etapa 10: perfil persistido no D1 (migration 0003) ----------
     console.log("Etapa 10 — perfil persistido");
     const pfNick = `pf3${SUFFIX}`.slice(0, 14);
@@ -1130,6 +1161,69 @@ async function main() {
     check("pedido permanece após excluir o item (snapshot)", (r.data?.orders || []).some((o) => o.id === pedido2 && o.item_name === "Passe Diário Teste" && o.price_coins === 888));
     r = await api("POST", "/api/mod/shop-orders", { cookie: coinsCookie, body: { action: "deliver", order_id: pedido2 } });
     check("usuário comum não entrega pedido (403)", r.status === 403, `status=${r.status}`);
+
+    // --- STREAMERS PARCEIROS (Fase 1) ---
+    console.log("\n[test] --- streamers parceiros ---");
+    const sNick = `st${SUFFIX}`.slice(0, 14);
+    r = await api("POST", "/api/auth/register", { body: { nick: sNick, email: `streamer${SUFFIX}@exemplo.com`, password } });
+    const sCookie = r.cookie;
+    r = await api("GET", "/api/streamers");
+    check("lista p?blica de streamers abre sem login", r.status === 200 && Array.isArray(r.data?.streamers), `status=${r.status}`);
+
+    r = await api("POST", "/api/streamers/apply", { body: { platform: "twitch", channel_name: "Canal Teste", channel_url: "https://twitch.tv/canalteste", lane: "Mid", main_hero: "Chou", schedule: "Seg 20h" } });
+    check("solicita??o streamer sem login ? bloqueada", r.status === 401, `status=${r.status}`);
+
+    r = await api("POST", "/api/streamers/apply", { cookie: sCookie, body: { platform: "twitch", channel_name: "Canal Teste", channel_url: "https://site-ruim.com/canal", lane: "Mid" } });
+    check("link de dom?nio inv?lido ? rejeitado", r.status === 400, `status=${r.status} ${r.text.slice(0,120)}`);
+
+    r = await api("POST", "/api/streamers/apply", { cookie: sCookie, body: { platform: "twitch", channel_name: "Canal Teste", channel_url: "https://twitch.tv/canalteste", lane: "Mid", main_hero: "Chou", schedule: "Seg 20h" } });
+    check("solicita??o streamer v?lida cria pendente", r.status === 201 && r.data?.application?.status === "pending", `status=${r.status} ${r.text.slice(0,200)}`);
+    const appId = r.data?.application?.id;
+    check("solicita??o retorna id", !!appId, `id=${appId}`);
+
+    r = await api("POST", "/api/streamers/apply", { cookie: sCookie, body: { platform: "youtube", channel_name: "Outro", channel_url: "https://youtube.com/@outro" } });
+    check("segunda solicita??o pendente ? bloqueada (1 por conta)", r.status === 409, `status=${r.status} ${r.text.slice(0,120)}`);
+
+    r = await api("GET", "/api/streamers/apply", { cookie: sCookie });
+    check("usu?rio v? pr?prias solicita??es", r.status === 200 && (r.data?.applications || []).some((a) => a.id === appId && a.status === "pending"), `status=${r.status}`);
+
+    r = await api("GET", "/api/streamers");
+    check("streamer pendente N?O aparece na lista p?blica", !(r.data?.streamers || []).some((a) => a.id === appId), `count=${(r.data?.streamers||[]).length}`);
+
+    r = await api("POST", "/api/mod/action", { cookie: sCookie, body: { action: "approve_streamer", target_type: "streamer", target_id: appId } });
+    check("usu?rio comum n?o aprova streamer", r.status === 403, `status=${r.status}`);
+
+    r = await api("GET", "/api/mod/queue", { cookie: modCookie });
+    check("fila mod inclui streamer pendente", r.status === 200 && (r.data?.pending_streamers || []).some((a) => a.id === appId), `status=${r.status}`);
+
+    r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "approve_streamer", target_type: "streamer", target_id: appId, featured_priority: 5 } });
+    check("mod aprova streamer", r.status === 200 && r.data?.status === "approved", `status=${r.status} ${r.text.slice(0,200)}`);
+
+    r = await api("GET", "/api/streamers");
+    const pub = (r.data?.streamers || []).find((a) => a.id === appId);
+    check("aprovado aparece na lista p?blica", !!pub, `ids=${(r.data?.streamers||[]).map(x=>x.id).join(',')}`);
+    check("aprovado traz dados corretos", pub && pub.platform === "twitch" && pub.channel_url === "https://twitch.tv/canalteste" && pub.nick === sNick, `pub=${JSON.stringify(pub||null)}`);
+    check("lista p?blica ordena por destaque (campo presente)", pub && pub.featured_priority === 5, `prio=${pub?.featured_priority}`);
+
+    r = await api("GET", `/api/users/${sNick}`);
+    check("perfil p?blico exp?e is_streamer ap?s aprova??o", r.status === 200 && r.data?.profile?.is_streamer === true, `status=${r.status} streamer=${r.data?.profile?.is_streamer}`);
+
+    r = await api("GET", "/api/me", { cookie: sCookie });
+    check("/api/me exp?e is_streamer ap?s aprova??o", r.status === 200 && r.data?.user?.is_streamer === true, `status=${r.status} streamer=${r.data?.user?.is_streamer}`);
+
+    const s2Nick = `st2${SUFFIX}`.slice(0, 14);
+    r = await api("POST", "/api/auth/register", { body: { nick: s2Nick, email: `streamer2${SUFFIX}@exemplo.com`, password } });
+    const s2Cookie = r.cookie;
+    r = await api("POST", "/api/streamers/apply", { cookie: s2Cookie, body: { platform: "youtube", channel_name: "Canal YT", channel_url: "https://www.youtube.com/@canalyt", lane: "Mid" } });
+    check("segunda conta solicita streamer", r.status === 201, `status=${r.status} ${r.text.slice(0,120)}`);
+    const appId2 = r.data?.application?.id;
+    check("solicita??o 2 retorna id", !!appId2, `id=${appId2} status=${r.status}`);
+    r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "reject_streamer", target_type: "streamer", target_id: appId2, note: "Canal inativo" } });
+    check("mod recusa streamer", r.status === 200 && r.data?.status === "rejected", `status=${r.status} ${r.text.slice(0,200)}`);
+    r = await api("GET", "/api/streamers");
+    check("recusado n?o aparece na lista p?blica", !(r.data?.streamers || []).some((a) => a.id === appId2));
+    r = await api("GET", `/api/users/${s2Nick}`);
+    check("recusado n?o ganha selo de parceiro", r.status === 200 && r.data?.profile?.is_streamer !== true, `is_streamer=${r.data?.profile?.is_streamer}`);
 
     console.log(`\n[test] ${passed} passaram, ${failed} falharam.`);
     if (failed) {

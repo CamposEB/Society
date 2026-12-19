@@ -32,29 +32,32 @@ export function parseCookies(request) {
   return out;
 }
 
-function cookieDomain(request) {
+export function cookieDomain(request) {
   try {
-    const host = new URL(request.url).hostname;
-    if (["localhost", "127.0.0.1", "::1"].includes(host)) return "";
-    if (host.endsWith(".pages.dev")) return host;
-    const parts = host.split(".");
-    if (parts.length >= 3) return parts.slice(-2).join(".");
-    return host;
+    const host = String(new URL(request.url).hostname || "").toLowerCase();
+    if (host === "localhost" || host === "127.0.0.1" || host === "::1") return "";
+    if (host === "society-128.pages.dev" || host.endsWith(".society-128.pages.dev")) {
+      return "society-128.pages.dev";
+    }
+    return "";
   } catch { return ""; }
 }
 
-function buildCookie(request, value, maxAge) {
+function buildCookie(request, name, value, maxAge, { domain = cookieDomain(request), secure = cookieSecure(request) } = {}) {
   const parts = [
-    `${SESSION_COOKIE}=${value}`,
+    `${name}=${value}`,
     "Path=/",
     "HttpOnly",
     "SameSite=Lax",
     `Max-Age=${Math.max(0, Math.floor(maxAge))}`,
   ];
-  const domain = cookieDomain(request);
   if (domain) parts.push(`Domain=${domain}`);
-  if (cookieSecure(request)) parts.push("Secure");
+  if (secure) parts.push("Secure");
   return parts.join("; ");
+}
+
+export function sessionCookieHeader(request, value, maxAge) {
+  return buildCookie(request, SESSION_COOKIE, value, maxAge);
 }
 
 export async function createSession(db, request, userId) {
@@ -67,12 +70,25 @@ export async function createSession(db, request, userId) {
     .run();
   return {
     token,
-    header: buildCookie(request, token, SESSION_SECONDS),
+    header: sessionCookieHeader(request, token, SESSION_SECONDS),
   };
 }
 
+export function clearSessionCookieHeaders(request) {
+  const headers = [sessionCookieHeader(request, "", 0)];
+  try {
+    const host = String(new URL(request.url).hostname || "").toLowerCase();
+    // Migra cookie antigo mal-escopado (host-only no preview) limpando também sem Domain.
+    if (host === "relancamento-cloudflare.society-128.pages.dev") {
+      const hostOnly = buildCookie(request, SESSION_COOKIE, "", 0, { domain: "" });
+      if (!headers.includes(hostOnly)) headers.push(hostOnly);
+    }
+  } catch { /* noop */ }
+  return headers;
+}
+
 export function clearCookieHeader(request) {
-  return buildCookie(request, "", 0);
+  return clearSessionCookieHeaders(request)[0];
 }
 
 export async function deleteCurrentSession(db, request) {
@@ -152,6 +168,7 @@ export function publicUser(user) {
     email: user.email ?? null,
     avatar_url: user.avatar_url ?? null,
     role: user.role,
+    is_streamer: Number(user.is_streamer) === 1 || user.is_streamer === true,
     rank: user.rank ?? null,
     lane: user.lane ?? null,
     main_hero: user.main_hero ?? null,

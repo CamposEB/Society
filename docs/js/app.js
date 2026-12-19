@@ -7,6 +7,7 @@ const views = {
   profile: "/views/profile.html",
   settings: "/views/settings.html",
   tournaments: "/views/tournaments.html",
+  streamers: "/views/streamers.html",
   admin: "/views/admin.html",
   heroes: "/views/heroes.html",
   hero: "/views/hero.html"
@@ -28,6 +29,141 @@ Promise.all(Object.entries(views).map(async ([name, url]) => {
   });
 });
 
+
+/* ===== Streamers Parceiros (Fase 1) ===== */
+async function loadStreamers(){
+  const list = $("streamersList"); const empty = $("streamersEmpty");
+  if (!list) return;
+  list.innerHTML = '<p class="section-sub">Carregando...</p>';
+  try {
+    const r = await fetch('/api/streamers');
+    const data = await r.json();
+    const items = (data && data.streamers) || [];
+    list.textContent = '';
+    if (empty) empty.hidden = items.length > 0;
+    items.forEach((s) => {
+      const card = document.createElement('article');
+      card.className = 'streamer-card panel';
+      const top = document.createElement('div'); top.className = 'streamer-card-top';
+      const av = document.createElement('img'); av.className = 'streamer-avatar';
+      av.alt = (s.display_name || s.nick || 'Streamer');
+      av.src = s.avatar_url || '/img/logo.png';
+      av.loading = 'lazy';
+      const meta = document.createElement('div'); meta.className = 'streamer-meta';
+      const name = document.createElement('div'); name.className = 'streamer-name';
+      name.textContent = s.display_name || s.nick || 'Streamer';
+      const badge = document.createElement('span'); badge.className = 'streamer-badge'; badge.textContent = 'PARCEIRO';
+      name.append(' ', badge);
+      const sub = document.createElement('div'); sub.className = 'streamer-sub';
+      const bits = [];
+      if (s.nick) bits.push('@' + s.nick);
+      if (s.lane) bits.push(s.lane);
+      if (s.main_hero) bits.push('Main: ' + s.main_hero);
+      sub.textContent = bits.join(' ? ');
+      meta.append(name, sub);
+      top.append(av, meta);
+
+      const info = document.createElement('div'); info.className = 'streamer-info';
+      const plat = document.createElement('span'); plat.className = 'streamer-platform';
+      plat.textContent = (s.platform || '').toUpperCase();
+      const sched = document.createElement('span'); sched.className = 'streamer-schedule';
+      sched.textContent = s.schedule || 'Hor?rio n?o informado';
+      info.append(plat, sched);
+
+      const btn = document.createElement('a');
+      btn.className = 'primary-btn streamer-watch';
+      btn.href = s.channel_url;
+      btn.target = '_blank';
+      btn.rel = 'noopener noreferrer nofollow';
+      btn.textContent = 'Assistir';
+
+      card.append(top, info, btn);
+      list.append(card);
+    });
+  } catch (e) {
+    list.innerHTML = '<p class="form-msg is-error">N?o foi poss?vel carregar os streamers.</p>';
+    if (empty) empty.hidden = true;
+  }
+}
+
+async function loadMyStreamerApplications(){
+  const gate = $("streamerApplyGate"); const form = $("streamerApplyForm");
+  const list = $("streamerMyList"); const empty = $("streamerMyEmpty");
+  if (!form) return;
+  const logged = !!SELF;
+  if (gate) gate.hidden = logged;
+  form.hidden = !logged;
+  if (!logged) { if (list) list.textContent = ''; if (empty) empty.hidden = true; return; }
+  if (list) list.innerHTML = '<p class="section-sub">Carregando...</p>';
+  try {
+    const r = await fetch('/api/streamers/apply', { credentials: 'same-origin' });
+    const data = await r.json();
+    if (!r.ok) throw new Error((data && data.error) || 'Falha');
+    const items = (data && data.applications) || [];
+    if (list) list.textContent = '';
+    if (empty) empty.hidden = items.length > 0;
+    (items||[]).forEach((a) => {
+      const row = document.createElement('div'); row.className = 'streamer-my-item';
+      const left = document.createElement('div');
+      const name = document.createElement('b'); name.textContent = a.channel_name || a.channel_url;
+      const meta = document.createElement('div'); meta.className = 'streamer-sub';
+      meta.textContent = (a.platform||'').toUpperCase() + (a.schedule ? ' ? ' + a.schedule : '');
+      left.append(name, meta);
+      const st = document.createElement('span');
+      const map = { pending:['Pendente','pending'], approved:['Aprovado','approved'], rejected:['Recusado','rejected'] };
+      const m = map[a.status] || [a.status,''];
+      st.className = 'streamer-status ' + m[1]; st.textContent = m[0];
+      row.append(left, st);
+      list.append(row);
+    });
+    // block duplicate pending
+    const hasPending = items.some(a => a.status === 'pending');
+    const btn = $("streamerApplyBtn");
+    if (btn) { btn.disabled = hasPending; btn.textContent = hasPending ? 'Aguardando an?lise' : 'Enviar solicita??o'; }
+  } catch (e) {
+    if (list) list.innerHTML = '<p class="form-msg is-error">N?o foi poss?vel carregar suas solicita??es.</p>';
+  }
+}
+
+async function submitStreamerApplication(ev){
+  ev.preventDefault();
+  const msg = $("streamerApplyMsg"); const btn = $("streamerApplyBtn");
+  if (msg) { msg.textContent = ''; msg.className = 'form-msg'; }
+  if (!SELF) { if (msg) { msg.textContent = 'Entre para solicitar.'; msg.classList.add('is-error'); } return; }
+  const body = {
+    platform: $("streamerPlatform")?.value || '',
+    channel_name: $("streamerChannelName")?.value || '',
+    channel_url: $("streamerChannelUrl")?.value || '',
+    lane: $("streamerLane")?.value || '',
+    main_hero: $("streamerMainHero")?.value || '',
+    schedule: $("streamerSchedule")?.value || ''
+  };
+  if (btn) { btn.disabled = true; btn.textContent = 'Enviando...'; }
+  try {
+    const r = await fetch('/api/streamers/apply', {
+      method:'POST', credentials:'same-origin',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(body)
+    });
+    const data = await r.json().catch(()=> ({}));
+    if (!r.ok) throw new Error(data.error || 'Erro ao enviar.');
+    if (msg) { msg.textContent = 'Solicita??o enviada! Ela ficar? p?blica s? ap?s aprova??o da modera??o.'; msg.classList.add('is-ok'); }
+    const form = $("streamerApplyForm"); if (form) form.reset();
+    await loadMyStreamerApplications();
+  } catch (e) {
+    if (msg) { msg.textContent = e.message || 'Erro ao enviar.'; msg.classList.add('is-error'); }
+  } finally {
+    const btn2 = $("streamerApplyBtn"); if (btn2 && btn2.textContent === 'Enviando...') { btn2.disabled = false; btn2.textContent = 'Enviar solicita??o'; }
+  }
+}
+
+function setupStreamersUI(){
+  const form = $("streamerApplyForm");
+  if (form && !form._bound) { form._bound = true; form.addEventListener('submit', submitStreamerApplication); }
+  const reload = $("streamersReload");
+  if (reload && !reload._bound) { reload._bound = true; reload.addEventListener('click', () => { loadStreamers(); loadMyStreamerApplications(); }); }
+}
+
 function initializeApp() {
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
@@ -41,7 +177,7 @@ const send = o => {
 window.appSend = send;
 window.send = send;
 
-const TITLES = {home:"", meta:"", builds:"", guide:"Guia do jogo", shop:"Loja", quiz:"Quiz do dia", tools:"", tournaments:"", profile:"", settings:"", admin:"", heroes:"", hero:""};
+const TITLES = {home:"", meta:"", builds:"", guide:"Guia do jogo", shop:"Loja", quiz:"Quiz do dia", tools:"", tournaments:"", streamers:"Streamers", profile:"", settings:"", admin:"", heroes:"", hero:""};
 
 let ws, SHOP = {}, ME = {coins:0, owned:[], equip:{}}, SELF = null, LFG = [];
 let PROFILE = {}, DM = {with:null}, DM_PROFILE_TARGET = null, UNREAD = 0, QZ = null;
@@ -700,10 +836,11 @@ function tab(n){
   $("pageTitle").textContent = TITLES[n]; $("pageTitle").style.display = TITLES[n] ? "block" : "none";
   if (n === "home") requestHomeCommunity();
   if (n === "tournaments") send({t:"tournament_list"});
+  if (n === "streamers") { loadStreamers(); loadMyStreamerApplications(); }
   if (n === "meta") { renderCommunityMeta(); send({t:"community_meta_list"}); }
   if (n === "builds") requestCommunityBuilds(true);
   if (n === "admin") {
-    if (IS_MODERATOR) send({t:"moderation_list"});
+    if (IS_MODERATOR) { send({t:"moderation_list"}); loadModQueue(); }
     if (IS_DEV) send({t:"admin_roles_list"});
     try { renderModSelf(); } catch (e) {}
   }
@@ -735,6 +872,7 @@ document.querySelectorAll("[data-shortcut]").forEach(b => b.onclick = () => {
   tab(shortcut);
 });
 $("logoutBtn").onclick = $("logout2").onclick = logout;
+setupStreamersUI();
 const guestSignupButton = $("guestSignup");
 if (guestSignupButton) guestSignupButton.onclick = () => {
   try { sessionStorage.setItem("society.auth_mode", "register"); } catch (e) {}
@@ -913,7 +1051,18 @@ if (savedSession) {
   }
   connect();
 } else {
-  $("login").style.display = "block";
+  fetch("/api/me", { credentials: "same-origin", headers: { Accept: "application/json" } })
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if (data && data.user) {
+        try { localStorage.setItem("society.session", "cookie"); } catch (e) {}
+        $("login").style.display = "block";
+        connect();
+      } else {
+        $("login").style.display = "block";
+      }
+    })
+    .catch(() => { $("login").style.display = "block"; });
 }
 
 function showCommunityMessage(scope, message, isError){
@@ -2467,6 +2616,72 @@ function renderMuteCard(mute) {
   return item;
 }
 
+
+function renderPendingStreamers(items){
+  const box = $("admStreamersList"); const empty = $("admStreamersEmpty");
+  if (!box) return;
+  box.textContent = '';
+  const list = Array.isArray(items) ? items : [];
+  if (empty) empty.hidden = list.length > 0;
+  list.forEach((a) => {
+    const row = document.createElement('div'); row.className = 'adm-streamer-row';
+    const info = document.createElement('div'); info.className = 'adm-streamer-info';
+    const title = document.createElement('b');
+    title.textContent = (a.display_name || a.nick || 'Usu?rio') + ' (@' + (a.nick||'?') + ')';
+    const meta = document.createElement('div'); meta.className = 'adm-streamer-meta';
+    const bits = [(a.platform||'').toUpperCase(), a.channel_name, a.lane || null, a.main_hero ? ('Main: '+a.main_hero) : null, a.schedule || null].filter(Boolean);
+    meta.textContent = bits.join(' ? ');
+    const link = document.createElement('a'); link.href = a.channel_url; link.target='_blank'; link.rel='noopener noreferrer nofollow'; link.textContent = a.channel_url; link.className='adm-streamer-link';
+    info.append(title, meta, link);
+
+    const actions = document.createElement('div'); actions.className = 'adm-streamer-actions';
+    const prio = document.createElement('input'); prio.type='number'; prio.min='0'; prio.max='999'; prio.value=String(a.featured_priority||0); prio.className='adm-streamer-prio'; prio.title='Prioridade de destaque (maior sobe)';
+    const approve = document.createElement('button'); approve.type='button'; approve.className='primary-btn'; approve.textContent='Aprovar';
+    const reject = document.createElement('button'); reject.type='button'; reject.className='ghost-btn danger'; reject.textContent='Recusar';
+    const msg = document.createElement('span'); msg.className='form-msg';
+    approve.onclick = async () => { await modStreamerAction(a.id, 'approve_streamer', prio.value, msg); };
+    reject.onclick = async () => { await modStreamerAction(a.id, 'reject_streamer', 0, msg); };
+    actions.append(prio, approve, reject, msg);
+    row.append(info, actions);
+    box.append(row);
+  });
+}
+
+async function modStreamerAction(id, action, featuredPriority, msgEl){
+  if (msgEl) { msgEl.textContent = '...'; msgEl.className='form-msg'; }
+  try {
+    const r = await fetch('/api/mod/action', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ action, target_type:'streamer', target_id:id, featured_priority: Number(featuredPriority||0) }) });
+    const data = await r.json().catch(()=> ({}));
+    if (!r.ok) throw new Error(data.error || 'Erro');
+    if (msgEl) { msgEl.textContent = action === 'approve_streamer' ? 'Aprovado.' : 'Recusado.'; msgEl.classList.add('is-ok'); }
+    loadModQueue();
+    loadStreamers();
+  } catch (e) {
+    if (msgEl) { msgEl.textContent = e.message || 'Erro.'; msgEl.classList.add('is-error'); }
+  }
+}
+
+async function loadModQueue(){
+  if (!(IS_MODERATOR || IS_DEV)) return;
+  try {
+    const r = await fetch('/api/mod/queue', { credentials:'same-origin' });
+    const data = await r.json().catch(()=> ({}));
+    if (!r.ok) return;
+    renderPendingStreamers(data.pending_streamers || []);
+    // keep existing moderation render for reports/mutes if present
+    try {
+      const reports = (data.open_reports || []).map(rep => ({
+        id: rep.id, target: rep.target?.nick || rep.target?.hero || rep.target_type, reporter: rep.reporter?.nick || '?',
+        category: rep.target_type, details: rep.reason || '', status: 'open', created_at: rep.created_at
+      }));
+      // only render if renderModeration expects this shape and we have UI; avoid breaking existing
+      if ($("moderationReports") && typeof renderModeration === 'function' && !renderModeration._fromRest) {
+        // don't override WS-driven report format
+      }
+    } catch {}
+  } catch {}
+}
 function renderModeration(data) {
   const reports = $("moderationReports"), mutes = $("moderationMutes");
   if (!reports || !mutes) return;

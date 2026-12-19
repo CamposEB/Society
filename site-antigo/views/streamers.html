@@ -1,0 +1,77 @@
+<section class="section-head">
+  <div>
+    <p class="eyebrow">COMUNIDADE</p>
+    <h2>Streamers Parceiros</h2>
+    <p class="section-sub">Canais da comunidade aprovados pela modera??o. A live abre no link oficial da plataforma.</p>
+  </div>
+</section>
+
+<div class="streamers-layout">
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">AO VIVO NA COMUNIDADE</p>
+        <h3>Parceiros aprovados</h3>
+      </div>
+      <button id="streamersReload" type="button" class="ghost-btn">Atualizar</button>
+    </div>
+    <div id="streamersEmpty" class="empty-state" hidden>
+      <b>Nenhum streamer parceiro aprovado ainda.</b>
+      <p>Quando a modera??o aprovar um canal, ele aparece aqui.</p>
+    </div>
+    <div id="streamersList" class="streamers-grid" aria-live="polite"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">FA?A PARTE</p>
+        <h3>Solicitar parceria</h3>
+      </div>
+    </div>
+    <p class="section-sub">A solicita??o ? manual. S? aparece publicamente depois da aprova??o de dev/mod.</p>
+    <div id="streamerApplyGate" class="empty-state">
+      <b>Entre para solicitar.</b>
+      <p>Voc? precisa estar logado para enviar sua solicita??o.</p>
+    </div>
+    <form id="streamerApplyForm" class="settings-form" hidden novalidate>
+      <label>Plataforma
+        <select id="streamerPlatform">
+          <option value="twitch">Twitch</option>
+          <option value="youtube">YouTube</option>
+          <option value="tiktok">TikTok</option>
+        </select>
+      </label>
+      <label>Nome do canal
+        <input id="streamerChannelName" type="text" maxlength="40" placeholder="Ex: CanalDoFulano" required>
+      </label>
+      <label>Link do canal
+        <input id="streamerChannelUrl" type="url" maxlength="200" placeholder="https://..." required>
+      </label>
+      <label>Rota principal
+        <select id="streamerLane">
+          <option value="">N?o informar</option>
+          <option value="Jungle">Selva</option>
+          <option value="Mid">Mid</option>
+          <option value="Gold">Gold</option>
+          <option value="EXP">EXP</option>
+          <option value="Roam">Roam</option>
+        </select>
+      </label>
+      <label>Main (her?i)
+        <input id="streamerMainHero" type="text" maxlength="60" placeholder="Ex: Layla">
+      </label>
+      <label>Hor?rios de live
+        <input id="streamerSchedule" type="text" maxlength="120" placeholder="Ex: Seg a Sex, 20h-23h">
+      </label>
+      <p id="streamerApplyMsg" class="form-msg" aria-live="polite"></p>
+      <button id="streamerApplyBtn" type="submit" class="primary-btn">Enviar solicita??o</button>
+    </form>
+
+    <div class="streamer-my-wrap">
+      <h4>Minhas solicita??es</h4>
+      <div id="streamerMyEmpty" class="empty-state" hidden><b>Nenhuma solicita??o enviada.</b></div>
+      <div id="streamerMyList" class="streamer-my-list"></div>
+    </div>
+  </section>
+</div>

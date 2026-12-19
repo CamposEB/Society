@@ -9,12 +9,16 @@
   var linkBox = document.getElementById('linkBox');
   var params = new URLSearchParams(location.search);
 
-  var ERROS = {
-    'oauth-nao-configurado': 'O login com Google/Discord ainda não foi configurado neste servidor. Use email/nick e senha, ou avise a moderação no Discord.',
+    var ERROS = {
+    'oauth-nao-configurado': 'O login com Google/Discord ainda n?o foi configurado neste servidor. Use email/nick e senha, ou avise a modera??o no Discord.',
     'oauth-invalido': 'A tentativa de login social expirou ou foi cancelada. Tente de novo.',
-    'oauth-falhou': 'Não foi possível concluir o login social. Tente de novo ou entre com email/nick e senha.',
-    'conta-suspensa': 'Esta conta está suspensa. Se achar que é um erro, fale com a moderação no Discord.',
-    'conta-existente': 'Este email já está vinculado a outro login social. Entre com aquele provedor ou com email e senha.',
+    'oauth-falhou': 'N?o foi poss?vel concluir o login social. Tente de novo ou entre com email/nick e senha.',
+    'oauth-cancelado': 'Login com Discord cancelado. Voc? pode tentar de novo quando quiser.',
+    'oauth-invalid-client': 'O Discord recusou a autentica??o deste site (credenciais do app). Avise a modera??o; nenhum dado foi alterado.',
+    'oauth-invalid-grant': 'O c?digo do Discord expirou ou j? foi usado. Tente entrar de novo.',
+    'oauth-redirect-mismatch': 'A configura??o de retorno do Discord n?o confere neste ambiente. Avise a modera??o.',
+    'conta-suspensa': 'Esta conta est? suspensa. Se achar que ? um erro, fale com a modera??o no Discord.',
+    'conta-existente': 'Este email j? est? vinculado a outro login social. Entre com aquele provedor ou com email e senha.',
   };
   if (params.has('erro')) {
     S.msg(msgEl, ERROS[params.get('erro')] || 'Algo não saiu como esperado. Tente de novo.', 'erro');

@@ -18,7 +18,7 @@ const BUILD_ACTIONS = {
   reject: "rejected",
   hide: "hidden",
 };
-const ALL_ACTIONS = [...Object.keys(BUILD_ACTIONS), "mute", "ban", "unban", "set_role", "resolve_report", "dismiss_report", "adjust_coins", "clawback_coins", "approve_meta", "hide_meta", "edit_meta"];
+const ALL_ACTIONS = [...Object.keys(BUILD_ACTIONS), "mute", "ban", "unban", "set_role", "resolve_report", "dismiss_report", "adjust_coins", "clawback_coins", "approve_meta", "hide_meta", "edit_meta", "approve_streamer", "reject_streamer"];
 
 function assertCanTargetUser(actor, target) {
   if (actor.id === target.id) {
@@ -198,6 +198,23 @@ export async function onRequestPost(context) {
         logAction("meta", entry.id);
         result = { ...result, target_type: "meta", target_id: entry.id, status: entry.status };
       }
+    } else if (["approve_streamer", "reject_streamer"].includes(action)) {
+      if (targetType !== "streamer") throw new ApiError("Esta a??o vale para streamers (target_type = streamer).");
+      const app = await db.prepare("SELECT * FROM streamer_applications WHERE id = ?").bind(targetId).first();
+      if (!app) throw new ApiError("Solicita??o de streamer n?o encontrada.", 404);
+      const status = action === "approve_streamer" ? "approved" : "rejected";
+      let featuredPriority = Number(app.featured_priority || 0);
+      if (action === "approve_streamer" && body.featured_priority !== undefined && body.featured_priority !== null && body.featured_priority !== "") {
+        const p = Number(body.featured_priority);
+        if (!Number.isInteger(p) || p < 0 || p > 999) throw new ApiError("Prioridade de destaque inv?lida (0 a 999).");
+        featuredPriority = p;
+      }
+      if (action === "reject_streamer") featuredPriority = 0;
+      statements.push(db.prepare(
+        "UPDATE streamer_applications SET status = ?, featured_priority = ?, reviewed_at = ?, reviewed_by = ?, note = ? WHERE id = ?"
+      ).bind(status, featuredPriority, now, actor.id, note, app.id));
+      logAction("streamer", app.id);
+      result = { ...result, target_type: "streamer", target_id: app.id, status, featured_priority: featuredPriority, user_id: app.user_id };
     } else if (["resolve_report", "dismiss_report"].includes(action)) {
       if (targetType !== "report") throw new ApiError("Esta ação vale para denúncias (target_type = report).");
       const report = await db.prepare("SELECT * FROM reports WHERE id = ?").bind(targetId).first();

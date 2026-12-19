@@ -3,7 +3,6 @@
 // Segredos só de variáveis de ambiente. Sem credenciais, os endpoints
 // redirecionam para /entrar.html?erro=oauth-nao-configurado.
 import { ApiError } from "./respond.js";
-import { appOrigin } from "./email.js";
 import { nowSec, getUserById, getUserByEmail, uuid } from "./db.js";
 import {
   createSession, parseCookies, signPayload, verifyPayload,
@@ -35,6 +34,13 @@ const PROVIDERS = {
   },
 };
 
+const ALLOWED_ORIGINS = new Set([
+  "https://society-128.pages.dev",
+  "https://relancamento-cloudflare.society-128.pages.dev",
+  "http://localhost:8788",
+  "http://127.0.0.1:8788",
+]);
+
 export function providerConfig(provider, env) {
   const cfg = PROVIDERS[provider];
   if (!cfg) return null;
@@ -55,8 +61,28 @@ function signingSecret(provider, env) {
   return String(env?.SESSION_SECRET || cfg.clientSecret || "").trim();
 }
 
-export function redirectUriFor(request, env, provider) {
-  return `${appOrigin(request, env)}/api/auth/${provider}/callback`;
+function normalizeOrigin(value) {
+  if (!value) return "";
+  try {
+    const url = new URL(String(value));
+    if (url.protocol !== "https:" && url.protocol !== "http:") return "";
+    if (url.username || url.password) return "";
+    return url.origin;
+  } catch {
+    return "";
+  }
+}
+
+export function resolveAppOrigin(request, env) {
+  const requestOrigin = normalizeOrigin(new URL(request.url).origin);
+  if (ALLOWED_ORIGINS.has(requestOrigin)) return requestOrigin;
+  const configured = normalizeOrigin(String(env?.APP_ORIGIN || "").trim());
+  if (configured && ALLOWED_ORIGINS.has(configured)) return configured;
+  return "https://society-128.pages.dev";
+}
+
+export function redirectUriFor(request, env, provider, origin = resolveAppOrigin(request, env)) {
+  return `${origin}/api/auth/${provider}/callback`;
 }
 
 async function pkceChallenge(verifier) {
@@ -80,6 +106,7 @@ export async function handleOAuthStart(context, provider) {
   if (!cfg || !cfg.clientId || !cfg.clientSecret || !signingSecret(provider, env)) {
     return entrarComErro("oauth-nao-configurado");
   }
+  const origin = resolveAppOrigin(request, env);
   const state = randomToken(32);
   const verifier = randomToken(48);
   const payload = {
@@ -87,17 +114,15 @@ export async function handleOAuthStart(context, provider) {
     provider,
     state,
     verifier,
+    origin,
     exp: nowSec() + 600,
   };
   const signed = await signPayload(payload, signingSecret(provider, env));
   const challenge = await pkceChallenge(verifier);
-
-  // TEMP-DEBUG-DISCORD: redirect_uri do authorize (deve bater 1:1 com o exchange).
-  console.warn(`[TEMP-DEBUG-DISCORD] authorize provider=${provider} APP_ORIGIN=${appOrigin(request, env)} redirect_uri=${redirectUriFor(request, env, provider)}`);
   const params = new URLSearchParams({
     response_type: "code",
     client_id: cfg.clientId,
-    redirect_uri: redirectUriFor(request, env, provider),
+    redirect_uri: redirectUriFor(request, env, provider, origin),
     scope: cfg.scope,
     state,
     code_challenge: challenge,
@@ -116,25 +141,10 @@ export async function handleOAuthStart(context, provider) {
   return new Response(null, { status: 302, headers });
 }
 
-// TEMP-DEBUG-DISCORD (remover após diagnosticar): loga status/corpo do
-// provedor SEM secret, code, verifier nem tokens. Nunca commitar assim.
-function debugSafeBody(data) {
-  if (!data || typeof data !== "object") return data;
-  const out = { ...data };
-  for (const k of ["access_token", "refresh_token", "id_token", "client_secret", "code", "code_verifier"]) {
-    if (k in out) out[k] = "[REDACTED]";
-  }
-  if ("email" in out && typeof out.email === "string") {
-    const [local, domain] = out.email.split("@");
-    out.email = domain ? `${(local || "?").slice(0, 1)}***@${domain}` : "***";
-  }
-  return out;
-}
-
 async function exchangeCode(provider, env, code, verifier, redirectUri) {
   const cfg = providerConfig(provider, env);
   const body = new URLSearchParams({
-    grant_type: "authorization_code",
+    grant_type: 'authorization_code',
     code,
     redirect_uri: redirectUri,
     client_id: cfg.clientId,
@@ -142,15 +152,17 @@ async function exchangeCode(provider, env, code, verifier, redirectUri) {
     code_verifier: verifier,
   });
   const res = await fetch(cfg.tokenUrl, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: body.toString(),
   });
   const data = await res.json().catch(() => ({}));
-  // TEMP-DEBUG-DISCORD: status + corpo (redigido) da troca de token.
-  console.warn(`[TEMP-DEBUG-DISCORD] token-exchange provider=${provider} status=${res.status} redirect_uri=${redirectUri} body=${JSON.stringify(debugSafeBody(data)).slice(0, 500)}`);
   if (!res.ok || !data.access_token) {
-    throw new ApiError("Não foi possível concluir o login social.", 502);
+    const oauthError = String(data?.error || '');
+    if (oauthError === 'invalid_client') throw new ApiError('oauth-invalid-client', 502);
+    if (oauthError === 'invalid_grant') throw new ApiError('oauth-invalid-grant', 502);
+    if (oauthError === 'redirect_uri_mismatch') throw new ApiError('oauth-redirect-mismatch', 502);
+    throw new ApiError('oauth-falhou', 502);
   }
   return data.access_token;
 }
@@ -161,9 +173,7 @@ async function fetchProfile(provider, accessToken) {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
   const data = await res.json().catch(() => ({}));
-  // TEMP-DEBUG-DISCORD: status + corpo (redigido) da busca do usuário.
-  console.warn(`[TEMP-DEBUG-DISCORD] userinfo provider=${provider} status=${res.status} body=${JSON.stringify(debugSafeBody(data)).slice(0, 500)}`);
-  if (!res.ok || !data) throw new ApiError("Não foi possível concluir o login social.", 502);
+  if (!res.ok || !data) throw new ApiError("N?o foi poss?vel concluir o login social.", 502);
 
   if (provider === "google") {
     const email = data.email && data.email_verified !== false
@@ -179,9 +189,12 @@ async function fetchProfile(provider, accessToken) {
   const avatar = data.avatar
     ? `https://cdn.discordapp.com/avatars/${data.id}/${data.avatar}.${String(data.avatar).startsWith("a_") ? "gif" : "png"}?size=128`
     : null;
+  const verified = data.verified === true || data.verified === "true" || data.verified === 1;
+  const email = data.email ? String(data.email).toLowerCase() : null;
   return {
     providerUid: String(data.id || ""),
-    email: data.email ? String(data.email).toLowerCase() : null,
+    email: verified ? email : null,
+    email_unverified: Boolean(email) && !verified,
     displayName: String(data.global_name || data.username || "Jogador(a)").slice(0, 40),
     avatarUrl: avatar,
   };
@@ -201,11 +214,22 @@ export async function handleOAuthCallback(context, provider) {
   const { request, env } = context;
   const db = env.DB;
   const clearOauth = clearSignedCookieHeader(request, OAUTH_COOKIE);
-  if (!db || !isConfigured(provider, env)) return entrarComErro("oauth-nao-configurado");
+  if (!db || !isConfigured(provider, env)) {
+    const res = entrarComErro("oauth-nao-configurado");
+    res.headers.append("Set-Cookie", clearOauth);
+    return res;
+  }
 
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
+  const oauthError = url.searchParams.get("error");
+  if (oauthError) {
+    const res = entrarComErro(oauthError === "access_denied" ? "oauth-cancelado" : "oauth-falhou");
+    res.headers.append("Set-Cookie", clearOauth);
+    return res;
+  }
+
   const signedCookie = parseCookies(request).get(OAUTH_COOKIE);
   const payload = signedCookie
     ? await verifyPayload(signedCookie, signingSecret(provider, env))
@@ -216,15 +240,23 @@ export async function handleOAuthCallback(context, provider) {
     res.headers.append("Set-Cookie", clearOauth);
     return res;
   }
+  const origin = normalizeOrigin(payload.origin);
+  if (!origin || !ALLOWED_ORIGINS.has(origin)) {
+    const res = entrarComErro("oauth-invalido");
+    res.headers.append("Set-Cookie", clearOauth);
+    return res;
+  }
 
   let profile;
   try {
     const accessToken = await exchangeCode(
-      provider, env, code, payload.verifier, redirectUriFor(request, env, provider),
+      provider, env, code, payload.verifier, redirectUriFor(request, env, provider, origin),
     );
     profile = await fetchProfile(provider, accessToken);
-  } catch {
-    const res = entrarComErro("oauth-falhou");
+  } catch (e) {
+    const code = e instanceof ApiError ? e.message : "oauth-falhou";
+    const mapped = ["oauth-invalid-client","oauth-invalid-grant","oauth-redirect-mismatch","oauth-falhou"].includes(code) ? code : "oauth-falhou";
+    const res = entrarComErro(mapped);
     res.headers.append("Set-Cookie", clearOauth);
     return res;
   }
@@ -272,7 +304,7 @@ export async function handleOAuthCallback(context, provider) {
         const headers = new Headers();
         headers.append("Set-Cookie", clearOauth);
         headers.append("Set-Cookie", signedCookieHeader(request, LINK_COOKIE, signed, 600));
-        headers.set("Location", "/entrar.html?vincular=1");
+        headers.set("Location", `${origin}/entrar.html?vincular=1`);
         return new Response(null, { status: 302, headers });
       }
       // Conta só de outro provedor social: bloqueia com mensagem clara.

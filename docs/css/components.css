@@ -109,3 +109,32 @@ canvas{border:1px solid var(--border);box-shadow:none}
   color: var(--muted);
   padding: 20px;
 }
+
+/* Streamers Parceiros */
+.streamers-layout{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start}
+@media (max-width:980px){.streamers-layout{grid-template-columns:1fr}}
+.streamers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.streamer-card{display:flex;flex-direction:column;gap:12px;padding:16px}
+.streamer-card-top{display:flex;gap:12px;align-items:center}
+.streamer-avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#1a1f2e;flex:0 0 52px}
+.streamer-name{font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.streamer-badge{font-size:10px;letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:rgba(255,70,70,.14);color:#ff7a7a;border:1px solid rgba(255,70,70,.28)}
+.streamer-sub{font-size:12px;opacity:.75;margin-top:2px}
+.streamer-info{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px}
+.streamer-platform{padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.06);font-weight:700;letter-spacing:.04em}
+.streamer-schedule{opacity:.8}
+.streamer-watch{align-self:flex-start;text-decoration:none}
+.streamer-my-wrap{margin-top:18px}
+.streamer-my-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.streamer-my-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04)}
+.streamer-status{font-size:12px;padding:4px 10px;border-radius:999px}
+.streamer-status.pending{background:rgba(255,196,0,.12);color:#ffd36a}
+.streamer-status.approved{background:rgba(60,200,120,.12);color:#7ee2a0}
+.streamer-status.rejected{background:rgba(255,90,90,.12);color:#ff9a9a}
+.adm-streamers-list{display:flex;flex-direction:column;gap:10px}
+.adm-streamer-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;background:rgba(255,255,255,.04);flex-wrap:wrap}
+.adm-streamer-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.adm-streamer-meta{font-size:12px;opacity:.8}
+.adm-streamer-link{font-size:12px;word-break:break-all}
+.adm-streamer-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.adm-streamer-prio{width:72px}

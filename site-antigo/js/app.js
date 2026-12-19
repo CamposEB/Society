@@ -1018,7 +1018,18 @@ if (savedSession) {
   }
   connect();
 } else {
-  $("login").style.display = "block";
+  fetch("/api/me", { credentials: "same-origin", headers: { Accept: "application/json" } })
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if (data && data.user) {
+        try { localStorage.setItem("society.session", "cookie"); } catch (e) {}
+        $("login").style.display = "block";
+        connect();
+      } else {
+        $("login").style.display = "block";
+      }
+    })
+    .catch(() => { $("login").style.display = "block"; });
 }
 
 function showCommunityMessage(scope, message, isError){

@@ -6,6 +6,10 @@ import { BUILD_SELECT, serializeBuild, getBuildRow } from "../../_lib/builds.js"
 import { serializeShopItem } from "../../_lib/profile.js";
 import { META_SELECT, serializeMetaEntry } from "../../_lib/meta.js";
 import { serializeTournament } from "../../_lib/tournaments.js";
+import { serializeStreamer } from "../../_lib/streamers.js";
+
+const STREAMER_SELECT = `SELECT sa.*, u.nick, u.display_name, u.avatar_url, u.avatar_r2_key, u.avatar_focal_x, u.avatar_focal_y, u.avatar_zoom
+  FROM streamer_applications sa JOIN users u ON u.id = sa.user_id`;
 
 export async function onRequestGet(context) {
   try {
@@ -47,6 +51,10 @@ export async function onRequestGet(context) {
       "SELECT * FROM shop_items ORDER BY sort_order ASC, name ASC LIMIT 200",
     ).all();
 
+    const { results: pendingStreamers } = await db.prepare(
+      `${STREAMER_SELECT} WHERE sa.status = 'pending' ORDER BY sa.created_at ASC LIMIT 100`
+    ).all();
+
     const { results: pendingMeta } = await db.prepare(
       `${META_SELECT} WHERE m.status = 'pending' ORDER BY m.created_at ASC LIMIT 50`,
     ).all();
@@ -75,6 +83,7 @@ export async function onRequestGet(context) {
         category: q.category ?? null,
         active: Number(q.active) === 1,
       })),
+      pending_streamers: (pendingStreamers || []).map((row) => serializeStreamer(row)),
       shop_items: (shopItems || []).map((row) => serializeShopItem(row)),
     });
   } catch (e) {

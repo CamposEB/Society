@@ -1,20 +1,23 @@
-// GET /api/users/:nick — perfil público completo + builds aprovadas.
-// Nunca expõe email nem saldo de moedas.
+// GET /api/users/:nick ? perfil p?blico completo + builds aprovadas.
+// Nunca exp?e email nem saldo de moedas.
 import { json, errorResponse, ApiError } from "../../_lib/respond.js";
 import { getSessionUser } from "../../_lib/session.js";
 import { requireDb, getUserByNick } from "../../_lib/db.js";
 import { BUILD_SELECT, serializeBuild, likedSetFor } from "../../_lib/builds.js";
 import { userStats, cosmeticsForUser, publicProfile } from "../../_lib/profile.js";
+import { isApprovedStreamer } from "../../_lib/streamers.js";
 
 export async function onRequestGet(context) {
   try {
     const db = requireDb(context.env);
     const nick = String(context.params.nick || "");
     const user = await getUserByNick(db, nick);
-    // Conta banida ou ainda sem nick definitivo não tem perfil público.
+    // Conta banida ou ainda sem nick definitivo n?o tem perfil p?blico.
     if (!user || user.status === "banned" || Number(user.needs_nick) === 1) {
-      throw new ApiError("Jogador não encontrado.", 404);
+      throw new ApiError("Jogador n?o encontrado.", 404);
     }
+
+    user.is_streamer = await isApprovedStreamer(db, user.id);
 
     const { results } = await db.prepare(
       `${BUILD_SELECT} WHERE b.author_id = ? AND b.status = 'approved' ORDER BY b.likes_count DESC, b.created_at DESC LIMIT 20`,

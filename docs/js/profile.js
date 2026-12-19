@@ -1732,12 +1732,12 @@
   }
   async function uploadImage(file, kind) {
     if (!file || !file.type.startsWith("image/")) throw new Error("Selecione um arquivo de imagem.");
-    const maxBytes = kind === "banner" ? MAX_BANNER_DATA_LENGTH : MAX_AVATAR_DATA_LENGTH;
+    const maxBytes = MAX_IMAGE_BYTES;
     if (file.size > maxBytes) throw new Error(`A imagem deve ter no máximo ${Math.round(maxBytes / 1024 / 1024)} MB.`);
     const formData = new FormData();
     formData.append("file", file);
     formData.append("type", kind);
-    const res = await fetch("/api/media/upload", { method: "POST", body: formData });
+    const res = await fetch("/api/media/upload", { method: "POST", credentials: "same-origin", body: formData });
     let data;
     try { data = await res.json(); } catch { throw new Error("Erro ao enviar a imagem."); }
     if (!res.ok) throw new Error(data.error || data.message || "Erro ao enviar a imagem.");

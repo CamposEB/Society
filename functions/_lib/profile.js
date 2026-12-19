@@ -120,6 +120,7 @@ export function publicProfile(user, stats, cosmetics, viewer = null) {
   const hideStats = !canSeeDetails ||
     (!isSelf && !isModOrAbove(viewer || {}) && Number(user.show_stats ?? 1) !== 1);
   const favorites = parseFavoriteHeroes(user);
+  const isStreamer = Number(user.is_streamer) === 1 || user.is_streamer === true;
   return {
     id: user.id,
     nick: user.nick,
@@ -135,6 +136,7 @@ export function publicProfile(user, stats, cosmetics, viewer = null) {
     banner_focal_y: canSeeDetails ? (user.banner_focal_y == null ? null : Number(user.banner_focal_y)) : null,
     banner_zoom: canSeeDetails ? (user.banner_zoom == null ? null : Number(user.banner_zoom)) : null,
     role: user.role,
+    is_streamer: isStreamer,
     rank: canSeeDetails ? (user.rank ?? null) : null,
     lane: canSeeDetails ? (user.lane ?? null) : null,
     main_hero: canSeeDetails ? (user.main_hero ?? null) : null,

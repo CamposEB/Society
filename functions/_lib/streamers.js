@@ -1,0 +1,93 @@
+import { ApiError } from "./respond.js";
+import { text, optionalText, validateLane } from "./validate.js";
+import { canonicalHeroName } from "./catalog.js";
+
+export const STREAMER_PLATFORMS = ["twitch", "youtube", "tiktok"];
+
+const HOSTS = {
+  twitch: ["twitch.tv", "m.twitch.tv"],
+  youtube: ["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"],
+  tiktok: ["tiktok.com", "www.tiktok.com", "m.tiktok.com"],
+};
+
+export function normalizeStreamerPlatform(value) {
+  const p = text(value, { field: "Plataforma", max: 20, required: true }).toLowerCase();
+  if (!STREAMER_PLATFORMS.includes(p)) throw new ApiError("Plataforma inv?lida. Use Twitch, YouTube ou TikTok.");
+  return p;
+}
+
+export function validateStreamerUrl(value, platform) {
+  const raw = text(value, { field: "Link do canal", max: 200, required: true });
+  let url;
+  try { url = new URL(raw); } catch { throw new ApiError("Link do canal inv?lido."); }
+  if (url.protocol !== "https:") throw new ApiError("O link do canal precisa come?ar com https://.");
+  const host = url.hostname.toLowerCase();
+  const allowed = HOSTS[platform] || [];
+  const ok = allowed.some((h) => host === h || host.endsWith("." + h));
+  if (!ok) throw new ApiError("O link precisa ser de um dom?nio v?lido da plataforma selecionada.");
+  return url.toString();
+}
+
+export function validateStreamerApplication(body) {
+  const platform = normalizeStreamerPlatform(body.platform);
+  const channel_name = text(body.channel_name, { field: "Nome do canal", max: 40, required: true });
+  const channel_url = validateStreamerUrl(body.channel_url, platform);
+  const lane = body.lane ? validateLane(body.lane) : null;
+  let main_hero = optionalText(body.main_hero, { field: "Her?i principal", max: 60 });
+  if (main_hero) {
+    const canonical = canonicalHeroName(main_hero);
+    if (!canonical) throw new ApiError("Her?i principal n?o encontrado no cat?logo do site.");
+    main_hero = canonical;
+  }
+  const schedule = optionalText(body.schedule, { field: "Hor?rios de live", max: 120 });
+  return { platform, channel_name, channel_url, lane, main_hero, schedule };
+}
+
+export function serializeStreamer(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    user_id: row.user_id,
+    nick: row.nick ?? null,
+    display_name: row.display_name ?? row.nick ?? null,
+    avatar_url: row.avatar_url ?? null,
+    avatar_r2_key: row.avatar_r2_key ?? null,
+    avatar_focal_x: row.avatar_focal_x == null ? null : Number(row.avatar_focal_x),
+    avatar_focal_y: row.avatar_focal_y == null ? null : Number(row.avatar_focal_y),
+    avatar_zoom: row.avatar_zoom == null ? null : Number(row.avatar_zoom),
+    platform: row.platform,
+    channel_name: row.channel_name,
+    channel_url: row.channel_url,
+    lane: row.lane ?? null,
+    main_hero: row.main_hero ?? null,
+    schedule: row.schedule ?? null,
+    status: row.status,
+    featured_priority: Number(row.featured_priority || 0),
+    note: row.note ?? null,
+    created_at: Number(row.created_at),
+    reviewed_at: row.reviewed_at == null ? null : Number(row.reviewed_at),
+    reviewed_by: row.reviewed_by ?? null,
+  };
+}
+
+export async function isApprovedStreamer(db, userId) {
+  if (!db || !userId) return false;
+  const row = await db.prepare(
+    "SELECT 1 AS ok FROM streamer_applications WHERE user_id = ? AND status = 'approved' LIMIT 1"
+  ).bind(userId).first();
+  return Boolean(row);
+}
+
+export async function attachStreamerFlags(db, users) {
+  const list = Array.isArray(users) ? users.filter(Boolean) : [];
+  if (!list.length) return list;
+  const ids = [...new Set(list.map((u) => u.id).filter(Boolean))];
+  if (!ids.length) return list;
+  const placeholders = ids.map(() => "?").join(",");
+  const { results } = await db.prepare(
+    `SELECT DISTINCT user_id FROM streamer_applications WHERE status = 'approved' AND user_id IN (${placeholders})`
+  ).bind(...ids).all();
+  const approved = new Set((results || []).map((r) => r.user_id));
+  for (const u of list) u.is_streamer = approved.has(u.id);
+  return list;
+}
