@@ -173,7 +173,7 @@ async function fetchProfile(provider, accessToken) {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || !data) throw new ApiError("N?o foi poss?vel concluir o login social.", 502);
+  if (!res.ok || !data) throw new ApiError("Não foi possível concluir o login social.", 502);
 
   if (provider === "google") {
     const email = data.email && data.email_verified !== false

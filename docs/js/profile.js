@@ -1781,6 +1781,18 @@
 
     wrap.dataset.kind = kind;
     if (kindLabel) kindLabel.textContent = kind === 'banner' ? 'Capa do perfil' : 'Foto de perfil';
+    // Handlers ANTES do src: imagem em cache pode disparar load na mesma tarefa.
+    img.onload = () => {
+      cropImgW = img.naturalWidth || img.clientWidth;
+      cropImgH = img.naturalHeight || img.clientHeight;
+      const r = wrap.getBoundingClientRect();
+      cropWrapW = r.width;
+      cropWrapH = r.height;
+      setCropTransform();
+    };
+    img.onerror = () => {
+      showImageError("Não foi possível carregar a imagem enviada. Tente enviar outra.");
+    };
     img.src = cropUrl;
     img.style.transition = 'none';
     setCropTransform();
@@ -1791,15 +1803,6 @@
     dlg.showModal();
     cropActive = true;
     mountCropEditor();
-
-    img.onload = () => {
-      cropImgW = img.naturalWidth || img.clientWidth;
-      cropImgH = img.naturalHeight || img.clientHeight;
-      const r = wrap.getBoundingClientRect();
-      cropWrapW = r.width;
-      cropWrapH = r.height;
-      setCropTransform();
-    };
   }
 
   function mountCropEditor() {

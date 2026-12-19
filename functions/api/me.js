@@ -7,7 +7,7 @@ export async function onRequestGet(context) {
   try {
     const db = requireDb(context.env);
     const session = await getSessionUser(db, context.request);
-    if (!session) return fail("Voc? precisa entrar para continuar.", 401);
+    if (!session) return fail("Você precisa entrar para continuar.", 401);
     const user = { ...session.user, is_streamer: await isApprovedStreamer(db, session.user.id) };
     return json({ user: publicUser(user) });
   } catch (e) {

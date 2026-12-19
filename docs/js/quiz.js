@@ -48,9 +48,9 @@
     mounted = true;
     document.querySelectorAll("[data-quiz-tab]").forEach(button =>
       button.addEventListener("click", () => switchTab(button.dataset.quizTab)));
-    $("quizPracticeNext").addEventListener("click", requestPractice);
-    $("quizRankRefresh").addEventListener("click", requestRanking);
-    $("quizSignup").addEventListener("click", () => {
+    $("quizPracticeNext")?.addEventListener("click", requestPractice);
+    $("quizRankRefresh")?.addEventListener("click", requestRanking);
+    $("quizSignup")?.addEventListener("click", () => {
       const banner = $("guestSignup");
       if (banner) banner.click();
     });
@@ -160,8 +160,9 @@
   }
 
   function requestRanking() {
-    $("quizRankMe").textContent = "Carregando ranking...";
-    if (!send({ t: "quiz_ranking" })) $("quizRankMe").textContent = "Sem conexão com o servidor.";
+    const mine = $("quizRankMe");
+    if (mine) mine.textContent = "Carregando ranking...";
+    if (!send({ t: "quiz_ranking" })) { if (mine) mine.textContent = "Sem conexão com o servidor."; }
   }
 
   /* ───────── desenho ───────── */
@@ -176,37 +177,46 @@
 
   function renderStreak() {
     const n = S ? (S.streak || 0) : 0;
-    $("quizStreakNum").textContent = String(n);
-    $("quizStreakLabel").textContent = plural(n, "dia seguido", "dias seguidos");
-    $("quizStreak").classList.toggle("is-on", n > 0);
+    const num = $("quizStreakNum"), label = $("quizStreakLabel"), streak = $("quizStreak"), hintEl = $("quizStreakHint");
+    if (num) num.textContent = String(n);
+    if (label) label.textContent = plural(n, "dia seguido", "dias seguidos");
+    if (streak) streak.classList.toggle("is-on", n > 0);
     let hint = "";
     if (S && !guest) {
       if (!S.done && n > 0) {
         hint = "Responda hoje para manter a sequência.";
       }
     }
-    $("quizStreakHint").textContent = hint;
+    if (hintEl) hintEl.textContent = hint;
   }
 
   function renderStats() {
-    $("quizStats").hidden = guest || !S;
+    const stats = $("quizStats");
+    if (stats) stats.hidden = guest || !S;
     if (!S) return;
-    $("quizStatAnswered").textContent = String(S.answered || 0);
-    $("quizStatHits").textContent = String(S.hits || 0);
-    $("quizStatAccuracy").textContent = S.accuracy == null ? "—" : S.accuracy + "%";
-    $("quizStatBest").textContent = String(S.best_streak || 0);
+    const setText = (id, value) => { const node = $(id); if (node) node.textContent = value; };
+    setText("quizStatAnswered", String(S.answered || 0));
+    setText("quizStatHits", String(S.hits || 0));
+    setText("quizStatAccuracy", S.accuracy == null ? "—" : S.accuracy + "%");
+    setText("quizStatBest", String(S.best_streak || 0));
+    // Painel "Meu Progresso" (view atual): mesmos dados do estado do quiz.
+    setText("statStreak", String(S.streak || 0));
+    setText("statBest", String(S.best_streak || 0));
+    setText("statHits", String(S.hits || 0));
+    setText("statPracticed", String(practice.total || 0));
   }
 
   function renderDaily(pendingIndex) {
     const options = $("qOpts"), message = $("qMsg");
+    const qText = $("qText"), reward = $("quizReward");
     if (!S) {
-      $("qText").textContent = "Carregando quiz...";
-      options.textContent = "";
+      if (qText) qText.textContent = "Carregando quiz...";
+      if (options) options.textContent = "";
       return;
     }
-    $("qText").textContent = S.q;
-    $("quizReward").textContent = "Treino · sem moedas";
-    options.textContent = "";
+    if (qText) qText.textContent = S.q;
+    if (reward) reward.textContent = "Treino · sem moedas";
+    if (options) options.textContent = "";
 
     var optionsArr = S.o || [];
     if (!Array.isArray(optionsArr)) optionsArr = [];
@@ -225,51 +235,57 @@
         if (fresh) button.classList.add("is-fresh");
       }
       button.addEventListener("click", () => answerDaily(index));
-      options.append(button);
+      if (options) options.append(button);
     });
 
-    message.className = "quiz-msg";
-    if (guest) {
-      message.textContent = "Faça login para responder o quiz do dia.";
-    } else if (stale) {
-      message.textContent = "Atualizando...";
-    } else if (S.done && S.was_correct === true) {
-      const gained = "Você acertou o quiz de hoje. Sem moedas — o quiz é treino.";
-      message.textContent = gained;
-      message.classList.add("is-ok");
-    } else if (S.done && S.was_correct === false) {
-      message.textContent = "Errou. A resposta certa está em verde.";
-      message.classList.add("is-bad");
-    } else if (S.done) {
-      message.textContent = "Você já respondeu hoje.";
-    } else {
-      message.textContent = "Uma tentativa por dia. Sem moedas — o quiz é treino.";
+    if (message) {
+      message.className = "quiz-msg";
+      if (guest) {
+        message.textContent = "Faça login para responder o quiz do dia.";
+      } else if (stale) {
+        message.textContent = "Atualizando...";
+      } else if (S.done && S.was_correct === true) {
+        const gained = "Você acertou o quiz de hoje. Sem moedas — o quiz é treino.";
+        message.textContent = gained;
+        message.classList.add("is-ok");
+      } else if (S.done && S.was_correct === false) {
+        message.textContent = "Errou. A resposta certa está em verde.";
+        message.classList.add("is-bad");
+      } else if (S.done) {
+        message.textContent = "Você já respondeu hoje.";
+      } else {
+        message.textContent = "Uma tentativa por dia. Sem moedas — o quiz é treino.";
+      }
     }
 
     const explain = $("quizExplain");
-    explain.hidden = !(S.done && S.explain);
-    explain.textContent = S.explain || "";
-    $("quizNext").hidden = !S.done || guest;
-    if (S.done) $("quizCountdown").textContent = clock(remaining());
-    $("quizGuestCta").hidden = !guest;
+    if (explain) {
+      explain.hidden = !(S.done && S.explain);
+      explain.textContent = S.explain || "";
+    }
+    const next = $("quizNext");
+    if (next) next.hidden = !S.done || guest;
+    if (S.done) { const countdown = $("quizCountdown"); if (countdown) countdown.textContent = clock(remaining()); }
+    const guestCta = $("quizGuestCta");
+    if (guestCta) guestCta.hidden = !guest;
     fresh = false;
   }
 
   function renderPractice() {
     const q = practice.q, result = practice.result;
     const options = $("quizPracticeOpts"), message = $("quizPracticeMsg"), explain = $("quizPracticeExplain");
-    $("quizPracticeScore").textContent = practice.right + " de " + practice.total;
-    options.textContent = "";
-    message.className = "quiz-msg";
-    message.textContent = "";
-    explain.hidden = true;
+    const score = $("quizPracticeScore"), practiceText = $("quizPracticeText"), practiceNext = $("quizPracticeNext");
+    if (score) score.textContent = practice.right + " de " + practice.total;
+    if (options) options.textContent = "";
+    if (message) { message.className = "quiz-msg"; message.textContent = ""; }
+    if (explain) explain.hidden = true;
 
     if (!q) {
-      $("quizPracticeText").textContent = "Toque em “Nova pergunta” para treinar.";
-      $("quizPracticeNext").textContent = "Nova pergunta";
+      if (practiceText) practiceText.textContent = "Toque em “Nova pergunta” para treinar.";
+      if (practiceNext) practiceNext.textContent = "Nova pergunta";
       return;
     }
-    $("quizPracticeText").textContent = q.q;
+    if (practiceText) practiceText.textContent = q.q;
     q.o.forEach((label, index) => {
       const button = el("button", null, "quiz-opt");
       button.type = "button";
@@ -292,25 +308,27 @@
           renderPractice();
         }
       });
-      options.append(button);
+      if (options) options.append(button);
     });
     if (result) {
-      message.textContent = result.ok ? "Acertou!" : "Errou. A resposta certa está em verde.";
-      message.classList.add(result.ok ? "is-ok" : "is-bad");
-      explain.hidden = !result.explain;
-      explain.textContent = result.explain;
-      $("quizPracticeNext").textContent = "Próxima pergunta";
+      if (message) {
+        message.textContent = result.ok ? "Acertou!" : "Errou. A resposta certa está em verde.";
+        message.classList.add(result.ok ? "is-ok" : "is-bad");
+      }
+      if (explain) { explain.hidden = !result.explain; explain.textContent = result.explain; }
+      if (practiceNext) practiceNext.textContent = "Próxima pergunta";
     } else {
-      $("quizPracticeNext").textContent = "Pular pergunta";
+      if (practiceNext) practiceNext.textContent = "Pular pergunta";
     }
     fresh = false;
   }
 
   function renderRanking() {
     const list = $("quizRankList"), mine = $("quizRankMe");
-    list.textContent = "";
+    if (!list && !mine) return;
+    if (list) list.textContent = "";
     if (!ranking) return;
-    if (!ranking.list.length) {
+    if (list && !ranking.list.length) {
       list.append(el("li", "Ninguém respondeu ainda. Seja a primeira pessoa do ranking.", "quiz-rank-empty"));
     }
     ranking.list.forEach(entry => {
@@ -331,15 +349,17 @@
         el("span", entry.hits + plural(entry.hits, " acerto", " acertos"), "quiz-rank-hits"),
         el("span", entry.accuracy + "%", "quiz-rank-acc")
       );
-      list.append(item);
+      if (list) list.append(item);
     });
-    if (ranking.me) {
-      mine.textContent = "Você está em " + ranking.me.pos + "º lugar entre " + ranking.players +
-        plural(ranking.players, " jogador", " jogadores") + ", com " + ranking.me.hits + plural(ranking.me.hits, " acerto.", " acertos.");
-    } else {
-      mine.textContent = guest
-        ? "Crie uma conta para entrar no ranking."
-        : "Responda o quiz do dia para aparecer no ranking.";
+    if (mine) {
+      if (ranking.me) {
+        mine.textContent = "Você está em " + ranking.me.pos + "º lugar entre " + ranking.players +
+          plural(ranking.players, " jogador", " jogadores") + ", com " + ranking.me.hits + plural(ranking.me.hits, " acerto.", " acertos.");
+      } else {
+        mine.textContent = guest
+          ? "Crie uma conta para entrar no ranking."
+          : "Responda o quiz do dia para aparecer no ranking.";
+      }
     }
   }
 

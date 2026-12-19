@@ -12,19 +12,19 @@ const HOSTS = {
 
 export function normalizeStreamerPlatform(value) {
   const p = text(value, { field: "Plataforma", max: 20, required: true }).toLowerCase();
-  if (!STREAMER_PLATFORMS.includes(p)) throw new ApiError("Plataforma inv?lida. Use Twitch, YouTube ou TikTok.");
+  if (!STREAMER_PLATFORMS.includes(p)) throw new ApiError("Plataforma inválida. Use Twitch, YouTube ou TikTok.");
   return p;
 }
 
 export function validateStreamerUrl(value, platform) {
   const raw = text(value, { field: "Link do canal", max: 200, required: true });
   let url;
-  try { url = new URL(raw); } catch { throw new ApiError("Link do canal inv?lido."); }
-  if (url.protocol !== "https:") throw new ApiError("O link do canal precisa come?ar com https://.");
+  try { url = new URL(raw); } catch { throw new ApiError("Link do canal inválido."); }
+  if (url.protocol !== "https:") throw new ApiError("O link do canal precisa começar com https://.");
   const host = url.hostname.toLowerCase();
   const allowed = HOSTS[platform] || [];
   const ok = allowed.some((h) => host === h || host.endsWith("." + h));
-  if (!ok) throw new ApiError("O link precisa ser de um dom?nio v?lido da plataforma selecionada.");
+  if (!ok) throw new ApiError("O link precisa ser de um domínio válido da plataforma selecionada.");
   return url.toString();
 }
 
@@ -33,13 +33,13 @@ export function validateStreamerApplication(body) {
   const channel_name = text(body.channel_name, { field: "Nome do canal", max: 40, required: true });
   const channel_url = validateStreamerUrl(body.channel_url, platform);
   const lane = body.lane ? validateLane(body.lane) : null;
-  let main_hero = optionalText(body.main_hero, { field: "Her?i principal", max: 60 });
+  let main_hero = optionalText(body.main_hero, { field: "Herói principal", max: 60 });
   if (main_hero) {
     const canonical = canonicalHeroName(main_hero);
-    if (!canonical) throw new ApiError("Her?i principal n?o encontrado no cat?logo do site.");
+    if (!canonical) throw new ApiError("Herói principal não encontrado no catálogo do site.");
     main_hero = canonical;
   }
-  const schedule = optionalText(body.schedule, { field: "Hor?rios de live", max: 120 });
+  const schedule = optionalText(body.schedule, { field: "Horários de live", max: 120 });
   return { platform, channel_name, channel_url, lane, main_hero, schedule };
 }
 

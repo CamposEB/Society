@@ -257,7 +257,8 @@
     var box = $('heroBanner');
     if (!box) return;
     box.replaceChildren();
-    $('heroCrumb').textContent = cur.name;
+    var crumb = $('heroCrumb');
+    if (crumb) crumb.textContent = cur.name;
     var info = HC.find(cur.name);
     var meta = heroMeta();
     var builds = cur.builds;
@@ -332,6 +333,7 @@
 
   function renderTabs() {
     var tabs = $('heroTabs');
+    if (!tabs) return;
     cur.tab = resolveTab();
     tabs.replaceChildren();
     sortedTabs().forEach(function (t) {
@@ -608,6 +610,7 @@
 
   function renderPanel() {
     var panel = $('heroPanel');
+    if (!panel) return;
     panel.replaceChildren();
     var t = TABS.filter(function (x) { return x.id === cur.tab; })[0] || sortedTabs()[0];
     if (!t) return;
@@ -681,7 +684,8 @@
   }
 
   function initPage() {
-    $('heroBack').addEventListener('click', function () { S().tab(lastTab || 'heroes'); });
+    var back = $('heroBack');
+    if (back) back.addEventListener('click', function () { S().tab(lastTab || 'heroes'); });
     window.addEventListener('society:hero-builds', function (ev) {
       var m = ev.detail || {};
       if (m.request_id !== cur.requestId) return;
@@ -698,6 +702,10 @@
   function init() {
     if (init.done) return;
     init.done = true;
+
+    // Publica a API de abertura ANTES de qualquer wiring: se initList/initPage
+    // falharem por um elemento ausente, cliques em heróis continuam abrindo.
+    window.SocietyHero = { open: openHero };
 
     document.addEventListener('click', function (e) {
       var go = e.target.closest && e.target.closest('[data-hh-go]');

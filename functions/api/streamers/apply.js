@@ -30,7 +30,7 @@ export async function onRequestPost(context) {
     const existing = await db.prepare(
       "SELECT id FROM streamer_applications WHERE user_id = ? AND status = 'pending' LIMIT 1"
     ).bind(user.id).first();
-    if (existing) throw new ApiError("Voc? j? tem uma solicita??o pendente. Aguarde a an?lise da modera??o.", 409);
+    if (existing) throw new ApiError("Você já tem uma solicitação pendente. Aguarde a análise da moderação.", 409);
     const id = uuid();
     const now = nowSec();
     await db.prepare(

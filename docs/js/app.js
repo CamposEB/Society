@@ -62,7 +62,7 @@ async function loadStreamers(){
       if (s.nick) bits.push('@' + s.nick);
       if (s.lane) bits.push(s.lane);
       if (s.main_hero) bits.push('Main: ' + s.main_hero);
-      sub.textContent = bits.join(' ? ');
+      sub.textContent = bits.join(' · ');
       meta.append(name, sub);
       top.append(av, meta);
 
@@ -70,7 +70,7 @@ async function loadStreamers(){
       const plat = document.createElement('span'); plat.className = 'streamer-platform';
       plat.textContent = (s.platform || '').toUpperCase();
       const sched = document.createElement('span'); sched.className = 'streamer-schedule';
-      sched.textContent = s.schedule || 'Hor?rio n?o informado';
+      sched.textContent = s.schedule || 'Horário não informado';
       info.append(plat, sched);
 
       const btn = document.createElement('a');
@@ -84,7 +84,7 @@ async function loadStreamers(){
       list.append(card);
     });
   } catch (e) {
-    list.innerHTML = '<p class="form-msg is-error">N?o foi poss?vel carregar os streamers.</p>';
+    list.innerHTML = '<p class="form-msg is-error">Não foi possível carregar os streamers.</p>';
     if (empty) empty.hidden = true;
   }
 }
@@ -110,7 +110,7 @@ async function loadMyStreamerApplications(){
       const left = document.createElement('div');
       const name = document.createElement('b'); name.textContent = a.channel_name || a.channel_url;
       const meta = document.createElement('div'); meta.className = 'streamer-sub';
-      meta.textContent = (a.platform||'').toUpperCase() + (a.schedule ? ' ? ' + a.schedule : '');
+      meta.textContent = (a.platform||'').toUpperCase() + (a.schedule ? ' · ' + a.schedule : '');
       left.append(name, meta);
       const st = document.createElement('span');
       const map = { pending:['Pendente','pending'], approved:['Aprovado','approved'], rejected:['Recusado','rejected'] };
@@ -122,9 +122,9 @@ async function loadMyStreamerApplications(){
     // block duplicate pending
     const hasPending = items.some(a => a.status === 'pending');
     const btn = document.getElementById("streamerApplyBtn");
-    if (btn) { btn.disabled = hasPending; btn.textContent = hasPending ? 'Aguardando an?lise' : 'Enviar solicita??o'; }
+    if (btn) { btn.disabled = hasPending; btn.textContent = hasPending ? 'Aguardando análise' : 'Enviar solicitação'; }
   } catch (e) {
-    if (list) list.innerHTML = '<p class="form-msg is-error">N?o foi poss?vel carregar suas solicita??es.</p>';
+    if (list) list.innerHTML = '<p class="form-msg is-error">Não foi possível carregar suas solicitações.</p>';
   }
 }
 
@@ -150,13 +150,13 @@ async function submitStreamerApplication(ev){
     });
     const data = await r.json().catch(()=> ({}));
     if (!r.ok) throw new Error(data.error || 'Erro ao enviar.');
-    if (msg) { msg.textContent = 'Solicita??o enviada! Ela ficar? p?blica s? ap?s aprova??o da modera??o.'; msg.classList.add('is-ok'); }
+    if (msg) { msg.textContent = 'Solicitação enviada! Ela ficará pública só após aprovação da moderação.'; msg.classList.add('is-ok'); }
     const form = document.getElementById("streamerApplyForm"); if (form) form.reset();
     await loadMyStreamerApplications();
   } catch (e) {
     if (msg) { msg.textContent = e.message || 'Erro ao enviar.'; msg.classList.add('is-error'); }
   } finally {
-    const btn2 = document.getElementById("streamerApplyBtn"); if (btn2 && btn2.textContent === 'Enviando...') { btn2.disabled = false; btn2.textContent = 'Enviar solicita??o'; }
+    const btn2 = document.getElementById("streamerApplyBtn"); if (btn2 && btn2.textContent === 'Enviando...') { btn2.disabled = false; btn2.textContent = 'Enviar solicitação'; }
   }
 }
 
@@ -2630,10 +2630,10 @@ function renderPendingStreamers(items){
     const row = document.createElement('div'); row.className = 'adm-streamer-row';
     const info = document.createElement('div'); info.className = 'adm-streamer-info';
     const title = document.createElement('b');
-    title.textContent = (a.display_name || a.nick || 'Usu?rio') + ' (@' + (a.nick||'?') + ')';
+    title.textContent = (a.display_name || a.nick || 'Usuário') + ' (@' + (a.nick||'?') + ')';
     const meta = document.createElement('div'); meta.className = 'adm-streamer-meta';
     const bits = [(a.platform||'').toUpperCase(), a.channel_name, a.lane || null, a.main_hero ? ('Main: '+a.main_hero) : null, a.schedule || null].filter(Boolean);
-    meta.textContent = bits.join(' ? ');
+    meta.textContent = bits.join(' · ');
     const link = document.createElement('a'); link.href = a.channel_url; link.target='_blank'; link.rel='noopener noreferrer nofollow'; link.textContent = a.channel_url; link.className='adm-streamer-link';
     info.append(title, meta, link);
 
@@ -3077,6 +3077,7 @@ function openLfgForm(editing){
 }
 function closeLfgForm(){ $("lfgFormDialog").close(); }
 function updateLfgForm(){
+  if (!$("lfgAvailability")) return;
   const availability = $("lfgAvailability").value;
   $("lfgHourField").hidden = availability !== "Horário específico";
   $("lfgHour").required = availability === "Horário específico";
@@ -3204,6 +3205,7 @@ function fillLfgProfile(message){
 }
 function setOwnLfgSection(player){
   const section = $("lfgOwnSection");
+  if (!section) return;
   if (!player) { section.hidden = true; section.replaceChildren(); return; }
   section.hidden = false;
   const details = lfgDetails(player);
@@ -3239,6 +3241,7 @@ function rankTier(value){
 }
 function renderRecommendations(){
   const box = $("lfgRecommended");
+  if (!box) return;
   box.textContent = "";
   const own = LFG.find(player => player.nick === SELF);
   const myRank = rankTier((own && own.rank) || PROFILE.rank);
@@ -3272,6 +3275,7 @@ function renderRecommendations(){
 const ago = ts => { const m = Math.floor((Date.now() / 1000 - ts) / 60); return m < 1 ? "agora" : m < 60 ? m + " min" : Math.floor(m / 60) + " h"; };
 function renderLfg(){
   const box = $("lfgList");
+  if (!box) return;
   box.textContent = "";
   $("lfgLoading").hidden = LFG_LOADED;
   if (!LFG_LOADED) return;
@@ -3338,9 +3342,11 @@ function renderLfg(){
     box.append(card);
   });
 }
-$("lfgAvailability").onchange = updateLfgForm;
-$("lfgSearch").oninput = renderLfg;
-["fRank", "fMode", "fAvailability"].forEach(id => { $(id).onchange = renderLfg; });
+/* LFG saiu da Fase 2: os elementos podem não existir; guardar tudo para
+   não abortar o initializeApp (o router de heróis é registrado depois). */
+if ($("lfgAvailability")) $("lfgAvailability").onchange = updateLfgForm;
+if ($("lfgSearch")) $("lfgSearch").oninput = renderLfg;
+["fRank", "fMode", "fAvailability"].forEach(id => { const elx = $(id); if (elx) elx.onchange = renderLfg; });
 setInterval(() => {
   if (SELF && $("lfgOwnSection") && !$("lfgOwnSection").hidden) {
     setOwnLfgSection(LFG.find(player => player.nick === SELF));

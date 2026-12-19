@@ -199,14 +199,14 @@ export async function onRequestPost(context) {
         result = { ...result, target_type: "meta", target_id: entry.id, status: entry.status };
       }
     } else if (["approve_streamer", "reject_streamer"].includes(action)) {
-      if (targetType !== "streamer") throw new ApiError("Esta a??o vale para streamers (target_type = streamer).");
+      if (targetType !== "streamer") throw new ApiError("Esta ação vale para streamers (target_type = streamer).");
       const app = await db.prepare("SELECT * FROM streamer_applications WHERE id = ?").bind(targetId).first();
-      if (!app) throw new ApiError("Solicita??o de streamer n?o encontrada.", 404);
+      if (!app) throw new ApiError("Solicitação de streamer não encontrada.", 404);
       const status = action === "approve_streamer" ? "approved" : "rejected";
       let featuredPriority = Number(app.featured_priority || 0);
       if (action === "approve_streamer" && body.featured_priority !== undefined && body.featured_priority !== null && body.featured_priority !== "") {
         const p = Number(body.featured_priority);
-        if (!Number.isInteger(p) || p < 0 || p > 999) throw new ApiError("Prioridade de destaque inv?lida (0 a 999).");
+        if (!Number.isInteger(p) || p < 0 || p > 999) throw new ApiError("Prioridade de destaque inválida (0 a 999).");
         featuredPriority = p;
       }
       if (action === "reject_streamer") featuredPriority = 0;

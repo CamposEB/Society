@@ -157,6 +157,11 @@ export function isModOrAbove(user) {
   return ["mod", "admin", "dev"].includes(user.role);
 }
 
+// URL de leitura de uma imagem do R2 (chave com barras vai %2F-encoded).
+export function mediaUrlForKey(key) {
+  return key ? `/api/media/${encodeURIComponent(key)}` : null;
+}
+
 // Visão pública/segura do usuário (nunca inclui password_hash).
 export function publicUser(user) {
   if (!user) return null;
@@ -166,7 +171,7 @@ export function publicUser(user) {
     nick: user.nick,
     display_name: user.display_name,
     email: user.email ?? null,
-    avatar_url: user.avatar_url ?? null,
+    avatar_url: user.avatar_url || mediaUrlForKey(user.avatar_r2_key),
     role: user.role,
     is_streamer: Number(user.is_streamer) === 1 || user.is_streamer === true,
     rank: user.rank ?? null,
@@ -183,7 +188,7 @@ export function publicUser(user) {
     profile_theme: user.profile_theme ?? null,
     profile_accent: user.profile_accent ?? null,
     profile_title: user.profile_title ?? null,
-    banner_url: user.banner_url ?? null,
+    banner_url: user.banner_url || mediaUrlForKey(user.banner_r2_key),
     avatar_r2_key: user.avatar_r2_key ?? null,
     banner_r2_key: user.banner_r2_key ?? null,
     avatar_focal_x: user.avatar_focal_x == null ? null : Number(user.avatar_focal_x),

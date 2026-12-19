@@ -6,7 +6,10 @@ export async function onRequestGet(context) {
     return new Response("Storage de imagens não configurado.", { status: 503 });
   }
 
-  const key = context.params.key;
+  // A chave tem barras (uploads/<id>/<tipo>/<uuid>.ext) e chega %2F na URL;
+  // o runtime mantém o encoding no parâmetro, então decodifica de volta.
+  let key = context.params.key || "";
+  try { key = decodeURIComponent(key); } catch { /* mantém a chave original */ }
   if (!key) {
     return new Response("Chave não informada.", { status: 400 });
   }

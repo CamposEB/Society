@@ -1,7 +1,7 @@
 // Estatísticas públicas do perfil e cosméticos equipados, calculados do banco.
 import { effectiveStatus } from "./db.js";
 import { parseFavoriteHeroes } from "./validate.js";
-import { isModOrAbove } from "./session.js";
+import { isModOrAbove, mediaUrlForKey } from "./session.js";
 
 export const COSMETIC_SLOTS = ["frame", "banner", "title", "badge"];
 export const GAME_SLOTS = ["membership", "pass", "skin", "diamonds"];
@@ -125,8 +125,8 @@ export function publicProfile(user, stats, cosmetics, viewer = null) {
     id: user.id,
     nick: user.nick,
     display_name: user.display_name,
-    avatar_url: user.avatar_url ?? null,
-    banner_url: canSeeDetails ? (user.banner_url ?? null) : null,
+    avatar_url: user.avatar_url || mediaUrlForKey(user.avatar_r2_key),
+    banner_url: canSeeDetails ? (user.banner_url || mediaUrlForKey(user.banner_r2_key)) : null,
     avatar_r2_key: user.avatar_r2_key ?? null,
     banner_r2_key: canSeeDetails ? (user.banner_r2_key ?? null) : null,
     avatar_focal_x: user.avatar_focal_x == null ? null : Number(user.avatar_focal_x),
