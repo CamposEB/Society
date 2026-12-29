@@ -38,11 +38,15 @@
   }
 
   function hero(name) { return data && data.heroes ? data.heroes[HC.norm(name)] || null : null; }
-  function priceOf(file) { return data && data.prices[file] ? data.prices[file].g : null; }
+  function priceOf(file) {
+    // Community builds must remain renderable when optional reference data is
+    // unavailable (for example when /data/hero-extra.json is not deployed).
+    return data && data.prices && data.prices[file] ? data.prices[file].g : null;
+  }
 
   function itemName(file) {
     var pt = window.Society && window.Society.itemName ? window.Society.itemName(file) : null;
-    return pt || (data && data.prices[file] ? data.prices[file].n : file);
+    return pt || (data && data.prices && data.prices[file] ? data.prices[file].n : file);
   }
 
   // custo de uma build de referência: usa a 1ª opção de cada slot

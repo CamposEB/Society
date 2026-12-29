@@ -59,6 +59,12 @@
       })
       .then(function (d) {
         _all = d.heroes || [];
+        var age = $('hcDataAge');
+        if (age && d.hero_stats_updated) {
+          var date = new Date(d.hero_stats_updated + 'T00:00:00Z');
+          var label = isNaN(date.getTime()) ? d.hero_stats_updated : String(date.getUTCDate()).padStart(2, '0') + '/' + String(date.getUTCMonth() + 1).padStart(2, '0') + '/' + date.getUTCFullYear();
+          age.textContent = 'Dados oficiais de stats e habilidades: ' + label + '. Dori: patch 2.2.38.';
+        }
         return _all;
       });
   }

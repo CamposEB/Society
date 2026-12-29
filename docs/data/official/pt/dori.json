@@ -1,0 +1,24 @@
+{
+  "skills": {
+    "dori-passive": {
+      "description": "O dano das habilidades de Dori marca os alvos por 4,5 s. Acertar um alvo marcado com outra habilidade detona a marca, causando 215 (+15 por nível de herói) (+110% do Poder Mágico Total) de Dano Mágico extra. Cada conjuração concede 30% de Velocidade de Movimento por 1 s."
+    },
+    "dori-skill-1": {
+      "description": "Dori recebe um escudo de 300 (+150% do Poder Mágico Total) por 3 s, empurra inimigos próximos e causa 250 (+80% do Poder Mágico Total) de Dano Mágico."
+    },
+    "dori-skill-2": {
+      "description": "Após um breve atraso, Dori causa 300 (+120% do Poder Mágico Total) de Dano Mágico em um anel ao redor e reduz a Velocidade de Movimento dos inimigos em 15% por 1,5 s."
+    },
+    "dori-skill-3": {
+      "description": "Após um breve atraso, Dori causa 360 (+150% do Poder Mágico Total) de Dano Mágico em uma grande área circular e atordoa os inimigos por 1 s."
+    }
+  },
+  "counters": {},
+  "lore": {
+    "short": "Shepherd of Smiles",
+    "long": null,
+    "full": [
+      "Dori foi um Espírito da Natureza que nasceu com o dom de acalmar o coração dos outros. Certa vez, ela acreditou que as orações do Monastério da Luz poderiam aliviar o sofrimento das pessoas, mas depois de se juntar inesperadamente à trupe das Maravilhas Excêntricas, ela descobriu que a alegria poderia fazer as pessoas sorrirem novamente de uma forma que palavras elevadas nunca poderiam. Agora, com seu estandarte mágico, “Waggy”, em mãos, ela atua como a feliz gerente de palco e protetora da trupe. Tímida por natureza, suas orelhas sempre tremiam quando ela estava nervosa. Mas sempre que alguém tentava atrapalhar a apresentação, Dori era sempre a primeira a levantar sua bandeira e ficar na frente e no centro. Com o incentivo caloroso de Cici e do resto de sua nova família, Dori finalmente encontrou o que queria proteger: os sorrisos brilhantes no rosto de todos."
+    ]
+  }
+}
