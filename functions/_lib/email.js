@@ -25,6 +25,12 @@ export function appOrigin(request, env) {
 // Sem Resend configurado: em ambiente local, loga o link no console do dev;
 // em produção, apenas registra um erro genérico (sem token/link).
 export async function sendPasswordResetEmail(env, { to, name, resetUrl }) {
+  // Test-only capture. The flag exists only in scripts/test-local.mjs and is
+  // also restricted to a local origin, so production never logs reset tokens.
+  if (String(env?.SOCIETY_TEST_MODE || '') === '1' && isLocalOrigin(appOrigin(null, env))) {
+    console.log(`[test-local] reset URL: ${resetUrl}`);
+    return { sent: false, devLogged: true };
+  }
   const apiKey = String(env?.RESEND_API_KEY || "").trim();
   const from = String(env?.EMAIL_FROM || "").trim();
 

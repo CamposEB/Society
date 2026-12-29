@@ -173,7 +173,9 @@ async function fetchProfile(provider, accessToken) {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || !data) throw new ApiError("Não foi possível concluir o login social.", 502);
+  if (!res.ok || !data) {
+    throw new ApiError("Não foi possível concluir o login social.", 502);
+  }
 
   if (provider === "google") {
     const email = data.email && data.email_verified !== false
@@ -266,6 +268,9 @@ export async function handleOAuthCallback(context, provider) {
     return res;
   }
 
+  // A partir daqui é tudo banco/sessão: qualquer falha inesperada (D1,
+  // constraint) vira redirect amigável em vez de 500 cru do Pages.
+  try {
   const identity = await db.prepare(
     "SELECT * FROM auth_identities WHERE provider = ? AND provider_uid = ?",
   ).bind(provider, profile.providerUid).first();
@@ -329,6 +334,11 @@ export async function handleOAuthCallback(context, provider) {
   ]);
   const user = await getUserById(db, userId);
   return finishLogin(context, user, [clearOauth]);
+  } catch (e) {
+    const res = entrarComErro("oauth-falhou");
+    res.headers.append("Set-Cookie", clearOauth);
+    return res;
+  }
 }
 
 // VERIFICA o cookie de vínculo tentando os segredos possíveis (o provedor

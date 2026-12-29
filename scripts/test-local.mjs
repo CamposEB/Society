@@ -3,18 +3,27 @@
 // os cenários. Uso:  node scripts/test-local.mjs
 // Requer .dev.vars (o script cria um arquivo de teste se não existir).
 import { spawn, execSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createHmac } from "node:crypto";
 
-const BASE = "http://localhost:8788";
+// Use a per-run port so the suite cannot accidentally hit a developer's
+// already-running Pages server (and its D1 state) on the conventional 8788.
+const TEST_PORT = 12000 + (process.pid % 40000);
+const BASE = `http://127.0.0.1:${TEST_PORT}`;
 const SUFFIX = Date.now().toString(36);
 // Banco ISOLADO por execução (--persist-to em diretório temporário, apagado
 // no fim): o teste nunca polui o banco local de desenvolvimento com
 // usuários/builds/torneios/itens fictícios entre rodadas.
 const TEST_PERSIST = mkdtempSync(join(tmpdir(), "society-test-"));
 const PERSIST = `--persist-to "${TEST_PERSIST}"`;
+// Wrangler writes logs/registry under XDG_CONFIG_HOME. Keep those files with
+// this isolated run instead of the user's profile (which may be read-only).
+const TEST_WRANGLER_CONFIG = join(TEST_PERSIST, "xdg-config");
+mkdirSync(TEST_WRANGLER_CONFIG, { recursive: true });
+process.env.XDG_CONFIG_HOME = TEST_WRANGLER_CONFIG;
 function cleanupTestDb() {
   try { rmSync(TEST_PERSIST, { recursive: true, force: true }); } catch { /* o SO pode segurar arquivos por alguns instantes */ }
 }
@@ -113,11 +122,17 @@ async function main() {
   let output = "";
   // Sem --d1: o binding DB vem do wrangler.toml; --persist-to aponta para o
   // MESMO diretório isolado das migrations/SQLs deste teste.
-  const child = spawn(`npx wrangler pages dev docs --port 8788 --persist-to "${TEST_PERSIST}"`, {
-    shell: true,
+  const child = spawn(process.execPath, [
+    resolve(dirname(fileURLToPath(import.meta.url)), "../node_modules/wrangler/bin/wrangler.js"),
+    "pages", "dev", "docs", "--port", String(TEST_PORT), "--persist-to", TEST_PERSIST,
+    "--binding", "SOCIETY_TEST_MODE=1",
+  ], {
+    shell: false,
+    windowsHide: true,
     env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
     cwd: new URL("..", import.meta.url),
   });
+  const childClosed = new Promise((resolveClose) => child.once("close", resolveClose));
   child.stdout.on("data", (d) => { output += d.toString(); });
   child.stderr.on("data", (d) => { output += d.toString(); });
 
@@ -307,7 +322,7 @@ async function main() {
     });
 
     const items3 = ["Botas Ligeiras", "Lâmina dos Sete Mares", "Batalha Infinita"];
-    r = await api("POST", "/api/builds", { cookie: authorCookie, body: { hero: "Chou", lane: "EXP", items: items3, patch: "S42" } });
+    r = await api("POST", "/api/builds", { cookie: authorCookie, body: { hero: "Chou", lane: "EXP", items: items3, emblem: "Tanque · Vitalidade / Inspiração / Golpe Concussivo", spell: "Vingança", patch: "S42", notes: "Build de teste para abrir o detalhe." } });
     check("build de autor novo nasce pending", r.status === 201 && r.data?.build?.status === "pending", `status=${r.status} ${r.text.slice(0, 200)}`);
     const build1 = r.data?.build?.id;
 
@@ -325,12 +340,21 @@ async function main() {
     r = await api("GET", `/api/builds/${build1}`, { cookie: authorCookie });
     check("autor vê a própria build pending", r.status === 200 && r.data?.build?.status === "pending");
 
+    r = await api("GET", `/?build=${encodeURIComponent(build1)}`);
+    check("link direto da build entrega o app da SPA sem exigir login", r.status === 200 && /id=["']login["']/.test(r.text) && /id=["']buildDetailDialog["']/.test(r.text), `status=${r.status}`);
+    r = await api("GET", "/js/app.js");
+    check("cards da home e URL compartilhável usam o handler comum de detalhe", r.status === 200 && r.text.includes("window.openBuildDetail = openBuildDetail;") && r.text.includes("openBuildDetailById(buildId)") && r.text.includes("openBuildDetailById(sharedBuildId)") && r.text.includes("connect({t:\"guest_login\"})"));
+
     r = await api("POST", "/api/mod/action", { cookie: authorCookie, body: { action: "approve", target_type: "build", target_id: build1 } });
     check("usuário comum não modera (403)", r.status === 403, `status=${r.status}`);
     r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "approve", target_type: "build", target_id: build1, note: "ok" } });
     check("mod aprova a build", r.status === 200 && r.data?.status === "approved", `status=${r.status} ${r.text.slice(0, 160)}`);
     r = await api("GET", "/api/builds?hero=Chou");
     check("build aprovada aparece na listagem", r.status === 200 && (r.data?.builds || []).some((b) => b.id === build1));
+    r = await api("GET", `/api/builds/${build1}`);
+    check("link direto público carrega detalhe completo sem sessão", r.status === 200 && r.data?.build?.id === build1 && r.data?.build?.items?.length === 3 && r.data?.build?.emblem && r.data?.build?.spell && r.data?.build?.lane === "EXP" && r.data?.build?.patch === "S42" && r.data?.build?.notes && r.data?.build?.author?.nick === authorNick, JSON.stringify(r.data?.build || {status:r.status, body:r.text.slice(0, 240)}));
+    r = await api("GET", "/api/builds/build-id-inexistente");
+    check("build inexistente responde 404 para detalhe direto", r.status === 404);
 
     // Curtidas: autor não curte a própria; outro usuário curte 1 vez (toggle).
     r = await api("POST", `/api/builds/${build1}/like`, { cookie: authorCookie });
@@ -1232,10 +1256,23 @@ async function main() {
     }
     process.exitCode = failed ? 1 : 0;
   } finally {
-    try {
-      if (process.platform === "win32") execSync(`taskkill /PID ${child.pid} /T /F`, { stdio: "ignore" });
-      else child.kill("SIGTERM");
-    } catch { /* já encerrou */ }
+    if (child.exitCode === null && child.signalCode === null) {
+      if (process.platform === "win32") {
+        const killer = spawn("taskkill.exe", ["/PID", String(child.pid), "/T", "/F"], {
+          windowsHide: true, stdio: "ignore",
+        });
+        await new Promise((resolveKill) => {
+          const timer = setTimeout(() => { killer.kill(); resolveKill(); }, 5000);
+          killer.once("close", () => { clearTimeout(timer); resolveKill(); });
+          killer.once("error", () => { clearTimeout(timer); resolveKill(); });
+        });
+      } else child.kill("SIGTERM");
+      const stopped = await Promise.race([
+        childClosed.then(() => true),
+        new Promise((resolveWait) => setTimeout(() => resolveWait(false), 5000)),
+      ]);
+      if (!stopped) child.kill("SIGKILL");
+    }
     cleanupTestDb();
   }
 }

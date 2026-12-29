@@ -39,13 +39,19 @@ export async function onRequestPost(context) {
               "INSERT INTO password_reset_tokens (id, user_id, expires_at, used_at, created_at) VALUES (?, ?, ?, NULL, ?)",
             ).bind(tokenHash, user.id, now + 3600, now),
           ]);
-          const resetUrl = `${appOrigin(context.request, context.env)}/redefinir-senha.html?token=${token}`;
-          const sending = sendPasswordResetEmail(context.env, {
+          const testMode = String(context.env?.SOCIETY_TEST_MODE || '') === '1';
+          const origin = testMode ? new URL(context.request.url).origin : appOrigin(context.request, context.env);
+          const emailEnv = testMode
+            ? { APP_ORIGIN: origin, SOCIETY_TEST_MODE: '1', RESEND_API_KEY: '', EMAIL_FROM: '' }
+            : context.env;
+          const resetUrl = `${origin}/redefinir-senha.html?token=${token}`;
+          const sending = sendPasswordResetEmail(emailEnv, {
             to: user.email,
             name: user.display_name,
             resetUrl,
           });
-          if (typeof context.waitUntil === "function") context.waitUntil(sending);
+          if (testMode) await sending;
+          else if (typeof context.waitUntil === "function") context.waitUntil(sending);
           else await sending;
         }
       }
