@@ -117,7 +117,7 @@
     'initiator': 'Iniciador', 'regen': 'Regeneração', 'damage': 'Dano', 'push': 'Push', 'guard': 'Proteção',
     'support': 'Suporte', 'charge': 'Investida', 'reap': 'Colheita', 'magic damage': 'Dano mágico',
     'jungling': 'Selva', 'exp lane': 'EXP', 'gold lane': 'Ouro', 'mid lane': 'Meio', 'roaming': 'Roam',
-    'assassin': 'Assassino', 'fighter': 'Lutador', 'mage': 'Mago', 'marksman': 'Atirador', 'tank': 'Tanque'
+    'assassin': 'Assassino', 'fighter': 'Soldado', 'mage': 'Mago', 'marksman': 'Atirador', 'tank': 'Tanque'
   };
   function trTag(name) { var k = String(name || '').toLowerCase().trim(); return TAG_PT[k] || name; }
   function trTerm(name) { var k = String(name || '').toLowerCase().trim(); return TERM_PT[k] || name; }
@@ -214,9 +214,19 @@
     i.referrerPolicy = 'no-referrer';
     i.loading = 'lazy';
     i.decoding = 'async';
-    i.src = src ? cdnUrl(src) : '/assets/skin-placeholder.png';
+    var isSkin = String(cls || '').split(/\s+/).indexOf('hh-skin-img') !== -1;
+    i.src = src ? cdnUrl(src) : (isSkin ? '/assets/skin-placeholder.svg' : '');
     if (alt != null) i.alt = alt;
     if (cls) i.className = cls;
+    if (isSkin) {
+      if (!src) i.classList.add('is-placeholder');
+      i.addEventListener('error', function () {
+        if (i.dataset.placeholderApplied) return;
+        i.dataset.placeholderApplied = '1';
+        i.classList.add('is-placeholder');
+        i.src = '/assets/skin-placeholder.svg';
+      });
+    }
     return i;
   }
 
@@ -296,6 +306,18 @@
     }
     if (meta.sort && meta.sort.length) {
       info.appendChild(el('p', meta.sort.map(trTerm).join(' · '), 'hh-hero-roles'));
+    }
+
+    if (d.released) {
+      var releaseDate = new Date(d.released + 'T00:00:00Z');
+      var releaseLabel = isNaN(releaseDate.getTime()) ? d.released : String(releaseDate.getUTCDate()).padStart(2, '0') + '/' + String(releaseDate.getUTCMonth() + 1).padStart(2, '0') + '/' + releaseDate.getUTCFullYear();
+      info.appendChild(el('p', 'Lançada em ' + releaseLabel, 'hh-hero-release'));
+    }
+    if (d.store && (d.store.battle_points != null || d.store.diamonds != null)) {
+      var storeBits = [];
+      if (d.store.battle_points != null) storeBits.push(Number(d.store.battle_points).toLocaleString('pt-BR') + ' BP');
+      if (d.store.diamonds != null) storeBits.push(Number(d.store.diamonds).toLocaleString('pt-BR') + ' diamantes');
+      info.appendChild(el('p', (d.store.available_from ? 'Loja desde ' + d.store.available_from + ' · ' : 'Loja · ') + storeBits.join(' / '), 'hh-hero-store'));
     }
 
     var statsRow = el('div', null, 'hh-hero-stats');
@@ -466,8 +488,26 @@
 
     var body = el('div', null, 'ho-lore-body');
     var ptLore = ptOf(d).lore || {};
-    body.textContent = ptLore.long || ptLore.short || d.lore.long || d.lore.short || '';
+    var paragraphs = Array.isArray(ptLore.full) ? ptLore.full : [];
+    if (paragraphs.length) {
+      paragraphs.forEach(function (text, index) {
+        var p = el('p', text, index === 0 ? 'ho-lore-paragraph has-dropcap' : 'ho-lore-paragraph');
+        body.appendChild(p);
+      });
+    } else body.textContent = ptLore.long || ptLore.short || d.lore.long || d.lore.short || '';
     frame.appendChild(body);
+
+    if (paragraphs.length) {
+      var source = document.createElement('p');
+      source.className = 'ho-lore-source';
+      var sourceLink = document.createElement('a');
+      sourceLink.href = 'https://mlbbdex.com/pt/heroes/' + encodeURIComponent(String(heroName).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
+      sourceLink.target = '_blank';
+      sourceLink.rel = 'noopener noreferrer';
+      sourceLink.textContent = 'Fonte da biografia: MLBB Dex';
+      source.appendChild(sourceLink);
+      frame.appendChild(source);
+    }
 
     if (d.official_url) {
       var cta = el('div', null, 'ho-lore-cta');
@@ -503,7 +543,10 @@
       var card = el('article', null, 'hh-skin' + (s.is_original ? ' is-original' : ''));
 
       var wrapImg = el('div', null, 'hh-skin-imgwrap');
-      wrapImg.appendChild(img(s.image, s.name || '', 'hh-skin-img'));
+      var skinImage = img(s.image, s.name || '', 'hh-skin-img');
+      if (skinImage.classList.contains('is-placeholder')) wrapImg.classList.add('has-placeholder');
+      skinImage.addEventListener('error', function () { wrapImg.classList.add('has-placeholder'); });
+      wrapImg.appendChild(skinImage);
 
       if (s.badge || s.event || s.rarity) {
         var badgeText = s.badge || s.event || String(s.rarity).toUpperCase();
@@ -549,6 +592,12 @@
     var s2 = renderSkills(d);   if (s2) frag.appendChild(section('Skills', s2));
     var s3 = renderCounters(d); if (s3) frag.appendChild(section('Matchups', s3));
     var s4 = renderLore(d);     if (s4) frag.appendChild(section('Lore', s4));
+    if (d.updated) {
+      var officialDate = new Date(d.updated + 'T00:00:00Z');
+      var officialDateLabel = isNaN(officialDate.getTime()) ? d.updated : String(officialDate.getUTCDate()).padStart(2, '0') + '/' + String(officialDate.getUTCMonth() + 1).padStart(2, '0') + '/' + officialDate.getUTCFullYear();
+      var age = el('p', 'Dados oficiais de ' + officialDateLabel, 'ho-data-age');
+      frag.appendChild(age);
+    }
     var s5 = renderSkins(d);    if (s5) frag.appendChild(section('Skins (' + d.skins.length + ')', s5));
     return frag;
   }

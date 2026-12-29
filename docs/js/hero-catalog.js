@@ -26,7 +26,7 @@
   var CDN_HOSTS = /(?:^|\/\/)(akmweb\.youngjoygame\.com|esportpedia\.b-cdn\.net|static\.wikia\.nocookie\.net|cdn\.mobilelegends\.com)\//i;
 
   var ROLE_LABELS = {
-    fighter: 'Lutador', mage: 'Mago', marksman: 'Atirador',
+    fighter: 'Soldado', mage: 'Mago', marksman: 'Atirador',
     assassin: 'Assassino', tank: 'Tanque', support: 'Suporte'
   };
 
@@ -66,6 +66,15 @@
     // Nome de arquivo relativo → prepende a base local (legado)
     return window.MLBB_HERO_BASE + f;
   }
+
+  // Imagens do catálogo podem ter saído da origem. Corrige qualquer <img>
+  // quebrada uma vez, preservando o layout com o asset local confirmado.
+  document.addEventListener('error', function (event) {
+    var image = event.target;
+    if (!image || image.tagName !== 'IMG' || image.dataset.societyFallback) return;
+    image.dataset.societyFallback = '1';
+    image.src = '/assets/skin-placeholder.svg';
+  }, true);
 
   window.HeroCatalog = {
     ROLES: Object.keys(ROLE_LABELS),
