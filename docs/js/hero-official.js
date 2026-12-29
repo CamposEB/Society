@@ -215,11 +215,13 @@
     i.loading = 'lazy';
     i.decoding = 'async';
     var isSkin = String(cls || '').split(/\s+/).indexOf('hh-skin-img') !== -1;
-    i.src = src ? cdnUrl(src) : (isSkin ? '/assets/skin-placeholder.svg' : '');
+    var sourceIsPlaceholder = isSkin && /(?:^|\/)skin-placeholder\.svg(?:[?#]|$)/i.test(String(src || ''));
+    var startsAsPlaceholder = isSkin && (!src || sourceIsPlaceholder);
+    i.src = startsAsPlaceholder ? '/assets/skin-placeholder.svg' : (src ? cdnUrl(src) : '');
     if (alt != null) i.alt = alt;
     if (cls) i.className = cls;
     if (isSkin) {
-      if (!src) i.classList.add('is-placeholder');
+      if (startsAsPlaceholder) i.classList.add('is-placeholder');
       i.addEventListener('error', function () {
         if (i.dataset.placeholderApplied) return;
         i.dataset.placeholderApplied = '1';

@@ -828,6 +828,9 @@ async function main() {
     r = await api("GET", "/api/ranking?type=coins");
     check("ranking por saldo não existe (400)", r.status === 400);
 
+    const officialHeroJs = await fetch(BASE + "/js/hero-official.js").then((x) => x.text());
+    check("skin placeholder explícito recebe classe contida", officialHeroJs.includes("startsAsPlaceholder") && officialHeroJs.includes("is-placeholder"));
+
     for (const [path, trecho] of [
       // Fase 3: páginas antigas viraram stubs p/ a SPA (/?aba=...) e o
       // conteúdo real vive em /views/*.html carregado pelo app.js.
