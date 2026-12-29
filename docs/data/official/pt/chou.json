@@ -19,6 +19,10 @@
     "weak": "Chou é contrariado por heróis com alcance muito longo, como Lesley e Pharsa, que podem reduzir uma grande parte de seu HP antes que ele consiga se aproximar."
   },
   "lore": {
-    "short": "Um lutador talentoso com um coração de cavalaria."
+    "short": "Um lutador talentoso com um coração de cavalaria.",
+    "full": [
+      "Chou nasceu em uma favela isolada, no meio da pobreza, vivendo a mais baixa qualidade de vida. Apesar das condições terríveis, Chou manteve o seu coração bondoso, pois dia após dia ele continuava a cuidar dos velhos e dos jovens com paixão. Durante este tempo, houve grande turbulência e agitação na Terra do Amanhecer; o caos se espalhou por toda a terra e eventualmente começou a afetar esta pequena área remota.",
+      "Um dia, Chou resgatou um monge místico que estava sendo perseguido por seus captores e o levou de volta à sua favela para cuidar dele. Em troca, o monge transmitiu a antiga habilidade asiática de Kung-Fu a Chou e disse-lhe que o mundo precisava de um verdadeiro herói para se levantar e acabar com o caos. Chou fez uma promessa naquele momento de que começaria sua jornada na Terra do Amanhecer para se tornar um verdadeiro herói sem olhar para trás. Quando Chou estava saindo, o monge assentiu e desapareceu nas sombras."
+    ]
   }
 }

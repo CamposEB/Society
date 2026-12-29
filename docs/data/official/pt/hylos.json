@@ -19,6 +19,10 @@
     "weak": "Hylos é neutralizado por heróis com alta mobilidade, como Karrie e Lesley, pois é difícil para ele imobilizá-los e eles também podem derrotá-lo."
   },
   "lore": {
-    "short": "Centauro que guarda as Montanhas Nebulosas."
+    "short": "Centauro que guarda as Montanhas Nebulosas.",
+    "full": [
+      "Em meio às montanhas enevoadas no extremo norte da Terra do Amanhecer, reside a antiga e misteriosa raça dos Centauros, criaturas meio-homens, meio-cavalos. Os Centauros guardam uma fonte que fica no pico mais alto da montanha. Diz-se que esta fonte dá o dom da imortalidade e da sabedoria infinita. As forças das trevas tentaram incansavelmente obter o poder encontrado nas águas desta fonte, mas apenas para serem frustradas repetidamente pelos centauros.",
+      "No entanto, com o passar do tempo, os centauros ficaram cansados ​​e o desgaste logo tomou conta. Só quando Hylos chegou, onde lançou seu domínio sobre a ira da natureza, ele foi capaz de esmagar e punir todos os invasores da fonte. Ele se tornou uma figura lendária nos anais da Terra do Amanhecer."
+    ]
   }
 }

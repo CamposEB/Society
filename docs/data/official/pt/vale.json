@@ -19,6 +19,11 @@
     "weak": "Vale é contrariado por assassinos ágeis que podem se tornar intargetáveis, como Hayabusa e Ling, pois será difícil pegá-los com seu controle enquanto eles podem eliminar Vale facilmente com seu alto dano."
   },
   "lore": {
-    "short": "O herdeiro do Forte do Vento, um mago do vento."
+    "short": "O herdeiro do Forte do Vento, um mago do vento.",
+    "full": [
+      "[“]Valir, meu amado irmão. Você perdeu tudo no dia em que fizemos o pacto. Vou fazer com que o Reino do Fogo restaure tudo como era antes. Mesmo que você ainda queira vingar seu pai cruel, eu não o culpo, contanto que você possa afastar a tempestade dentro de seu coração. Nada é tão importante quanto sua felicidade, nem mesmo minha vida.[”] Vale caiu em profunda contemplação enquanto escrevia sua carta para Valir. Essas primeiras linhas trouxeram Vale de volta aos dias de sua juventude, quando ele e Valir eram amigos mais próximos.",
+      "À medida que Vale caía ainda mais na nostalgia, ele se lembrou do dia em que se conheceram em uma festa real. Desde então, ambos sentiram uma forte afinidade com a magia um do outro. Por muito tempo, Vale e Valir foram inseparáveis. Juntos eles deixaram muitas lembranças no Vale dos Ventos, no Reino do Fogo e em muitas outras terras exóticas. Quando a agitação inundou o Reino do Fogo, Valir rapidamente partiu. Apenas Vale sabe exatamente quanto Valir sacrificou naquele dia.",
+      "Com o passar do tempo, o dia do pacto estava chegando. As habilidades mágicas de Vale para controlar os ventos tornaram-se mais sofisticadas ao longo dos anos. Na verdade, ele era o único membro de sua família que conseguia mudar os ventos com magia. No entanto, Vale nunca havia mostrado sua magia a ninguém antes. Vale esperou e esperou que o dia do pacto chegasse. Naquele dia, ele faria uma exibição espetacular de magia do vento por Valir. Vale acredita que Valir verá sua magia, lembrará dos momentos preciosos que passaram juntos e retornará como eram as coisas em sua juventude."
+    ]
   }
 }

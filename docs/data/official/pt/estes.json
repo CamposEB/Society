@@ -19,6 +19,11 @@
     "weak": "Estes é neutralizado por heróis com alto dano burst. Heróis como Saber e Eudora podem facilmente derrotar Estes ou o herói que ele protege em poucos segundos."
   },
   "lore": {
-    "short": "Rei élfico que governa os Elfos da Lua."
+    "short": "Rei élfico que governa os Elfos da Lua.",
+    "full": [
+      "No habitat dos elfos da lua, em algum lugar a oeste do Lago da Lua, fica a lendária Floresta Esmeralda, que foi o local de nascimento da primeira geração de elfos. Cada rei élfico nasceu na Árvore da Vida, no centro da Floresta Esmeralda.",
+      "O rei élfico da geração atual é o único Estes, que foi gravemente ferido durante a segunda guerra plana e teve que dormir profundamente na Floresta Esmeralda. Os elfos da lua perderam a orientação de seu rei desde aquele dia. Quando as chamas das guerras entre humanos e orcs queimaram nesta floresta pacífica, o jovem Arqueiro do Luar, Miya, levantou-se e reuniu o resto dos elfos para proteger sua terra natal.",
+      "No entanto, o dominador do Dark Abyss está sedento por mais crentes e a força das trevas tem se fortalecido em segredo. Seduzidos pela Rainha de Sangue, Alice, alguns jovens elfos caíram. A raça dos elfos da lua estava mais uma vez em jogo, o que indignou o grande rei élfico! Durante uma noite de grandes trovões e relâmpagos, Estes acordou. Ele é rigoroso, mas benevolente, e capacitado com a força do luar sagrado para proteger seu povo e apoiar seus aliados. Com o Código do Luar em mãos, ele jurou repelir todo inimigo que ousasse violar sua terra natal."
+    ]
   }
 }

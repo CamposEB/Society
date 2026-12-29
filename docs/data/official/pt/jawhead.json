@@ -19,6 +19,11 @@
     "weak": "Jawhead é neutralizado por heróis com alto dano sustentado ou alta sobrevivência, como Edith e Thamuz, porque eles podem sobreviver ao dano de burst de Jawhead e derrotá-lo em uma batalha prolongada."
   },
   "lore": {
-    "short": "Robô inteligente usado para proteger a pequena Ailee."
+    "short": "Robô inteligente usado para proteger a pequena Ailee.",
+    "full": [
+      "Organizações clandestinas existiram ao longo de muitas épocas da história da Terra do Amanhecer. Ninguém sabe o verdadeiro propósito destas organizações, mas uma coisa é certa: sempre que uma crise se aproxima, figuras misteriosas emergem das sombras para restaurar a ordem no mundo.",
+      "O professor Henry e sua esposa trabalharam para o Dawn Council, conhecido por suas pesquisas em tecnologia de ponta, fornecendo um fluxo interminável e variado de produtos de alta tecnologia para agências governamentais e clientes misteriosos e anônimos. Mas quando finalmente terminaram de desenvolver o “SMART-01”, tudo isso mudou, pois sua nova criação era mais inteligente e poderosa do que qualquer andróide que o mundo já tinha visto. Ele foi projetado para que, uma vez que um hospedeiro geneticamente compatível o controlasse, ele pudesse agir de acordo com a consciência do controlador. Os líderes do Conselho Dawn viram o potencial desta tecnologia para a guerra e ordenaram que os Henrys transferissem a tecnologia para agências governamentais selecionadas para um programa de produção em massa. Os Henry recusaram.",
+      "Depois de ordenar que seu Protótipo Um destruísse todos os dados do experimento, os Henrys desapareceram misteriosamente. Até hoje, a pequena Ailee não tem conhecimento desses acontecimentos. Tudo o que ela sabe e se preocupa é que este robô especial sempre esteve lá para protegê-la e acompanhá-la, e que ele a chama de \"Querida\" como seu pai fazia uma vez, enquanto ela o chama carinhosamente de \"Jawhead\" em troca. A única pista deixada por seus pais foi um relógio de bolso que ela carrega consigo onde quer que vá. Eventualmente, Ailee decide viajar com seu amigo robô para rastrear o paradeiro de seus pais..."
+    ]
   }
 }

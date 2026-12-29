@@ -19,6 +19,10 @@
     "weak": "Diggie é vulnerável a Assassinos ágeis e com burst, como Ling e Aamon, porque sua falta de defesa o torna um alvo fácil."
   },
   "lore": {
-    "short": "O estudioso coruja que pode controlar o tempo."
+    "short": "O estudioso coruja que pode controlar o tempo.",
+    "full": [
+      "Sabe-se que estudiosos e pensadores de todo o mundo finalmente se reuniram na cidade de Antoinerei. É aqui que vive o comumente esquecido Diggie. Muitos não demoram cinco segundos para olhar para Diggie devido ao seu pequeno corpo, até que se deparam com sua pesquisa em cronociência. Diggie adora relógios, acredita que dentro destes pequenos brinquedos mecânicos há muitos mais segredos ainda por descobrir.",
+      "Através do uso de seu “Ninho do Tempo”, Diggie pode controlar o fluxo do tempo. Ele também é capaz de libertar seus amigos das algemas físicas do tempo, levando-os junto com ele. Porém, tenha cuidado, pois se você o irritar, esteja preparado para o sabor de uma \"bomba-relógio\" Hoot Hoot!"
+    ]
   }
 }

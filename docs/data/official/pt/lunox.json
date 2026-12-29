@@ -22,6 +22,11 @@
     "weak": "Lunox é contra-atacada por heróis com alta mobilidade, já que sua segunda habilidade tem alcance limitado e ela não possui controle. Heróis ágeis como Nolan e Ling podem entrar e sair de seu alcance com muita facilidade."
   },
   "lore": {
-    "short": "Uma criatura milagrosa nascida na Twilight Orb."
+    "short": "Uma criatura milagrosa nascida na Twilight Orb.",
+    "full": [
+      "Quando a batalha final começou, o Twilight Orb devorou ​​as energias dentro do Mago e se abriu, de onde saiu uma garota, que estava cercada pelo poder do Caos e da Ordem. Seus olhos são profundos como o antigo lago.",
+      "A atmosfera misteriosa que ela criou colocou todos os heróis na terra dos sonhos... O poder do Caos e da Ordem têm lutado um contra o outro desde os tempos antigos, e a luta levou o mundo ao desespero. Lunox, a donzela misteriosa, é quem sobreviveu ao desespero. Com seu talento único, ela pode transformar seu sonho em realidade e transformá-lo.",
+      "Um dia, um som sussurrou para ela e disse-lhe para equilibrar os dois poderes com sua habilidade de terra dos sonhos. Mas o custo seria mais fome do que nunca. Para o mundo que ela ama, ela aceitou esse destino, canalizou os dois poderes para a terra dos sonhos e se tornou um dos Orbes do Crepúsculo, ao custo de cair em um sono sem fim. Mas o som também disse a Lunox que um dia ela acordará para prosseguir com seu destino: encontrar outros Twilight Orbs que foram esquecidos pela história."
+    ]
   }
 }

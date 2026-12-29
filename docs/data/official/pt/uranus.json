@@ -19,6 +19,10 @@
     "weak": "Uranus carece de mobilidade e habilidades de controle, o que o torna um alvo fácil para heróis de longo alcance, como Layla e Lesley."
   },
   "lore": {
-    "short": "Guardião feito de relâmpagos e ar, protege o Palácio Celestial."
+    "short": "Guardião feito de relâmpagos e ar, protege o Palácio Celestial.",
+    "full": [
+      "O Palácio Celestial - a lenda prediz que esta cidade flutuando acima dos céus da Terra do Amanhecer já foi o lar dos deuses. Diz-se também que este lugar misterioso contém a chave para governar o mundo. Éons atrás, o governante do Palácio Celestial usou os segredos tecnológicos dos Antigos para criar Uranus e ordenou que sua criação guardasse a cidade e esperasse pelo surgimento de um novo governante.",
+      "Quando os estudiosos da Terra do Amanhecer encontraram e abriram os portões do Palácio Celestial, a batalha entre o Dawn Zenith e o Dark Abyss rapidamente se espalhou por todo o reino, perturbando a quietude desta antiga cidade. Os dois campos procuraram ocupar o Palácio Celestial como um símbolo de vitória, os seus heróis libertando toda a extensão do seu poder antes de finalmente chegarem a um impasse. A enorme energia liberada durante suas batalhas incessantes eventualmente despertou o sistema de defesa da antiga cidade e foi convertida diretamente em poder de iluminação que alimentou e despertou Uranus, que estava adormecido nas profundezas do Palácio Celestial. \"Saiam agora, intrusos!\" ele rugiu ao acordar e então avançou para o campo de batalha, alimentado por raios, éter e raiva sem limites. O guardião voltou e agora está pronto para cumprir o seu destino. Seu objetivo é expulsar esses intrusos selvagens que perturbam a tranquilidade do Palácio Celestial."
+    ]
   }
 }
