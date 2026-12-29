@@ -126,7 +126,7 @@
       tier.appendChild(opt);
     });
     var patch = el('input');
-    patch.name = 'patch'; patch.maxLength = 12; patch.placeholder = 'Patch (ex.: S42)';
+    patch.name = 'patch'; patch.maxLength = 12; patch.placeholder = 'Patch atual (ex.: S43 / 2.2.38a)';
     var nota = el('input');
     nota.name = 'note'; nota.maxLength = 240; nota.placeholder = 'Nota curta (opcional)';
     var enviar = el('button', 'Enviar sugestão', 'btn btn-gold btn-small');

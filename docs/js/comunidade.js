@@ -71,6 +71,9 @@
         av.alt = '';
         av.referrerPolicy = 'no-referrer';
         moldura.appendChild(av);
+        if (window.ProfileUI && window.ProfileUI.registerImageFraming) {
+          window.ProfileUI.registerImageFraming(av, moldura, build.author.avatar_focal_x, build.author.avatar_focal_y, build.author.avatar_zoom);
+        }
       } else {
         moldura.textContent = (build.author.nick || '?').slice(0, 2).toUpperCase();
       }

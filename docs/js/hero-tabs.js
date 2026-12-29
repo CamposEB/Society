@@ -260,7 +260,7 @@
         { name: 'kind', label: 'Tipo', type: 'select', options: [['counter_weak', name + ' sofre contra...'], ['counter_strong', name + ' se dá bem contra...']] },
         { name: 'target', label: 'Herói', type: 'hero', placeholder: 'Buscar herói...' },
         { name: 'body', label: 'Por quê?', type: 'textarea', max: 280, min: 10, placeholder: 'Ex.: o controle dele cancela meu combo; fico sem escapatória...' },
-        { name: 'patch', label: 'Patch', type: 'text', max: 24, required: false, placeholder: 'Ex.: S42' }
+        { name: 'patch', label: 'Patch', type: 'text', max: 24, required: false, placeholder: 'Ex.: S43 / 2.2.38a' }
       ],
       submitText: 'Publicar relato',
       onSubmit: function (v) { return sendContrib({ kind: v.kind, target: v.target, body: v.body, patch: v.patch }); }
@@ -296,7 +296,7 @@
         c.appendChild(writeBox('+ Escrever esta seção', HX.form({
           fields: [
             { name: 'body', label: g[1], type: 'textarea', max: 700, min: 20, placeholder: g[2] },
-            { name: 'patch', label: 'Patch', type: 'text', max: 24, required: false, placeholder: 'Ex.: S42' }
+            { name: 'patch', label: 'Patch', type: 'text', max: 24, required: false, placeholder: 'Ex.: S43 / 2.2.38a' }
           ],
           submitText: 'Publicar',
           onSubmit: function (v) { return sendContrib({ kind: g[0], body: v.body, patch: v.patch }); }
@@ -490,25 +490,8 @@
     gate(panel);
     callTabHook('skins', panel);
 
-    var entries = HX.byKind(name, 'skin');
-    var c = U.card('SKINS', 'Skins de ' + name + ' que a comunidade recomenda ou comenta');
-    if (!entries.length) c.appendChild(el('p', 'Nenhuma skin cadastrada ainda.', 'hc-muted'));
-    else {
-      var list = el('div', null, 'ht-entries');
-      entries.forEach(function (e) { list.appendChild(HX.entryCard(e, { badge: e.target || 'Skin' })); });
-      c.appendChild(list);
-    }
-    if (writable()) {
-      c.appendChild(writeBox('+ Indicar uma skin', HX.form({
-        fields: [
-          { name: 'target', label: 'Nome da skin', type: 'text', max: 60, placeholder: 'Nome como aparece no jogo' },
-          { name: 'body', label: 'O que você achou?', type: 'textarea', max: 300, required: false, placeholder: 'Efeitos, visual, vale a pena?' }
-        ],
-        submitText: 'Publicar',
-        onSubmit: function (v) { return sendContrib({ kind: 'skin', target: v.target, body: v.body }); }
-      })));
-    }
-    panel.appendChild(c);
+    // Skins exibidas nesta aba vêm do catálogo oficial. Não há área de
+    // contribuição comunitária de skins aqui; as demais contribuições ficam intactas.
   }
 
   function renderLore(panel) {

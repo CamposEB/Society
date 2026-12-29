@@ -28,10 +28,12 @@
 /* Painel */
 .adm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .adm-stat{padding:14px;border-radius:14px;border:1px solid var(--adm-line);background:linear-gradient(145deg,rgba(255,255,255,.05),rgba(255,255,255,.01));display:grid;gap:2px;transition:transform .2s,border-color .2s}
+.adm-stat{width:100%;color:inherit;text-align:left;cursor:pointer;font:inherit}
 .adm-stat:hover{transform:translateY(-2px);border-color:rgba(124,92,255,.5)}
 .adm-stat b{font-size:1.7rem;font-weight:800;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
 .adm-stat span{color:var(--muted);font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
 .adm-stat.is-alert b{color:#ff7a7a}.adm-stat.is-warn b{color:#f2b84b}.adm-stat.is-ok b{color:#3ecf8e}
+.adm-pending-builds{display:grid;gap:12px}.adm-pending-build-card{display:grid;gap:10px}.adm-pending-build-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.adm-pending-build-status{color:var(--muted)}
 
 /* Filtros / barras */
 .adm-header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}

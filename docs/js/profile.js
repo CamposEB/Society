@@ -369,6 +369,8 @@
   let cropWrapW = 0;
   let cropWrapH = 0;
   let cropPointerActive = false;
+  let cropScaledW = 0, cropScaledH = 0;
+  let cropOrigin = "editor"; // "editor" (salva no Salvar do perfil) | "card" (salva ao confirmar o recorte)
   let cropStartX = 0, cropStartY = 0;
   let cropStartFocalX = 0.5, cropStartFocalY = 0.5;
   let lastPinchDist = 0;
@@ -404,8 +406,10 @@
     const isUrl = /^(?:https?:)?\/\//i.test(img) || img.charAt(0) === "/";
     if (isDataUrl) {
       const p = node("img"); p.src = img; p.alt=""; p.loading="lazy"; w.append(p);
+      registerImageFraming(p, w, data.avatar_focal_x, data.avatar_focal_y, data.avatar_zoom);
     } else if (isUrl) {
       const p = node("img"); p.src = img; p.alt=""; p.loading="lazy"; w.append(p);
+      registerImageFraming(p, w, data.avatar_focal_x, data.avatar_focal_y, data.avatar_zoom);
     } else w.textContent = initials(n, data.username || data.nick);
     return w;
   }
@@ -416,6 +420,10 @@
     container.setAttribute("role","img");
     container.setAttribute("aria-label", a.getAttribute("aria-label"));
     container.classList.toggle("has-photo", Boolean(data.avatar));
+    // O img foi movido de `a` para o container real: registra o enquadramento
+    // na caixa certa (createAvatar registrou na caixa temporária).
+    const img = container.querySelector("img");
+    if (img) registerImageFraming(img, container, data.avatar_focal_x, data.avatar_focal_y, data.avatar_zoom);
   }
   function applyBanner(container, image) {
     if (!container) return;
@@ -423,44 +431,123 @@
     container.style.backgroundImage = ok
       ? 'linear-gradient(180deg, rgba(var(--bg-rgb), .08), rgba(var(--bg-rgb), .72)), url("' + image + '")'
       : "";
+    container.__bannerUrl = ok ? image : "";
+    if (!ok) { container.style.backgroundSize = ""; container.style.backgroundPosition = ""; }
     container.classList.toggle("has-banner", Boolean(ok));
   }
-  function applyCropPreview(containerId, focalX, focalY, zoom) {
-    const container = safe(containerId);
+
+  /* ═══ ENQUADRAMENTO — modelo único (editor = prévia = avatar final) ═══
+     focal_x/focal_y = CENTRO do recorte como fração da imagem (0..1);
+     zoom = multiplicador sobre o encaixe "cover" (>= 1).
+     A imagem é dimensionada em px (cover × zoom) e posicionada para que o
+     ponto focal fique no centro da caixa — igual em qualquer tamanho de
+     avatar/banner, sem distorcer a proporção. */
+  function framingClampCenter(f, boxSize, imgSize) {
+    const v = f == null || !Number.isFinite(Number(f)) ? 0.5 : Number(f);
+    if (!imgSize || imgSize <= boxSize) return 0.5;
+    const lo = (boxSize / 2) / imgSize;
+    return Math.min(1 - lo, Math.max(lo, v));
+  }
+  function framingCover(nw, nh, W, H) {
+    const s = Math.max(W / nw, H / nh);
+    return { w: nw * s, h: nh * s };
+  }
+  function framingZoom(z) {
+    const v = Number(z);
+    return Number.isFinite(v) && v >= 1 ? v : 1;
+  }
+  function applyFramingToImg(img, box, fx, fy, zoom) {
+    if (!img || !box || !img.naturalWidth || !img.naturalHeight) return;
+    const W = box.clientWidth, H = box.clientHeight;
+    if (!W || !H) return;
+    if (getComputedStyle(box).position === "static") box.style.position = "relative";
+    const z = framingZoom(zoom);
+    const c = framingCover(img.naturalWidth, img.naturalHeight, W, H);
+    const sw = c.w * z, sh = c.h * z;
+    const cx = framingClampCenter(fx, W, sw), cy = framingClampCenter(fy, H, sh);
+    img.style.position = "absolute";
+    img.style.left = (W / 2 - cx * sw) + "px";
+    img.style.top = (H / 2 - cy * sh) + "px";
+    img.style.width = sw + "px";
+    img.style.height = sh + "px";
+    img.style.maxWidth = "none";
+    img.style.maxHeight = "none";
+    img.style.objectFit = "cover";
+    img.style.objectPosition = "50% 50%";
+    img.style.transform = "none";
+  }
+  const framingEntries = new Map();      // img -> {img, box, fx, fy, z}
+  const bannerEntries = new Map();       // el  -> {el, url, fx, fy, z, nw, nh}
+  const bannerAspectCache = new Map();   // url -> {nw, nh}
+  let framingRO = null;
+  function framingObserver() {
+    if (framingRO || typeof ResizeObserver === "undefined") return framingRO;
+    framingRO = new ResizeObserver((entries) => {
+      for (const en of entries) {
+        for (const e of [...framingEntries.values()]) {
+          if (e.box !== en.target) continue;
+          if (!e.img.isConnected) { framingEntries.delete(e.img); continue; }
+          applyFramingToImg(e.img, e.box, e.fx, e.fy, e.z);
+        }
+        const be = bannerEntries.get(en.target);
+        if (be) {
+          if (!be.el.isConnected) bannerEntries.delete(be.el);
+          else paintBannerFraming(be);
+        }
+      }
+    });
+    return framingRO;
+  }
+  function registerImageFraming(img, box, fx, fy, zoom) {
+    if (!img || !box) return;
+    const e = { img, box, fx, fy, z: zoom };
+    framingEntries.set(img, e);
+    const ro = framingObserver();
+    if (ro) { try { ro.observe(box); } catch {} }
+    const apply = () => { if (framingEntries.get(img) === e) applyFramingToImg(img, box, fx, fy, zoom); };
+    if (img.complete && img.naturalWidth) apply();
+    else img.addEventListener("load", apply);
+  }
+  function paintBannerFraming(be) {
+    if (!be || !be.nw || !be.nh) return;
+    const W = be.el.clientWidth, H = be.el.clientHeight;
+    if (!W || !H) return;
+    const z = framingZoom(be.z);
+    const c = framingCover(be.nw, be.nh, W, H);
+    const sw = c.w * z, sh = c.h * z;
+    const cx = framingClampCenter(be.fx, W, sw), cy = framingClampCenter(be.fy, H, sh);
+    be.el.style.backgroundSize = `auto, ${sw}px ${sh}px`;
+    be.el.style.backgroundPosition = `0 0, ${W / 2 - cx * sw}px ${H / 2 - cy * sh}px`;
+    be.el.style.backgroundRepeat = "no-repeat, no-repeat";
+  }
+  function registerBannerFraming(el, url, fx, fy, zoom) {
+    if (!el || !url) return;
+    const be = { el, url, fx, fy, z: zoom, nw: 0, nh: 0 };
+    bannerEntries.set(el, be);
+    const ro = framingObserver();
+    if (ro) { try { ro.observe(el); } catch {} }
+    const cached = bannerAspectCache.get(url);
+    if (cached) { be.nw = cached.nw; be.nh = cached.nh; paintBannerFraming(be); return; }
+    const probe = new Image();
+    probe.onload = () => {
+      bannerAspectCache.set(url, { nw: probe.naturalWidth, nh: probe.naturalHeight });
+      if (bannerEntries.get(el) === be) { be.nw = probe.naturalWidth; be.nh = probe.naturalHeight; paintBannerFraming(be); }
+    };
+    probe.src = url;
+  }
+  function applyCropToContainer(container, focalX, focalY, zoom) {
     if (!container) return;
     const img = container.querySelector("img");
-    if (img) {
-      const x = Math.round((focalX || 0.5) * 100) + "%";
-      const y = Math.round((focalY || 0.5) * 100) + "%";
-      img.style.objectPosition = x + " " + y;
-      img.style.transform = "scale(" + (zoom || 1) + ")";
-    }
-    // Banner usa background: ajusta background-position e background-size (zoom).
-    if (!img && container.style.backgroundImage) {
-      const x = Math.round((focalX || 0.5) * 100) + "%";
-      const y = Math.round((focalY || 0.5) * 100) + "%";
-      const z = zoom || 1;
-      container.style.backgroundPosition = x + " " + y;
-      container.style.backgroundSize = (100 * z) + "% " + (100 * z) + "%";
-    }
+    if (img) { registerImageFraming(img, container, focalX, focalY, zoom); return; }
+    const url = container.__bannerUrl || "";
+    if (url) registerBannerFraming(container, url, focalX, focalY, zoom);
+  }
+  function applyCropPreview(containerId, focalX, focalY, zoom) {
+    applyCropToContainer(safe(containerId), focalX, focalY, zoom);
   }
   function applyCropPreviewToElement(elementId, focalX, focalY, zoom) {
-    const container = safe(elementId);
-    if (!container) return;
-    const img = container.querySelector("img");
-    if (img && (focalX != null || focalY != null || zoom != null)) {
-      const x = Math.round((focalX || 0.5) * 100) + "%";
-      const y = Math.round((focalY || 0.5) * 100) + "%";
-      img.style.objectPosition = x + " " + y;
-      img.style.transform = "scale(" + (zoom || 1) + ")";
-    }
-    if (!img && (focalX != null || focalY != null || zoom != null)) {
-      const x = Math.round((focalX || 0.5) * 100) + "%";
-      const y = Math.round((focalY || 0.5) * 100) + "%";
-      const z = zoom || 1;
-      container.style.backgroundPosition = x + " " + y;
-      container.style.backgroundSize = (100 * z) + "% " + (100 * z) + "%";
-    }
+    if (focalX == null && focalY == null && zoom == null) return;
+    applyCropToContainer(safe(elementId), focalX, focalY, zoom);
   }
   function applyAccent(el, accentFromData) {
     if (!el) return;
@@ -1467,7 +1554,27 @@
     syncDraftPreviews();
   }
 
+  function syncPhotoClickability() {
+    const self = currentMode === "self";
+    const avatar = safe("profileAvatar"), banner = safe("profileBanner");
+    [[avatar, "Foto de perfil — clique para trocar"], [banner, "Banner do perfil — clique para trocar"]].forEach(([el, label]) => {
+      if (!el) return;
+      if (self) {
+        el.setAttribute("tabindex", "0");
+        el.setAttribute("role", "button");
+        el.setAttribute("aria-label", label);
+        el.title = label + " e enquadrar";
+      } else {
+        el.removeAttribute("tabindex");
+        el.removeAttribute("role");
+        el.removeAttribute("title");
+      }
+      el.classList.toggle("is-photo-clickable", self);
+    });
+  }
+
   function setChromeVisibility() {
+    syncPhotoClickability();
     const editBtn = safe("profileEditButton"), actions = safe("profileActions"), backBtn = safe("profileBack");
     if (currentMode === "other") {
       if (editBtn) editBtn.hidden = true;
@@ -1751,17 +1858,30 @@
   /* ═══ EDITOR DE ENQUADRAMENTO (drag-to-reposition + zoom) ═══ */
   function setCropTransform() {
     const img = safe("imageCropImage");
-    if (!img) return;
-    const x = Math.round((cropFocalX || 0.5) * 100) + "%";
-    const y = Math.round((cropFocalY || 0.5) * 100) + "%";
-    img.style.objectPosition = x + " " + y;
-    img.style.transform = "translate(-50%, -50%) scale(" + (cropZoom || 1) + ")";
+    const mask = safe("imageCropMask");
+    if (!img || !mask) return;
+    cropZoom = framingZoom(cropZoom);
+    const W = mask.clientWidth, H = mask.clientHeight;
+    if (W && H && img.naturalWidth && img.naturalHeight) {
+      const c = framingCover(img.naturalWidth, img.naturalHeight, W, H);
+      cropScaledW = c.w * cropZoom;
+      cropScaledH = c.h * cropZoom;
+      cropFocalX = framingClampCenter(cropFocalX, W, cropScaledW);
+      cropFocalY = framingClampCenter(cropFocalY, H, cropScaledH);
+      img.style.width = cropScaledW + "px";
+      img.style.height = cropScaledH + "px";
+      img.style.left = (W / 2 - cropFocalX * cropScaledW) + "px";
+      img.style.top = (H / 2 - cropFocalY * cropScaledH) + "px";
+      img.style.objectPosition = "50% 50%";
+      img.style.transform = "none";
+    }
     const out = safe("imageCropZoomValue");
-    if (out) out.textContent = Math.round((cropZoom || 1) * 100) + "%";
+    if (out) out.textContent = Math.round(cropZoom * 100) + "%";
   }
 
-  function openCropEditor(kind, url, key, focalX, focalY, zoom) {
+  function openCropEditor(kind, url, key, focalX, focalY, zoom, origin) {
     cropKind = kind;
+    cropOrigin = origin === "card" ? "card" : "editor";
     cropKey = key || '';
     cropUrl = url;
     cropFocalX = focalX != null ? Number(focalX) : 0.5;
@@ -1845,13 +1965,12 @@
       if (!cropPointerActive || !wrap) return;
       const dx = ev.clientX - cropStartX;
       const dy = ev.clientY - cropStartY;
-      const scale = cropZoom || 1;
-      const r = wrap.getBoundingClientRect();
-      const fxDelta = dx / r.width / scale;
-      const fyDelta = dy / r.height / scale;
-      cropFocalX = Math.min(1, Math.max(0, cropStartFocalX + fxDelta));
-      cropFocalY = Math.min(1, Math.max(0, cropStartFocalY + fyDelta));
-      setCropTransform();
+      // Arrastar "segura" a foto: mover o dedo para a direita move a foto
+      // para a direita (o centro focal diminui). Dividir pelo tamanho já
+      // ampliado (cover × zoom) mantém a foto colada no ponteiro.
+      if (cropScaledW) cropFocalX = cropStartFocalX - dx / cropScaledW;
+      if (cropScaledH) cropFocalY = cropStartFocalY - dy / cropScaledH;
+      setCropTransform(); // prende nas bordas (nunca deixa vazar fundo)
     }, { passive: false });
 
     window.addEventListener("pointerup", (ev) => {
@@ -1920,8 +2039,18 @@
     if (btnSave) {
       btnSave.addEventListener("click", (ev) => {
         ev.preventDefault();
+        const fromCard = cropOrigin === "card";
         finishCrop();
         dlg.close();
+        // Veio do clique na foto do card: grava já (campos do editor já
+        // foram populados por openEditor) e fecha o editor, devolvendo o
+        // usuário ao card. Vindo da prévia do editor, quem grava é o
+        // botão "Salvar alterações" do próprio editor.
+        if (fromCard) {
+          saveProfile({ preventDefault() {} });
+          const ed = safe("profileEditor");
+          if (ed && ed.open) ed.close();
+        }
       });
     }
     if (btnCancel) btnCancel.addEventListener("click", () => dlg.close());
@@ -2110,16 +2239,50 @@
     safe("profileAvatarFile")?.addEventListener("change", async ev => {
       try {
         const result = await uploadImage(ev.target.files[0], "avatar");
-        openCropEditor("avatar", result.url, result.key, 0.5, 0.5, 1);
+        openCropEditor("avatar", result.url, result.key, 0.5, 0.5, 1, cropOrigin);
         ev.target.value = "";
       } catch (err) { showImageError(err.message); ev.target.value = ""; }
     });
     safe("profileBannerFile")?.addEventListener("change", async ev => {
       try {
         const result = await uploadImage(ev.target.files[0], "banner");
-        openCropEditor("banner", result.url, result.key, 0.5, 0.5, 1);
+        openCropEditor("banner", result.url, result.key, 0.5, 0.5, 1, cropOrigin);
         ev.target.value = "";
       } catch (err) { showImageError(err.message); ev.target.value = ""; }
+    });
+
+    /* Clique na foto/banner abre o seletor (sem input visível na aba). */
+    function pickImage(kind, origin) {
+      if (currentMode !== "self") return;
+      cropOrigin = origin === "card" ? "card" : "editor";
+      if (origin === "card") {
+        const ed = safe("profileEditor");
+        // Popula campos/drafts do editor para o Salvar do recorte gravar tudo.
+        if (ed && !ed.open) openEditor();
+      }
+      const input = safe(kind === "avatar" ? "profileAvatarFile" : "profileBannerFile");
+      if (input) input.click();
+    }
+    function photoKeydown(kind, origin) {
+      return (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pickImage(kind, origin); }
+      };
+    }
+    safe("profileAvatar")?.addEventListener("click", () => pickImage("avatar", "card"));
+    safe("profileAvatar")?.addEventListener("keydown", photoKeydown("avatar", "card"));
+    safe("profileBanner")?.addEventListener("click", () => pickImage("banner", "card"));
+    safe("profileBanner")?.addEventListener("keydown", photoKeydown("banner", "card"));
+    safe("profilePreviewAvatar")?.addEventListener("click", () => pickImage("avatar", "editor"));
+    safe("profilePreviewAvatar")?.addEventListener("keydown", photoKeydown("avatar", "editor"));
+    safe("profilePreviewBanner")?.addEventListener("click", () => pickImage("banner", "editor"));
+    safe("profilePreviewBanner")?.addEventListener("keydown", photoKeydown("banner", "editor"));
+    safe("profileAdjustAvatar")?.addEventListener("click", () => {
+      if (!draftAvatar) { showImageError("Envie uma foto primeiro, clicando na foto da prévia."); return; }
+      openCropEditor("avatar", draftAvatar, draftAvatarKey, draftAvatarFocalX, draftAvatarFocalY, draftAvatarZoom, "editor");
+    });
+    safe("profileAdjustBanner")?.addEventListener("click", () => {
+      if (!draftBanner) { showImageError("Envie um banner primeiro, clicando no banner da prévia."); return; }
+      openCropEditor("banner", draftBanner, draftBannerKey, draftBannerFocalX, draftBannerFocalY, draftBannerZoom, "editor");
     });
     safe("profileRemoveAvatar")?.addEventListener("click", () => {
       draftAvatarKey = ""; draftAvatar = "";
@@ -2257,10 +2420,7 @@
     head.append(avatarWrap);
     const avatarImg = avatarWrap.querySelector("img");
     if (avatarImg && (d.avatar_focal_x != null || d.avatar_focal_y != null || d.avatar_zoom != null)) {
-      const x = Math.round((d.avatar_focal_x || 0.5) * 100) + "%";
-      const y = Math.round((d.avatar_focal_y || 0.5) * 100) + "%";
-      avatarImg.style.objectPosition = x + " " + y;
-      avatarImg.style.transform = "scale(" + (d.avatar_zoom || 1) + ")";
+      registerImageFraming(avatarImg, avatarWrap, d.avatar_focal_x, d.avatar_focal_y, d.avatar_zoom);
     }
     const identity = node("div", null, "profile-summary-id");
     const nameRow = node("div", null, "profile-summary-name");
@@ -2380,6 +2540,7 @@
     createProfileSummary, profileStars, formatJoined,
     parseStreamUrl, liveUrlFor, isStreamerProfile, streamInfo, createStreamLink,
     applyAvatarShape, applyAccent, AVATAR_SHAPES,
+    registerImageFraming, registerBannerFraming,
     FRAME_CATALOG, THEME_CATALOG, TIER_ACCESS,
     userRoles, userRoleKey, requirementsForItem, userCanUse,
     isFrameAllowed, isThemeAllowed, applyRoleGating, syncSwatchSelection,

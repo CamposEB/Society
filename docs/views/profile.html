@@ -55,6 +55,7 @@
     <div class="profile-hero">
       <div id="profileBanner" class="profile-banner" role="img" aria-label="Banner do perfil">
         <span id="profileBannerHint">SUA JORNADA, SEU ESTILO</span>
+        <span class="pf-photo-cam" aria-hidden="true"></span>
       </div>
       <div class="profile-toolbar" role="toolbar" aria-label="Ações do perfil">
         <button id="profileGoLiveBtn" class="profile-golive" type="button" aria-pressed="false" hidden>🔴 Entrei ao vivo</button>
@@ -133,8 +134,8 @@
       </header>
 
       <div class="profile-editor-preview profile-preview-card" id="profilePreviewCard" data-frame="default" aria-label="Prévia ao vivo do seu card">
-        <div id="profilePreviewBanner" class="profile-banner profile-preview-banner"><span>Prévia do banner</span></div>
-        <div id="profilePreviewAvatar" class="profile-avatar profile-preview-avatar"></div>
+        <div id="profilePreviewBanner" class="profile-banner profile-preview-banner" role="button" tabindex="0" title="Clique para trocar o banner" aria-label="Banner do perfil — clique para trocar o banner"><span>Prévia do banner</span><span class="pf-photo-cam" aria-hidden="true"></span></div>
+        <div id="profilePreviewAvatar" class="profile-avatar profile-preview-avatar" role="button" tabindex="0" title="Clique para trocar a foto" aria-label="Foto de perfil — clique para trocar a foto"></div>
         <div class="profile-preview-name"><b id="profilePreviewName">Jogador</b><small id="profilePreviewMeta"></small></div>
         <span class="profile-preview-rank" id="profilePreviewRankWrap" hidden><img id="profilePreviewRank" alt=""><em id="profilePreviewStars" hidden></em></span>
       </div>
@@ -152,16 +153,15 @@
         <!-- ══════════ IDENTIDADE ══════════ -->
         <div class="profile-tab-panel" role="tabpanel" id="panel-identity" aria-labelledby="tab-identity">
           <div class="profile-form-grid">
-            <label>Foto de perfil
-              <input id="profileAvatarFile" type="file" accept="image/*">
-              <small>Imagem até 8 MB. Será otimizada antes de salvar.</small>
-            </label>
-            <label>Banner
-              <input id="profileBannerFile" type="file" accept="image/*">
-              <small>Imagem até 8 MB. Será ajustada para o cabeçalho do perfil.</small>
-            </label>
-            <button id="profileRemoveAvatar" class="profile-subtle-button" type="button">Remover foto</button>
-            <button id="profileRemoveBanner" class="profile-subtle-button" type="button">Remover banner</button>
+            <p class="profile-photo-hint is-wide">Clique na <b>foto</b> ou no <b>banner</b> da prévia acima para trocar. Depois é só arrastar para enquadrar e dar zoom. Imagem até 8 MB.</p>
+            <input id="profileAvatarFile" class="pf-hidden-input" type="file" accept="image/*" aria-label="Foto de perfil">
+            <input id="profileBannerFile" class="pf-hidden-input" type="file" accept="image/*" aria-label="Banner">
+            <div class="profile-photo-actions is-wide">
+              <button id="profileAdjustAvatar" class="profile-subtle-button" type="button">Ajustar foto</button>
+              <button id="profileRemoveAvatar" class="profile-subtle-button" type="button">Remover foto</button>
+              <button id="profileAdjustBanner" class="profile-subtle-button" type="button">Ajustar banner</button>
+              <button id="profileRemoveBanner" class="profile-subtle-button" type="button">Remover banner</button>
+            </div>
             <label>Nome de exibição
               <input id="profileDisplayNameInput" maxlength="28" required>
             </label>

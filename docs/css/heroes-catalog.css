@@ -54,6 +54,7 @@
   font-family: 'Rajdhani', system-ui, sans-serif;
   letter-spacing: 0.04em;
 }
+.hc-data-age { margin: -8px 0 12px; color: var(--hc-mute); font-size: .78rem; }
 
 /* ─── Grid de cards (ambas as seções) ─── */
 .hc-recent,

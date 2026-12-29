@@ -117,6 +117,7 @@ canvas{border:1px solid var(--border);box-shadow:none}
 .streamer-card{display:flex;flex-direction:column;gap:12px;padding:16px}
 .streamer-card-top{display:flex;gap:12px;align-items:center}
 .streamer-avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#1a1f2e;flex:0 0 52px}
+.streamer-avatar-wrap{width:52px;height:52px;flex:0 0 52px;display:block;overflow:hidden;border-radius:50%}
 .streamer-name{font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .streamer-badge{font-size:10px;letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:rgba(255,70,70,.14);color:#ff7a7a;border:1px solid rgba(255,70,70,.28)}
 .streamer-sub{font-size:12px;opacity:.75;margin-top:2px}
@@ -138,3 +139,65 @@ canvas{border:1px solid var(--border);box-shadow:none}
 .adm-streamer-link{font-size:12px;word-break:break-all}
 .adm-streamer-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .adm-streamer-prio{width:72px}
+
+/* Streamers: cabeçalho de seção, painéis, estado vazio e formulário */
+.section-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin:4px 0 14px}
+.section-head h2{margin:0;font-size:clamp(1.3rem,2.6vw,1.6rem);letter-spacing:-.01em}
+.section-head .eyebrow{margin:0}
+.section-sub{margin:4px 0 0;color:var(--muted, #8e98b4);font-size:.88rem}
+.panel{display:flex;flex-direction:column;gap:14px;min-width:0;background:var(--surface, #14161d);border:1px solid var(--border, rgba(255,255,255,.08));border-radius:var(--radius-lg, 16px);padding:18px 20px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.panel-head>div{display:grid;gap:2px;min-width:0}
+.panel-head h3{margin:0;font-size:1.05rem}
+.ghost-btn{background:transparent;color:var(--text, #f5f5f5);border:1px solid var(--border, rgba(255,255,255,.14));border-radius:var(--radius-md, 10px);padding:7px 14px;font-weight:700;font-size:.82rem;cursor:pointer}
+.ghost-btn:hover:not(:disabled){background:var(--surface-2, rgba(255,255,255,.06));border-color:var(--text-muted, #8e98b4)}
+.empty-state{border:1px dashed var(--border, rgba(255,255,255,.14));border-radius:var(--radius-md, 10px);padding:18px;color:var(--muted, #8e98b4);font-size:.86rem}
+.empty-state b{display:block;color:var(--text, #f5f5f5);margin-bottom:2px}
+.form-msg{margin:0;font-size:.84rem}
+.form-msg.is-error{color:#ff7a7a}
+.form-msg.is-ok{color:#3ecf8e}
+.primary-btn{background:var(--primary, #d9b85c);color:var(--text-inverse, #14161d);border:1px solid transparent;border-radius:var(--radius-md, 10px);padding:9px 18px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.primary-btn:hover:not(:disabled){background:var(--primary-hover, #e8c96b)}
+.streamer-my-wrap h4{margin:0 0 10px;font-size:1rem}
+.streamer-my-item small,.streamer-sub small{display:block;margin-top:2px}
+/* Desktop: painéis lado a lado (aprovados | solicitar). Abaixo de 980px empilha. */
+@media (max-width:980px){.streamers-layout{grid-template-columns:1fr}.panel{padding:16px 14px}}
+@media (max-width:600px){
+  .streamers-grid{grid-template-columns:1fr}
+  .streamer-card{padding:14px}
+  .streamer-card-top{gap:10px}
+  .streamer-info{font-size:11px}
+  .streamer-my-item{flex-wrap:wrap}
+  .panel-head{flex-wrap:wrap}
+  .streamer-watch{width:100%;justify-content:center}
+  .section-head{margin-bottom:10px}
+  .section-head h2{font-size:1.25rem}
+}
+
+/* Streamers: usar o espaço da aba e não herdar o limite do formulário de senha. */
+#tab-streamers .streamers-layout{width:100%;grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr);gap:20px}
+#tab-streamers .streamers-layout>.panel{box-sizing:border-box;width:100%;min-width:0;padding:20px}
+#tab-streamers .panel-head{align-items:center}
+#tab-streamers .panel-head .ghost-btn{flex:0 0 auto;white-space:nowrap}
+#tab-streamers .settings-form{width:100%;max-width:none;gap:12px}
+#tab-streamers .settings-form[hidden]{display:none}
+#tab-streamers .settings-form label{width:100%;margin:0}
+#tab-streamers .settings-form input,
+#tab-streamers .settings-form select,
+#tab-streamers .settings-form button{box-sizing:border-box;width:100%;min-width:0}
+#tab-streamers .settings-form button{justify-content:center}
+#tab-streamers .empty-state p{margin:8px 0 0}
+@media(max-width:980px){#tab-streamers .streamers-layout{grid-template-columns:minmax(0,1fr)}#tab-streamers .streamers-layout>.panel{padding:16px 14px}}
+
+/* Sorteador de herói */
+.random-hero-dialog{width:min(400px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:0;overflow:auto;color:var(--text);background:transparent;border:0}
+.random-hero-dialog::backdrop{background:rgba(5,7,12,.84);backdrop-filter:blur(4px)}
+.random-hero-card{display:flex;flex-direction:column;align-items:center;padding:26px 24px 22px;border:1px solid var(--gold);border-radius:16px;background:var(--surface);box-shadow:var(--shadow-lg);text-align:center}
+.random-hero-eyebrow{margin:0 0 16px;color:var(--gold);font-size:.8rem;font-weight:800;letter-spacing:.1em}
+.random-hero-image{width:120px;height:120px;flex:none;object-fit:cover;border:3px solid var(--gold);border-radius:50%;box-shadow:0 4px 12px rgba(230,195,77,.3)}
+.random-hero-name{margin:12px 0 4px;font-family:Rajdhani,Outfit,sans-serif;font-size:2rem;text-transform:uppercase}
+.random-hero-role{margin:0 0 20px;color:var(--text-muted)}
+.random-hero-card button{width:100%;min-height:42px}
+.random-hero-again{margin-bottom:9px}
+.random-hero-close{background:transparent;color:var(--text-muted);border-color:var(--border)}
+@media(max-width:600px){.random-hero-card{padding:22px 18px 18px}.random-hero-image{width:104px;height:104px}}

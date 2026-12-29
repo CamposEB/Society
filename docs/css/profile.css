@@ -416,13 +416,12 @@ button.pf-social-item:hover, a.pf-social-item:hover { background: color-mix(in s
 .profile-preview-rank img { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(0,0,0,.5)); }
 .profile-preview-rank em { font-style: normal; font-weight: 800; font-size: .78rem; padding: 2px 8px; border-radius: 999px; color: #2a1c00; background: linear-gradient(180deg,#ffe38a,#e6b94d); }
 
-.profile-editor-tabs { display: flex; gap: 4px; margin: 14px 22px 0; padding: 4px; min-height: 50px; align-items: stretch; overflow-x: auto; scrollbar-width: none; border: 1px solid rgba(140,155,210,.2); border-radius: 12px; background: rgba(255,255,255,.04); }
+.profile-editor-tabs { display: flex; gap: 3px; margin: 10px 22px 0; padding: 3px; align-items: stretch; overflow-x: auto; scrollbar-width: none; border: 1px solid rgba(140,155,210,.2); border-radius: 10px; background: rgba(255,255,255,.04); }
 .profile-editor-tabs::-webkit-scrollbar { display: none; }
-.profile-tab { position: relative; flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 14px; border: 0; border-radius: 9px; background: transparent; color: var(--pf-mute); font: inherit; font-size: .84rem; font-weight: 700; line-height: 1.2; white-space: nowrap; cursor: pointer; transition: color .2s, background .25s; }
-.profile-tab:hover { color: #fff; }
-.profile-tab::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 2px; height: 3px; border-radius: 3px; background: var(--profile-accent); box-shadow: 0 0 12px var(--profile-accent); transform: scaleX(0); transition: transform .25s ease; }
-.profile-tab[aria-selected="true"] { color: #fff; background: color-mix(in srgb, var(--profile-accent) 18%, transparent); }
-.profile-tab[aria-selected="true"]::after { transform: scaleX(1); }
+.profile-tab { position: relative; flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 6px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--pf-mute); font: inherit; font-size: .8rem; font-weight: 700; line-height: 1.15; white-space: nowrap; cursor: pointer; transition: background .18s, color .18s; }
+.profile-tab:hover { color: #fff; background: rgba(255,255,255,.06); }
+.profile-tab[aria-selected="true"] { color: #fff; background: color-mix(in srgb, var(--profile-accent, #7c5cff) 26%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--profile-accent, #7c5cff) 55%, transparent), 0 2px 10px -4px var(--profile-accent, #7c5cff); }
+.profile-tab:focus-visible { outline: 2px solid var(--accent, #d9b85c); outline-offset: 1px; }
 .profile-tab[hidden] { display: none; }
 
 .profile-editor-body { flex: 1 1 auto; min-height: 0; display: grid; align-content: start; padding: 16px 22px; }
@@ -602,6 +601,8 @@ button.pf-social-item:hover, a.pf-social-item:hover { background: color-mix(in s
 }
 @media (max-width: 650px) {
   .profile-page-heading { align-items: flex-start; flex-direction: column; }
+  /* em coluna o flex-basis vira ALTURA: sem isso o cabeçalho ganha 380px vazios */
+  .profile-page-heading-copy { flex: 0 1 auto; }
   .profile-page-heading-actions { width: 100%; }
   .profile-page-heading-actions .profile-back-button { flex: 1; }
   .profile-card { padding: 0 14px 18px; }
@@ -620,6 +621,7 @@ button.pf-social-item:hover, a.pf-social-item:hover { background: color-mix(in s
   .profile-editor-preview, .profile-editor-tabs { margin-inline: 16px; }
   .profile-editor-body { padding: 14px 16px; }
   .profile-form-grid { grid-template-columns: 1fr; }
+  .profile-tab { flex: 0 0 auto; min-height: 36px; padding: 6px 12px; font-size: .78rem; }
   .profile-dialog-actions { padding: 12px 16px 16px; flex-direction: column-reverse; }
   .profile-dialog-actions button { width: 100%; }
   .pf-picker-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
@@ -630,6 +632,10 @@ button.pf-social-item:hover, a.pf-social-item:hover { background: color-mix(in s
   .pf-social-item { flex: 1 1 0; min-width: 0; padding: 10px 8px; }
   /* stats: duas colunas que encolhem (sem minmax(190px) espremendo) */
   .profile-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* abas do editor: cabem as quatro no celular sem corte */
+  .profile-editor-tabs { margin-inline: 12px; padding: 3px; gap: 2px; }
+  .profile-tab { min-height: 32px; padding: 5px 8px; font-size: .72rem; }
+  .profile-editor-body { padding: 12px; }
 }
 @media (max-width: 380px) {
   .profile-stats-grid, .profile-game-details { grid-template-columns: 1fr; }
@@ -1291,7 +1297,7 @@ html[data-perf="lite"] :is(.profile-card,.profile-preview-card):is(
 .image-crop-mask-wrap[data-kind="banner"] { aspect-ratio: 16 / 6; }
 .image-crop-mask {
   position: relative; width: 100%; height: 100%; overflow: hidden;
-  border-radius: 50%;
+  border-radius: var(--pf-avatar-radius, 50%);
 }
 .image-crop-mask-wrap[data-kind="banner"] .image-crop-mask { border-radius: 10px; }
 .image-crop-mask img {
@@ -1300,6 +1306,7 @@ html[data-perf="lite"] :is(.profile-card,.profile-preview-card):is(
   display: block; transform-origin: center; transform: translate(-50%, -50%) scale(1);
   will-change: transform, object-position;
   cursor: grab;
+  touch-action: none;
 }
 .image-crop-mask img:active { cursor: grabbing; }
 
@@ -1327,4 +1334,56 @@ html[data-perf="lite"] :is(.profile-card,.profile-preview-card):is(
 .profile-crop-preview img {
   width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block;
   transform-origin: center; transform: scale(1); transition: object-position .1s, transform .1s;
+}
+
+/* ═══ CLIQUE NA FOTO/BANNER PARA TROCAR (sem input de arquivo visível) ═══ */
+.pf-hidden-input { display: none !important; }
+.profile-photo-hint { margin: 0; color: var(--pf-mute); font-size: .82rem; line-height: 1.45; }
+.profile-photo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.profile-photo-actions .profile-subtle-button { min-height: 36px; padding: 7px 12px; font-size: .82rem; }
+#profilePreviewAvatar, #profilePreviewBanner { cursor: pointer; }
+#profileAvatar.is-photo-clickable, #profileBanner.is-photo-clickable { cursor: pointer; }
+#profilePreviewAvatar:focus-visible, #profilePreviewBanner:focus-visible,
+#profileAvatar:focus-visible, #profileBanner:focus-visible { outline: 2px solid var(--accent, #d9b85c); outline-offset: 2px; }
+/* Ícone de câmera (SVG) usado no hover da foto/banner */
+:root { --pf-cam-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='white' stroke-width='2' d='M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z'/%3E%3Ccircle cx='12' cy='13' r='4'/%3E%3C/svg%3E"); }
+/* Banner: selo no canto, aparece no hover/foco */
+.profile-banner .pf-photo-cam {
+  position: absolute; right: 10px; bottom: 10px; z-index: 3;
+  width: 34px; height: 34px; display: block;
+  background-color: rgba(7,8,10,.72);
+  background-image: var(--pf-cam-svg);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 55%;
+  border-radius: 50%; border: 1px solid rgba(255,255,255,.35);
+  pointer-events: none;
+  opacity: 0; transition: opacity .18s;
+}
+[data-profile-mode="self"] #profileBanner:hover .pf-photo-cam,
+[data-profile-mode="self"] #profileBanner:focus-visible .pf-photo-cam,
+.profile-preview-banner:hover .pf-photo-cam,
+.profile-preview-banner:focus-visible .pf-photo-cam { opacity: 1; }
+/* Avatar: câmera num selo central, aparece no hover/foco */
+#profileAvatar::after, .profile-preview-avatar::after {
+  content: ""; position: absolute; inset: 0; z-index: 2;
+  border-radius: inherit;
+  background-color: transparent;
+  background-image: var(--pf-cam-svg), radial-gradient(circle at center, rgba(7,8,10,.78) 0 17px, transparent 18px);
+  background-repeat: no-repeat, no-repeat;
+  background-position: center, center;
+  background-size: 18px 18px, 100% 100%;
+  pointer-events: none;
+  opacity: 0; transition: opacity .18s;
+}
+[data-profile-mode="self"] #profileAvatar:hover::after,
+[data-profile-mode="self"] #profileAvatar:focus-visible::after,
+.profile-preview-avatar:hover::after,
+.profile-preview-avatar:focus-visible::after { opacity: 1; }
+/* Sem hover (toque): o convite fica sempre visível */
+@media (hover: none), (pointer: coarse) {
+  [data-profile-mode="self"] #profileAvatar::after,
+  .profile-preview-avatar::after { opacity: .8; }
+  [data-profile-mode="self"] #profileBanner .pf-photo-cam,
+  .profile-preview-banner .pf-photo-cam { opacity: .9; }
 }

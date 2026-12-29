@@ -16,7 +16,7 @@
     ["Analisar denúncias, filtrar, exportar e agir em lote", "admin"],
     ["Silenciar e remover silenciamentos", "mod"], ["Ver usuários, conceder moedas e moderar contas", "admin"],
   ];
-  const S = { role: "user", reports: [], mutes: [], accounts: [], filter: "open", cat: "", sort: "new", q: "", sel: new Set(), selMutes: new Set(), roleFilter: "all", accQ: "", accSort: "role", log: [], timer: 0, profileCache: new Map(), previewNick: "", profileSeq: 0, profileQ: "", shopItems: [], shopOrders: [], shopOrderFilter: "pending", shopEditingId: null };
+  const S = { role: "user", reports: [], mutes: [], accounts: [], pendingBuilds: [], pendingStreamers: [], filter: "open", cat: "", sort: "new", q: "", sel: new Set(), selMutes: new Set(), roleFilter: "all", accQ: "", accSort: "role", log: [], timer: 0, profileCache: new Map(), previewNick: "", profileSeq: 0, profileQ: "", shopItems: [], shopOrders: [], shopOrderFilter: "pending", shopEditingId: null };
   const rank = (r) => ORDER.indexOf(r);
   const has = (min) => rank(S.role) >= rank(min);
   // Espelho do backend (functions/_lib/session.js isModOrAbove + mod/action.js):
@@ -65,8 +65,10 @@
     return text.slice(0, 1).toLocaleUpperCase("pt-BR") || "?";
   }
   function profileAvatar(p, cls) {
+    const source = p || {};
+    const normalized = { ...source, avatar: source.avatar || source.avatar_url || null };
     if (window.ProfileUI && typeof window.ProfileUI.createAvatar === "function") {
-      const avatar = window.ProfileUI.createAvatar(p || {}, cls);
+      const avatar = window.ProfileUI.createAvatar(normalized, cls);
       if (p && p.frame) avatar.dataset.frame = p.frame;
       if (p && p.accent) avatar.style.setProperty("--profile-accent", p.accent);
       return avatar;
@@ -240,22 +242,6 @@
   }
 
   function renderAccess() {
-    const info = ROLE[S.role];
-    $("admAccessTitle").textContent = TITLE[S.role];
-    const badge = $("admRoleBadge"); badge.textContent = info[0].toUpperCase(); badge.className = "role-badge " + info[1];
-    const ladder = $("admLadder"); ladder.textContent = "";
-    ORDER.forEach((r, i) => {
-      const li = el("li", ROLE[r][0], ROLE[r][1] + (i < rank(S.role) ? " is-done" : "") + (r === S.role ? " is-current" : ""));
-      if (r === S.role) li.setAttribute("aria-current", "true");
-      ladder.append(li);
-    });
-    const perms = $("admPerms"); perms.textContent = "";
-    FEATURES.forEach(([label, min]) => {
-      const on = has(min);
-      const li = el("li", null, on ? "" : "is-off");
-      li.append(el("span", on ? "✓" : "—", "perm-icon"), el("span", label + (on ? "" : " · exige " + ROLE[min][0])));
-      perms.append(li);
-    });
     document.querySelectorAll("#admRoot [data-min]").forEach((s) => {
       s.hidden = s.dataset.min === "staff" ? !isStaff() : !has(s.dataset.min);
     });
@@ -299,13 +285,14 @@
   }
 
   /* ── Painel ── */
-  function stat(label, n, cls) { const d = el("div", null, "adm-stat " + (cls || "")); d.append(el("b", String(n)), el("span", label)); return d; }
+  function stat(label, n, cls, target) { const d = el("button", null, "adm-stat " + (cls || "")); d.type = "button"; d.append(el("b", String(n)), el("span", label)); if (target) d.addEventListener("click", () => document.getElementById(target)?.scrollIntoView({ behavior: "smooth", block: "start" })); return d; }
   function counts() { const c = { open: 0, reviewed: 0, resolved: 0, dismissed: 0 }; S.reports.forEach((r) => { if (c[r.status] != null) c[r.status]++; }); return c; }
   function renderStats() {
     const c = counts(), box = $("admStats"); if (!box) return; box.textContent = "";
-    box.append(stat("Pendentes", c.open, c.open ? "is-alert" : "is-ok"), stat("Em análise", c.reviewed, c.reviewed ? "is-warn" : ""),
-      stat("Resolvidas", c.resolved, "is-ok"), stat("Descartadas", c.dismissed));
-    if (isStaff()) box.append(stat("Silenciados agora", S.mutes.length, S.mutes.length ? "is-warn" : ""));
+    box.append(stat("Denúncias pendentes", c.open, c.open ? "is-alert" : "is-ok", "admReportsSection"),
+      stat("Builds aguardando", S.pendingBuilds.length, S.pendingBuilds.length ? "is-warn" : "", "admBuildsSection"),
+      stat("Solicitações de streamer", S.pendingStreamers.length, S.pendingStreamers.length ? "is-warn" : "", "admStreamersSection"),
+      stat("Usuários silenciados", S.mutes.length, S.mutes.length ? "is-warn" : "", "admMutesSection"));
     if (isStaff() && S.accounts.length) box.append(stat("Contas", S.accounts.length), stat("Equipe", S.accounts.filter((a) => ["mod", "admin", "dev"].includes(a.role)).length));
   }
 
@@ -461,6 +448,16 @@
       const row = el("article", null, "moderation-role-item adm-account" + (isSelf ? " is-self" : ""));
       const idWrap = el("div", null, "adm-account-id");
       idWrap.append(profileAvatar(acc, "adm-profile-result-avatar adm-account-avatar"));
+      const avatarNode = idWrap.firstElementChild;
+      if (!acc.avatar && !acc.avatar_url && !S.profileCache.has(String(acc.nick || "").toLowerCase())) {
+        fetch("/api/users/" + encodeURIComponent(acc.nick), { headers: { Accept: "application/json" } }).then((response) => response.ok ? response.json() : null).then((data) => {
+          const profile = data && data.profile;
+          if (!profile || !avatarNode.isConnected) return;
+          S.profileCache.set(String(acc.nick).toLowerCase(), profile);
+          const hydrated = { ...acc, ...profile };
+          avatarNode.replaceWith(profileAvatar(hydrated, "adm-profile-result-avatar adm-account-avatar"));
+        }).catch(() => {});
+      }
       const copyBox = el("div", null, "adm-account-copy");
       const accName = el("b", acc.display_name || acc.nick, "adm-account-name");
       if (window.RoleColors) window.RoleColors.apply(accName, acc);
@@ -650,7 +647,7 @@
     $("admLogEmpty").hidden = S.log.length > 0;
     S.log.forEach((e) => { const li = el("li", null, e.err ? "is-error" : ""); li.append(el("time", new Intl.DateTimeFormat("pt-BR", { timeStyle: "medium" }).format(new Date(e.ts * 1000))), el("span", e.text)); ul.append(li); });
   }
-  const renderAll = () => { renderAccess(); renderTools(); renderStats(); renderChips(); renderReports(); renderMutes(); renderAccounts(); renderShopItems(); renderShopOrders(); renderLog(); };
+  const renderAll = () => { renderAccess(); renderStats(); renderChips(); renderReports(); renderMutes(); renderAccounts(); renderShopItems(); renderShopOrders(); renderLog(); renderPendingBuilds(); };
 
   function refresh() {
     if (has("admin")) send({ t: "moderation_list" });
@@ -667,6 +664,47 @@
     else if (/_saved$/.test(m.t)) { msg(m.m, false); log(m.m || "Ação concluída"); setTimeout(refresh, 400); }
     else if (/_error$/.test(m.t)) { msg(m.m, true); log(m.m || "Erro", true); }
   }
+  function renderPendingBuilds() {
+    const box = $("admPendingBuilds"), empty = $("admPendingBuildsEmpty");
+    if (!box) return;
+    box.replaceChildren();
+    const list = Array.isArray(S.pendingBuilds) ? S.pendingBuilds : [];
+    if (empty) empty.hidden = list.length > 0;
+    list.forEach((raw) => {
+      const author = raw.author && typeof raw.author === "object" ? raw.author : {};
+      const item = { ...raw, author: author.nick || raw.author_nick || raw.author || "equipe",
+        author_display_name: author.display_name || author.nick || raw.author_display_name,
+        author_role: author.role || raw.author_role, author_avatar_url: author.avatar_url || raw.author_avatar_url,
+        author_avatar_focal_x: author.avatar_focal_x ?? raw.author_avatar_focal_x,
+        author_avatar_focal_y: author.avatar_focal_y ?? raw.author_avatar_focal_y,
+        author_avatar_zoom: author.avatar_zoom ?? raw.author_avatar_zoom,
+        helpful: Number(raw.likes_count || 0), not_helpful: 0 };
+      const card = typeof window.createBuildRow === "function" ? window.createBuildRow(item, "all") : el("article", item.hero + " · " + item.lane + " · " + item.patch, "moderation-role-item");
+      card.classList.add("adm-pending-build-card");
+      const actions = el("div", null, "adm-pending-build-actions"), status = el("small", "", "adm-pending-build-status");
+      [["Aprovar", "approve", "primary-btn"], ["Rejeitar", "reject", "ghost-btn danger"]].forEach(([label, action, cls]) => {
+        let button;
+        button = btn(label, async () => {
+          button.disabled = true; status.textContent = "Salvando…";
+          try {
+            const response = await fetch("/api/mod/action", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, target_type: "build", target_id: item.id }) });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.error || "Não foi possível atualizar a build.");
+            S.pendingBuilds = S.pendingBuilds.filter((b) => b.id !== item.id);
+            renderPendingBuilds(); renderStats();
+          } catch (error) { status.textContent = error.message; button.disabled = false; }
+        }, cls);
+        actions.append(button);
+      });
+      actions.append(status); card.append(actions); box.append(card);
+    });
+  }
+  window.addEventListener("society:mod-queue", (event) => {
+    const data = event.detail || {};
+    S.pendingBuilds = data.pending_builds || [];
+    S.pendingStreamers = data.pending_streamers || [];
+    renderPendingBuilds(); renderStats();
+  });
   function onShow() {
     S.role = window.Society?.role?.() || "user";
     renderAll(); renderProfileShortcuts(); refresh();
@@ -766,6 +804,10 @@
     const root = $("admRoot");
     if (!root || root.dataset.rendered) return;
     root.dataset.rendered = "1";
+    let anchor = $("admMessage");
+    ["admSummarySection", "admReportsSection", "admBuildsSection", "admStreamersSection", "admMutesSection", "admAccountsSection", "admProfileSection"].forEach((id) => {
+      const section = $(id); if (section && anchor && section !== anchor) { root.insertBefore(section, anchor.nextSibling); anchor = section; }
+    });
     bind();
     onShow();
   }
