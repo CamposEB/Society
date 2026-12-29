@@ -208,9 +208,10 @@
 
 /* author avatar in build cards */
 .hh-author-avatar-wrap{
-  display:flex; align-items:center; margin-right:8px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; width:28px; height:28px;
+  overflow:hidden; border-radius:50%; margin-right:8px; flex:0 0 28px;
 }
-.hh-author-avatar{
+.hh-author-avatar-wrap img{
   width:28px; height:28px; border-radius:50%; object-fit:cover; border:2px solid var(--hh-line);
 }
 

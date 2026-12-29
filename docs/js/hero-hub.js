@@ -74,6 +74,7 @@
   }
 
   function laneName(lane) { return S().laneName(lane); }
+  function patchLabel(value) { return /^S42$/i.test(String(value || '')) ? 'S42 · histórico' : String(value || 'Patch não informado'); }
 
   // ───────────── dados da comunidade ─────────────
   function allKnownBuilds() {
@@ -421,7 +422,7 @@
     var action = cur.builds.length > 1
       ? linkBtn('Ver todas →', function () { cur.tab = 'builds'; renderTabs(); renderPanel(); }) : null;
     var c = card(cur.featuredId != null && f ? 'BUILD SELECIONADA' : 'BUILD EM DESTAQUE',
-      f ? laneName(f.lane) + ' · ' + f.patch : 'Melhor avaliada pela comunidade', action);
+      f ? laneName(f.lane) + ' · ' + patchLabel(f.patch) : 'Melhor avaliada pela comunidade', action);
     c.classList.add('hh-featured');
     if (!f) {
       c.appendChild(emptyBlock(
@@ -477,7 +478,7 @@
       var row = el('div', null, 'hh-row');
       row.appendChild(tierBadge(e.tier));
       var copy = el('span', null, 'hh-row-copy');
-      copy.append(el('b', laneName(e.lane)), el('small', e.patch + ' · por ' + e.author));
+      copy.append(el('b', laneName(e.lane)), el('small', patchLabel(e.patch) + ' · por ' + e.author));
       row.appendChild(copy);
       row.appendChild(el('span', '▲ ' + Number(e.helpful || 0), 'hh-row-score'));
       list.appendChild(row);
@@ -521,19 +522,16 @@
     var c = el('article', null, 'hh-panel hh-list-card');
     var head = el('header', null, 'hh-list-card-head');
     var tags = el('div', null, 'hh-tags');
-    tags.append(el('span', laneName(b.lane), 'hh-tag'), el('span', b.patch, 'hh-tag is-muted'));
+    tags.append(el('span', laneName(b.lane), 'hh-tag'), el('span', patchLabel(b.patch), 'hh-tag is-muted'));
     head.appendChild(tags);
-    if (b.author && b.author.avatar_url) {
-      var avatarImg = el('img', null, 'hh-author-avatar');
-      avatarImg.src = b.author.avatar_url;
-      avatarImg.alt = b.author.nick || b.author.display_name || 'Autor';
-      avatarImg.loading = 'lazy';
-      avatarImg.decoding = 'async';
-      var avatarWrap = el('span', null, 'hh-author-avatar-wrap');
-      avatarWrap.appendChild(avatarImg);
+    if (b.author_avatar_url && window.ProfileUI && window.ProfileUI.createAvatar) {
+      var avatarWrap = window.ProfileUI.createAvatar({ display_name: b.author_display_name || b.author, avatar: b.author_avatar_url,
+        avatar_focal_x: b.author_avatar_focal_x, avatar_focal_y: b.author_avatar_focal_y, avatar_zoom: b.author_avatar_zoom }, 'hh-author-avatar-wrap');
+      avatarWrap.style.cssText += ';display:inline-flex;flex:0 0 28px;width:28px;height:28px;overflow:hidden;border-radius:50%';
       head.insertBefore(avatarWrap, head.firstChild);
     }
-    head.appendChild(el('small', 'por ' + (b.author.nick || b.author.display_name || b.author) + ' · ' + S().relDate(b.created_at), 'hh-muted'));
+    head.appendChild(el('small', 'por ' + (b.author_display_name || b.author || 'equipe') + ' · ' + S().relDate(b.created_at), 'hh-muted'));
+    if (b.title) head.appendChild(el('strong', b.title, 'hh-build-title'));
     var rb = roleBadge(b.author_role);
     if (rb) {
       rb.classList.add('hh-author-role-small');
@@ -548,9 +546,12 @@
     c.appendChild(gear);
     if (b.notes) c.appendChild(el('p', b.notes, 'hh-notes'));
     var foot = el('div', null, 'hh-foot');
-    var see = linkBtn('Ver em destaque', function () {
+    var see = linkBtn('Ver detalhes', function () {
+      if (typeof window.openBuildDetail === 'function') window.openBuildDetail(b);
+      else {
       cur.featuredId = b.id; cur.tab = 'overview'; renderBanner(); renderTabs(); renderPanel();
       window.scrollTo(0, 0);
+      }
     });
     foot.append(see, voteBox('builds', b));
     c.appendChild(foot);
@@ -585,6 +586,9 @@
 
   function renderBuildsTab(panel) {
     var list = el('div', null, 'hh-list');
+    var retry = linkBtn('↻ Atualizar builds', fetchBuilds);
+    retry.classList.add('hh-build-retry');
+    panel.appendChild(retry);
     var bs = sortBuilds(cur.builds);
     if (!bs.length) {
       list.appendChild(emptyBlock(cur.state === 'loading' ? 'Carregando builds...' : 'Nenhuma build publicada para ' + cur.name + '.',

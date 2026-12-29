@@ -7,6 +7,7 @@
   // ---- o que o app.js pegava do servidor/estado, agora fixo ----
   const $ = id => document.getElementById(id);
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+  const communityPatchLabel = patch => /^S42$/i.test(String(patch || "")) ? "S42 · histórico" : String(patch || "Patch não informado");
   let COMMUNITY_META = [], COMMUNITY_BUILDS = [], COMMUNITY_BUILDS_TRENDING = [], COMMUNITY_BUILDS_RECENT = [];
   let COMMUNITY_META_LANE = "all", COMMUNITY_SETUP_DONE = true;
   let BUILD_REQUEST_ID = 0, BUILD_LOAD_TIMER = null, BUILD_FILTER_TIMER = null;
@@ -333,7 +334,7 @@ function metaLaneCard(lane, used){
   const badge = tierBadge(tier, "meta-tier-badge is-small");
   if (badge) info.append(badge);
   info.append(el("small", entries.length
-    ? "▲ " + communityRating(entries[0]) + " relevantes · " + entries[0].patch
+    ? "▲ " + communityRating(entries[0]) + " relevantes · " + communityPatchLabel(entries[0].patch)
     : "Referência do catálogo"));
   content.append(info);
 
@@ -484,7 +485,7 @@ function metaHeroCard(entry){
 
   const body = el("div", null, "meta-route-body");
   const tags = el("div", null, "meta-route-tags");
-  tags.append(el("span", "Patch " + entry.patch, "community-game-tag"));
+  tags.append(el("span", "Patch " + communityPatchLabel(entry.patch), "community-game-tag"));
   const roles = heroRolesText(hero);
   if (roles) tags.append(el("span", roles, "community-game-tag is-muted"));
   body.append(tags);
@@ -576,7 +577,7 @@ function homeLaneCard(lane, used){
   content.append(el("span", communityLaneName(lane), "home-lane-label"));
   content.append(el("b", primaryName || "Sem indicação", "home-lane-name"));
   content.append(el("small", entries.length
-    ? "▲ " + communityRating(entries[0]) + " relevantes · " + entries[0].patch
+    ? "▲ " + communityRating(entries[0]) + " relevantes · " + communityPatchLabel(entries[0].patch)
     : "Referência do catálogo", "home-lane-meta"));
 
   const picks = entries.length
@@ -664,7 +665,7 @@ function renderHomeLiveMeta(){
           name: entry.hero,
           tier: entry.tier,
           lane: entry.lane,
-          metric: communityRating(entry) + " 👍 · " + entry.patch,
+          metric: communityRating(entry) + " 👍 · " + communityPatchLabel(entry.patch),
           reference: false
         }));
     if (!cards.length) grid.append(el("p", "Ainda não há heróis para mostrar.", "home-preview-empty"));
@@ -686,7 +687,7 @@ function renderHomeCommunityPreviews(){
   if (!topBuilds.length) trending.append(el("p", "Ainda não há builds para destacar.", "home-preview-empty"));
   topBuilds.forEach(entry => trending.append(homeCommunityRow(
     entry.hero,
-    communityLaneName(entry.lane) + " · " + entry.patch + " · por " + entry.author,
+    communityLaneName(entry.lane) + " · " + communityPatchLabel(entry.patch) + " · por " + entry.author,
     entry.helpful_30d + " úteis nos últimos 30 dias",
     "builds",
     entry.hero
@@ -694,7 +695,7 @@ function renderHomeCommunityPreviews(){
   if (!recentBuilds.length) recent.append(el("p", "Ainda não há builds publicadas.", "home-preview-empty"));
   recentBuilds.forEach(entry => recent.append(homeCommunityRow(
     entry.hero,
-    communityLaneName(entry.lane) + " · " + entry.patch + " · por " + entry.author,
+    communityLaneName(entry.lane) + " · " + communityPatchLabel(entry.patch) + " · por " + entry.author,
     communityDate(entry.created_at),
     "builds",
     entry.hero
@@ -896,7 +897,7 @@ function openBuildDetail(entry){
   title.append(el("p", "DETALHES DA BUILD", "community-game-eyebrow"));
   const detailTitle = el("h2", entry.hero, "build-detail-title");
   detailTitle.id = "buildDetailTitle";
-  title.append(detailTitle, el("p", communityLaneName(entry.lane) + " · " + entry.patch,
+  title.append(detailTitle, el("p", communityLaneName(entry.lane) + " · " + communityPatchLabel(entry.patch),
     "build-detail-subline"));
   identity.append(title);
   const close = el("button", "Fechar", "build-detail-close");

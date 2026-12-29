@@ -235,11 +235,16 @@
   }
   function mapBuild(b) {
     return {
-      id: b.id, hero: b.hero, lane: b.lane, items: b.items || [], emblem: b.emblem || "",
+      id: b.id, title: b.title || "", hero: b.hero, lane: b.lane, items: b.items || [], emblem: b.emblem || "",
       spell: b.spell || "", patch: b.patch || "", notes: b.notes || "",
       author: b.author ? b.author.nick : "equipe",
+      author_display_name: b.author ? (b.author.display_name || b.author.nick) : "equipe",
       author_role: b.author ? (b.author.role || null) : null,
       author_name_color: b.author ? (b.author.name_color || "default") : "default",
+      author_avatar_url: b.author ? (b.author.avatar_url || null) : null,
+      author_avatar_focal_x: b.author && b.author.avatar_focal_x != null ? b.author.avatar_focal_x : null,
+      author_avatar_focal_y: b.author && b.author.avatar_focal_y != null ? b.author.avatar_focal_y : null,
+      author_avatar_zoom: b.author && b.author.avatar_zoom != null ? b.author.avatar_zoom : null,
       helpful: b.likes_count || 0, helpful_7d: b.likes_count || 0, helpful_30d: b.likes_count || 0,
       not_helpful: 0, my_vote: b.liked_by_me ? 1 : 0,
       own: Boolean(ME && b.author && b.author.nick === ME.nick),

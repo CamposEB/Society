@@ -94,6 +94,7 @@
 .build-icon-herois .build-icon-placeholder{font-size:.75rem}
 .build-row-auxiliary{display:flex;align-items:center;gap:5px}
 .build-row-author{display:grid;gap:3px;min-width:0;padding-left:10px;border-left:1px solid var(--border)}
+.build-row-author{grid-template-columns:26px minmax(0,1fr);align-items:center}.build-row-author-avatar{grid-row:span 2;width:24px;height:24px;overflow:hidden;border-radius:50%}.build-row-author-avatar img{width:100%;height:100%;object-fit:cover}.build-row-author small{grid-column:2}
 .build-row-author b{overflow:hidden;color:var(--text-subtle);font-size:.7rem;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
 .build-row-voting{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:114px;padding:6px 9px;border-left:1px solid var(--border)}
 .build-row-score{min-width:28px;color:var(--text-muted);font-size:.74rem;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
@@ -346,3 +347,4 @@
   .meta-suggest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   #metaForm{grid-template-columns:1fr}
 }
+.build-detail-author-avatar{display:inline-flex;width:28px;height:28px;overflow:hidden;vertical-align:middle;border-radius:50%;margin-right:8px}.build-detail-author-avatar img{width:100%;height:100%;object-fit:cover}

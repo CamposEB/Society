@@ -48,10 +48,15 @@ async function loadStreamers(){
       const card = document.createElement('article');
       card.className = 'streamer-card panel';
       const top = document.createElement('div'); top.className = 'streamer-card-top';
+      const avWrap = document.createElement('span'); avWrap.className = 'streamer-avatar-wrap';
       const av = document.createElement('img'); av.className = 'streamer-avatar';
       av.alt = (s.display_name || s.nick || 'Streamer');
       av.src = s.avatar_url || '/img/logo.png';
       av.loading = 'lazy';
+      avWrap.appendChild(av);
+      if (window.ProfileUI && window.ProfileUI.registerImageFraming) {
+        window.ProfileUI.registerImageFraming(av, avWrap, s.avatar_focal_x, s.avatar_focal_y, s.avatar_zoom);
+      }
       const meta = document.createElement('div'); meta.className = 'streamer-meta';
       const name = document.createElement('div'); name.className = 'streamer-name';
       name.textContent = s.display_name || s.nick || 'Streamer';
@@ -64,7 +69,7 @@ async function loadStreamers(){
       if (s.main_hero) bits.push('Main: ' + s.main_hero);
       sub.textContent = bits.join(' · ');
       meta.append(name, sub);
-      top.append(av, meta);
+      top.append(avWrap, meta);
 
       const info = document.createElement('div'); info.className = 'streamer-info';
       const plat = document.createElement('span'); plat.className = 'streamer-platform';
@@ -93,7 +98,7 @@ async function loadMyStreamerApplications(){
   const gate = document.getElementById("streamerApplyGate"); const form = document.getElementById("streamerApplyForm");
   const list = document.getElementById("streamerMyList"); const empty = document.getElementById("streamerMyEmpty");
   if (!form) return;
-  const logged = !!window.Society?.self?.();
+  const logged = !!window.Society?.self?.() && !window.Society?.isGuest?.();
   if (gate) gate.hidden = logged;
   form.hidden = !logged;
   if (!logged) { if (list) list.textContent = ''; if (empty) empty.hidden = true; return; }
@@ -132,7 +137,7 @@ async function submitStreamerApplication(ev){
   ev.preventDefault();
   const msg = document.getElementById("streamerApplyMsg"); const btn = document.getElementById("streamerApplyBtn");
   if (msg) { msg.textContent = ''; msg.className = 'form-msg'; }
-  if (!window.Society?.self?.()) { if (msg) { msg.textContent = 'Entre para solicitar.'; msg.classList.add('is-error'); } return; }
+  if (!window.Society?.self?.() || window.Society?.isGuest?.()) { if (msg) { msg.textContent = 'Entre para solicitar.'; msg.classList.add('is-error'); } return; }
   const body = {
     platform: document.getElementById("streamerPlatform")?.value || '',
     channel_name: document.getElementById("streamerChannelName")?.value || '',
@@ -622,6 +627,12 @@ function handle(m){
     renderCommunityBuilds();
     renderHomeCommunityPreviews();
     window.dispatchEvent(new CustomEvent("society:builds"));
+    const sharedBuildId = new URL(location.href).searchParams.get("build");
+    if (sharedBuildId && !$("buildDetailDialog").open && BUILD_DETAIL_ID !== sharedBuildId) {
+      const cached = [...COMMUNITY_BUILDS_TRENDING, ...COMMUNITY_BUILDS_RECENT].find(entry => entry.id === sharedBuildId);
+      if (cached) openBuildDetail(cached);
+      else openBuildDetailById(sharedBuildId);
+    }
     if ($("buildDetailDialog").open) {
       const updated = [...COMMUNITY_BUILDS_TRENDING, ...COMMUNITY_BUILDS_RECENT]
         .find(entry => entry.id === BUILD_DETAIL_ID);
@@ -843,7 +854,7 @@ function tab(n){
   if (n === "meta") { renderCommunityMeta(); send({t:"community_meta_list"}); }
   if (n === "builds") requestCommunityBuilds(true);
   if (n === "admin") {
-    if (IS_MODERATOR) { send({t:"moderation_list"}); loadModQueue(); }
+    if (IS_ADMIN) { send({t:"moderation_list"}); loadModQueue(); }
     if (IS_DEV) send({t:"admin_roles_list"});
     try { renderModSelf(); } catch (e) {}
   }
@@ -1062,7 +1073,10 @@ if (savedSession) {
         $("login").style.display = "block";
         connect();
       } else {
-        $("login").style.display = "block";
+        // Links de build são públicos. Uma visita sem sessão entra no modo
+        // visitante para resolver o link, sem deixar a pessoa na tela de login.
+        if (new URL(location.href).searchParams.has("build")) connect({t:"guest_login"});
+        else $("login").style.display = "block";
       }
     })
     .catch(() => { $("login").style.display = "block"; });
@@ -1102,21 +1116,49 @@ function communityLaneName(lane){
     Gold:"Ouro · Gold", Roam:"Roam · Suporte"})[lane] || lane;
 }
 
+function communityPatchLabel(patch){
+  const value = String(patch || "Patch não informado");
+  return /^S42$/i.test(value) ? "S42 · histórico" : value;
+}
+
 function communityRating(entry){ return Number(entry.helpful || 0); }
 
-function homeCommunityRow(title, details, metric, destination, hero){
+function homeCommunityRow(title, details, metric, destination, hero, buildId, buildEntry){
   const button = el("button", null, "home-preview-row" + (hero ? " has-hero-icon" : ""));
   button.type = "button";
   if (hero) button.append(getIcon("herois", hero));
   const copy = el("span", null, "home-preview-copy");
   copy.append(el("b", title), el("small", details));
+  if (buildEntry) {
+    const summary = el("span", null, "home-preview-build-data");
+    const items = el("span", null, "home-preview-items");
+    items.setAttribute("aria-label", "Seis itens da build na ordem de compra");
+    for (let index = 0; index < 6; index++) {
+      const name = (buildEntry.items || [])[index] || "";
+      const icon = getIcon("itens", name);
+      icon.title = name ? (index + 1) + ". " + name : "Item " + (index + 1) + " não informado";
+      items.append(icon);
+    }
+    const gear = el("span", null, "home-preview-gear");
+    gear.append(getIcon("emblemas", buildEntry.emblem), getIcon("feiticos", buildEntry.spell));
+    const author = el("span", null, "home-preview-build-author");
+    if (buildEntry.author_avatar_url && window.ProfileUI?.createAvatar) author.append(window.ProfileUI.createAvatar({
+      display_name: buildEntry.author_display_name || buildEntry.author, avatar: buildEntry.author_avatar_url,
+      avatar_focal_x: buildEntry.author_avatar_focal_x, avatar_focal_y: buildEntry.author_avatar_focal_y, avatar_zoom: buildEntry.author_avatar_zoom
+    }, "home-preview-author-avatar"));
+    author.append(el("small", (buildEntry.author_display_name || buildEntry.author || "equipe") + " · " + communityDate(buildEntry.created_at) + " · ▲ " + Number(buildEntry.helpful || 0)));
+    summary.append(items, gear, author);
+    copy.append(summary);
+  }
   const summary = el("span", null, "home-preview-summary");
   summary.append(el("small", metric), el("span", "→", "home-preview-arrow"));
   button.append(copy, summary);
   button.setAttribute("aria-label", title + ". " + details + ". Abrir " +
     (destination === "builds" ? "builds" : "meta por rota"));
   button.addEventListener("click", () => {
-    if (hero && window.SocietyHero) window.SocietyHero.open(hero);
+    if (buildId && typeof window.openBuildDetailById === "function") window.openBuildDetailById(buildId);
+    else if (buildEntry && typeof window.openBuildDetail === "function") window.openBuildDetail(buildEntry);
+    else if (hero && window.SocietyHero) window.SocietyHero.open(hero, buildId || null);
     else tab(destination);
   });
   return button;
@@ -1289,7 +1331,7 @@ function metaLaneCard(lane, used){
   const badge = tierBadge(tier, "meta-tier-badge is-small");
   if (badge) info.append(badge);
   info.append(el("small", entries.length
-    ? "▲ " + communityRating(entries[0]) + " relevantes · " + entries[0].patch
+    ? "▲ " + communityRating(entries[0]) + " relevantes · " + communityPatchLabel(entries[0].patch)
     : "Referência do catálogo"));
   content.append(info);
 
@@ -1440,7 +1482,7 @@ function metaHeroCard(entry){
 
   const body = el("div", null, "meta-route-body");
   const tags = el("div", null, "meta-route-tags");
-  tags.append(el("span", "Patch " + entry.patch, "community-game-tag"));
+  tags.append(el("span", "Patch " + communityPatchLabel(entry.patch), "community-game-tag"));
   const roles = heroRolesText(hero);
   if (roles) tags.append(el("span", roles, "community-game-tag is-muted"));
   body.append(tags);
@@ -1532,7 +1574,7 @@ function homeLaneCard(lane, used){
   content.append(el("span", communityLaneName(lane), "home-lane-label"));
   content.append(el("b", primaryName || "Sem indicação", "home-lane-name"));
   content.append(el("small", entries.length
-    ? "▲ " + communityRating(entries[0]) + " relevantes · " + entries[0].patch
+    ? "▲ " + communityRating(entries[0]) + " relevantes · " + communityPatchLabel(entries[0].patch)
     : "Referência do catálogo", "home-lane-meta"));
 
   const picks = entries.length
@@ -1620,7 +1662,7 @@ function renderHomeLiveMeta(){
           name: entry.hero,
           tier: entry.tier,
           lane: entry.lane,
-          metric: communityRating(entry) + " 👍 · " + entry.patch,
+          metric: communityRating(entry) + " 👍 · " + communityPatchLabel(entry.patch),
           reference: false
         }));
     if (!cards.length) grid.append(el("p", "Ainda não há heróis para mostrar.", "home-preview-empty"));
@@ -1642,18 +1684,22 @@ function renderHomeCommunityPreviews(){
   if (!topBuilds.length) trending.append(el("p", "Nenhuma build em destaque ainda. Publique a sua e seja o primeiro nome aqui.", "home-preview-empty"));
   topBuilds.forEach(entry => trending.append(homeCommunityRow(
     entry.hero,
-    communityLaneName(entry.lane) + " · " + entry.patch + " · por " + entry.author,
+    communityLaneName(entry.lane) + " · " + communityPatchLabel(entry.patch) + " · por " + entry.author,
     entry.helpful_30d + " úteis nos últimos 30 dias",
     "builds",
-    entry.hero
+    entry.hero,
+    entry.id,
+    entry
   )));
   if (!recentBuilds.length) recent.append(el("p", "A comunidade ainda não publicou nenhuma build. A primeira pode ser a sua — toque em Ver todas as builds.", "home-preview-empty"));
   recentBuilds.forEach(entry => recent.append(homeCommunityRow(
     entry.hero,
-    communityLaneName(entry.lane) + " · " + entry.patch + " · por " + entry.author,
+    communityLaneName(entry.lane) + " · " + communityPatchLabel(entry.patch) + " · por " + entry.author,
     communityDate(entry.created_at),
     "builds",
-    entry.hero
+    entry.hero,
+    entry.id,
+    entry
   )));
 }
 
@@ -1773,7 +1819,7 @@ function setupCommunity(){
     event.preventDefault();
     $("buildDetailDialog").close();
   });
-  $("buildDetailDialog").addEventListener("close", () => { BUILD_DETAIL_ID = null; });
+  $("buildDetailDialog").addEventListener("close", () => { BUILD_DETAIL_ID = null; const url = new URL(location.href); url.searchParams.delete("build"); history.replaceState(null, "", url); });
   window.addEventListener("popstate", () => {
     loadBuildFiltersFromUrl();
     requestCommunityBuilds(false);
@@ -2049,6 +2095,13 @@ function getIcon(tipo, nome){
       return false;
     });
     if (knownItem && knownItem.file) imageUrl = ITEM_IMAGE_DIR + knownItem.file + ".png";
+  } else if (tipo === "feiticos") {
+    const spellFiles = {
+      "bloody retribution": "bloody_retribution", "flame retribution": "flame_retribution",
+      "ice retribution": "ice_retribution", "conceal": "conceal", "encourage": "encourage", "favor": "favor"
+    };
+    const spellFile = spellFiles[nameLower];
+    if (spellFile) imageUrl = ITEM_IMAGE_DIR + spellFile + ".png";
   }
 
   if (!imageUrl) {
@@ -2120,14 +2173,15 @@ function createBuildRow(entry, period){
   const auxiliaryIcons = el("span", null, "build-row-auxiliary");
   auxiliaryIcons.append(getIcon("emblemas", entry.emblem), getIcon("feiticos", entry.spell));
   const author = el("span", null, "build-row-author");
+  if (entry.author_avatar_url && window.ProfileUI?.createAvatar) {
+    author.append(window.ProfileUI.createAvatar({ display_name: entry.author_display_name || entry.author, avatar: entry.author_avatar_url,
+      avatar_focal_x: entry.author_avatar_focal_x, avatar_focal_y: entry.author_avatar_focal_y, avatar_zoom: entry.author_avatar_zoom }, "build-row-author-avatar"));
+  }
   author.append(el("b", entry.author), el("small", communityRelativeDate(entry.created_at)));
   const roleBadge = authorRoleBadge(entry);
   if (roleBadge) author.append(roleBadge);
   open.append(hero, itemIcons, auxiliaryIcons, author);
-  open.addEventListener("click", () => {
-    if (window.SocietyHero) window.SocietyHero.open(entry.hero, entry.id);
-    else openBuildDetail(entry);
-  });
+  open.addEventListener("click", () => openBuildDetail(entry));
   const voteArea = el("span", null, "build-row-voting");
   voteArea.append(createBuildVoteSummary(entry, period), createCommunityVoteActions("builds", entry));
   row.append(open, voteArea);
@@ -2143,9 +2197,9 @@ function openBuildDetail(entry){
   identity.append(getIcon("herois", entry.hero));
   const title = el("div");
   title.append(el("p", "DETALHES DA BUILD", "community-game-eyebrow"));
-  const detailTitle = el("h2", entry.hero, "build-detail-title");
+  const detailTitle = el("h2", entry.title || entry.hero, "build-detail-title");
   detailTitle.id = "buildDetailTitle";
-  title.append(detailTitle, el("p", communityLaneName(entry.lane) + " · " + entry.patch,
+  title.append(detailTitle, el("p", communityLaneName(entry.lane) + " · " + communityPatchLabel(entry.patch),
     "build-detail-subline"));
   identity.append(title);
   const close = el("button", "Fechar", "build-detail-close");
@@ -2155,6 +2209,10 @@ function openBuildDetail(entry){
 
   const metadata = el("p", "Por " + entry.author + " · " + communityDate(entry.created_at) +
     " (" + communityRelativeDate(entry.created_at) + ")", "build-detail-author");
+  if (entry.author_avatar_url && window.ProfileUI?.createAvatar) metadata.prepend(window.ProfileUI.createAvatar({
+    display_name: entry.author_display_name || entry.author, avatar: entry.author_avatar_url,
+    avatar_focal_x: entry.author_avatar_focal_x, avatar_focal_y: entry.author_avatar_focal_y, avatar_zoom: entry.author_avatar_zoom
+  }, "build-detail-author-avatar"));
   const detailRoleBadge = authorRoleBadge(entry);
   if (detailRoleBadge) metadata.append(" ", detailRoleBadge);
   const itemsSection = el("section", null, "build-detail-section");
@@ -2174,6 +2232,7 @@ function openBuildDetail(entry){
       field.lastElementChild.append(el("small", label), el("b", value));
       equipment.append(field);
     });
+  if (entry.emblem_talents) equipment.append(el("p", "Talentos: " + entry.emblem_talents, "build-detail-talents"));
   const notes = el("section", null, "build-detail-notes");
   notes.append(el("h3", "Quando usar / observações"), el("p", entry.notes || "Sem observações."));
   const votes = el("section", null, "build-detail-votes");
@@ -2181,8 +2240,66 @@ function openBuildDetail(entry){
     el("span", entry.helpful + " úteis · " + entry.not_helpful + " não funcionaram", "build-detail-vote-counts"),
     createCommunityVoteActions("builds", entry));
   content.append(header, metadata, itemsSection, equipment, notes, votes);
+  const share = document.createElement("button");
+  share.type = "button"; share.className = "build-detail-share"; share.textContent = "Copiar link da build";
+  share.addEventListener("click", async () => {
+    const url = new URL(location.href); url.searchParams.set("build", entry.id);
+    try { await navigator.clipboard.writeText(url.toString()); share.textContent = "Link copiado"; }
+    catch { history.replaceState(null, "", url); share.textContent = "Link pronto na barra de endereço"; }
+  });
+  content.append(share);
+  const detailUrl = new URL(location.href); detailUrl.searchParams.set("build", entry.id);
+  history.replaceState(null, "", detailUrl);
   if (!$("buildDetailDialog").open) $("buildDetailDialog").showModal();
 }
+
+function normalizeBuildDetail(raw){
+  const author = raw.author && typeof raw.author === "object" ? raw.author : {};
+  return { ...raw, title: raw.title || "", author: author.nick || raw.author_nick || raw.author || "equipe",
+    author_display_name: author.display_name || raw.author_display_name,
+    author_avatar_url: author.avatar_url || raw.author_avatar_url,
+    author_avatar_focal_x: author.avatar_focal_x ?? raw.author_avatar_focal_x,
+    author_avatar_focal_y: author.avatar_focal_y ?? raw.author_avatar_focal_y,
+    author_avatar_zoom: author.avatar_zoom ?? raw.author_avatar_zoom,
+    author_role: author.role || raw.author_role,
+    helpful: Number(raw.likes_count ?? raw.helpful ?? 0),
+    helpful_7d: Number(raw.likes_count ?? raw.helpful_7d ?? 0),
+    helpful_30d: Number(raw.likes_count ?? raw.helpful_30d ?? 0),
+    not_helpful: Number(raw.dislikes_count ?? raw.not_helpful ?? 0),
+    my_vote: raw.liked_by_me ? 1 : Number(raw.my_vote || 0) };
+}
+
+async function openBuildDetailById(id){
+  const buildId = String(id || "").trim();
+  if (!buildId) return;
+  BUILD_DETAIL_ID = buildId;
+  try {
+    const response = await fetch("/api/builds/" + encodeURIComponent(buildId), {
+      credentials: "same-origin", headers: { Accept: "application/json" }
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(response.status === 404
+      ? "Esta build não existe, ainda aguarda moderação ou não está disponível para sua conta."
+      : data.error || "Não foi possível carregar a build.");
+    if (BUILD_DETAIL_ID !== buildId) return;
+    openBuildDetail(normalizeBuildDetail(data.build || data));
+  } catch (error) {
+    if (BUILD_DETAIL_ID !== buildId) return;
+    BUILD_DETAIL_ID = null;
+    const content = $("buildDetailContent");
+    content.replaceChildren(el("h2", "Build indisponível"), el("p", error.message || "Não foi possível carregar a build."));
+    const close = el("button", "Fechar", "build-detail-close");
+    close.type = "button";
+    close.addEventListener("click", () => $("buildDetailDialog").close());
+    content.append(close);
+    if (!$("buildDetailDialog").open) $("buildDetailDialog").showModal();
+  }
+}
+
+// Os cards existem em home, herói e moderação; todos usam o mesmo detalhe.
+window.openBuildDetail = openBuildDetail;
+window.openBuildDetailById = openBuildDetailById;
+window.createBuildRow = createBuildRow;
 
 function renderBuildRows(list, entries, period, empty){
   list.replaceChildren();
@@ -2666,12 +2783,13 @@ async function modStreamerAction(id, action, featuredPriority, msgEl){
 }
 
 async function loadModQueue(){
-  if (!(IS_MODERATOR || IS_DEV)) return;
+  if (!IS_ADMIN) return;
   try {
     const r = await fetch('/api/mod/queue', { credentials:'same-origin' });
     const data = await r.json().catch(()=> ({}));
     if (!r.ok) return;
     renderPendingStreamers(data.pending_streamers || []);
+    window.dispatchEvent(new CustomEvent('society:mod-queue', { detail: data }));
     // keep existing moderation render for reports/mutes if present
     try {
       const reports = (data.open_reports || []).map(rep => ({
