@@ -140,6 +140,7 @@
 .role-badge {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   padding: 5px 12px;
   border-radius: 99px;
   font-size: .68rem;
@@ -150,6 +151,7 @@
   border: 1px solid rgba(255, 255, 255, .1);
   color: var(--text);
 }
+.role-badge .moderation-role-check { width: 15px; height: 15px; }
 .role-badge.is-user     { background: rgba(90, 141, 220, .14);   border-color: rgba(90, 141, 220, .35);   color: var(--role-user); }
 .role-badge.is-beta     { background: rgba(184, 189, 199, .14);  border-color: rgba(184, 189, 199, .35);  color: var(--role-beta); }
 .role-badge.is-streamer { background: rgba(180, 107, 255, .14);  border-color: rgba(180, 107, 255, .35);  color: var(--role-streamer); }

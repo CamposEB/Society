@@ -2947,7 +2947,7 @@ function renderModSelf(){
   const info = ROLE_PERMS[role] || ROLE_PERMS.user;
 
   const titleEl = $("modSelfRoleTitle");
-  const badgeEl = $("modSelfRoleBadge");
+  const badgeEl = $("modSelfRoleBadge") || $("admRoleBadge");
   const permsEl = $("modSelfPerms");
 
   if (titleEl) titleEl.textContent = info.title;
