@@ -104,7 +104,11 @@
       stream_url: pick(user.stream_url, extras.stream_url, ""),
       notifications: user.notifications || extras.notifications || { messages: true, invites: true, events: true, activity: true },
       role: user.role || "user",
-      community_roles: user.role && user.role !== "user" ? [user.role] : [],
+      community_roles: [
+        ...(user.role && user.role !== "user" ? [user.role] : []),
+        ...(user.is_streamer ? ["streamer"] : []),
+      ],
+      is_streamer: Boolean(user.is_streamer),
       email: user.email || null,
       online: ME && user.nick === ME.nick,
       stats: {
@@ -240,6 +244,7 @@
       author: b.author ? b.author.nick : "equipe",
       author_display_name: b.author ? (b.author.display_name || b.author.nick) : "equipe",
       author_role: b.author ? (b.author.role || null) : null,
+      author_is_streamer: Boolean(b.author && b.author.is_streamer),
       author_name_color: b.author ? (b.author.name_color || "default") : "default",
       author_avatar_url: b.author ? (b.author.avatar_url || null) : null,
       author_avatar_focal_x: b.author && b.author.avatar_focal_x != null ? b.author.avatar_focal_x : null,
@@ -655,16 +660,18 @@
               id: u.id, nick: u.nick, display_name: u.display_name, role: u.role || "user",
               coins: Number(u.coins || 0), status: u.status || "active", muted_until: u.muted_until || null,
               avatar: u.avatar_url || null, avatar_url: u.avatar_url || null,
+              avatar_focal_x: u.avatar_focal_x, avatar_focal_y: u.avatar_focal_y, avatar_zoom: u.avatar_zoom,
+              is_streamer: Boolean(u.is_streamer),
               frame: u.profile_frame || null, accent: u.profile_accent || null,
               google_linked: Boolean(u.google_linked), created_at: u.created_at || 0,
             };
           });
           if (ME && !list.some(function (a) { return a.nick === ME.nick; })) {
-            list.unshift({ id: ME.id, nick: ME.nick, display_name: ME.display_name, role: ME.role, coins: Number(ME.coins || 0), status: "active", muted_until: null, avatar: ME.avatar_url || ME.avatar || null, avatar_url: ME.avatar_url || null, google_linked: false, created_at: 0 });
+            list.unshift({ id: ME.id, nick: ME.nick, display_name: ME.display_name, role: ME.role, coins: Number(ME.coins || 0), status: "active", muted_until: null, avatar: ME.avatar_url || ME.avatar || null, avatar_url: ME.avatar_url || null, avatar_focal_x: ME.avatar_focal_x, avatar_focal_y: ME.avatar_focal_y, avatar_zoom: ME.avatar_zoom, is_streamer: Boolean(ME.is_streamer), google_linked: false, created_at: 0 });
           }
           emit({ t: "admin_roles", list: list });
         }).catch(function () {
-          emit({ t: "admin_roles", list: ME ? [{ id: ME.id, nick: ME.nick, display_name: ME.display_name, role: ME.role, coins: Number(ME.coins || 0), status: "active", muted_until: null, avatar: ME.avatar_url || null }] : [] });
+          emit({ t: "admin_roles", list: ME ? [{ id: ME.id, nick: ME.nick, display_name: ME.display_name, role: ME.role, coins: Number(ME.coins || 0), status: "active", muted_until: null, avatar: ME.avatar_url || null, avatar_focal_x: ME.avatar_focal_x, avatar_focal_y: ME.avatar_focal_y, avatar_zoom: ME.avatar_zoom, is_streamer: Boolean(ME.is_streamer) }] : [] });
         });
 
       case "moderation_action": {
