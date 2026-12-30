@@ -1,17 +1,18 @@
 /* /js/role-colors.js
-   Cores de nome por cargo (DEV, ADM, MOD, Streamer, VIP, BETA) + preferência do jogador.
-   Uso: RoleColors.apply(elemento, perfil) — perfil precisa ter `role` e,
-   opcionalmente, `name_color` ("role" ou "default"). */
+   O nome é sempre branco e forte; a cor do cargo vive só no selo verificado
+   e na pílula de sigla (profile.js). Este módulo mantém as cores/siglas por
+   cargo e limpa qualquer cor antiga do nome.
+   Uso: RoleColors.apply(elemento, perfil) — perfil precisa ter `role`. */
 (function () {
   "use strict";
 
   var ROLES = {
     dev:   { label: "DEV",  className: "role-name-dev",   color: "#ff5d6c" },
-    admin: { label: "ADM",  className: "role-name-admin", color: "#f5b942" },
-    mod:   { label: "MOD",  className: "role-name-mod",   color: "#3ddc84" },
-    beta:  { label: "BETA", className: "role-name-beta",  color: "#7cc4ff" },
-    streamer: { label: "STREAMER", className: "role-name-streamer", color: "#ff5b65" },
-    vip:   { label: "VIP", className: "role-name-vip", color: "#4c8dff" }
+    admin: { label: "ADM",  className: "role-name-admin", color: "#5795ff" },
+    mod:   { label: "MOD",  className: "role-name-mod",   color: "#5795ff" },
+    beta:  { label: "Beta", className: "role-name-beta",  color: "#ff9d2e" },
+    streamer: { label: "Streamer", className: "role-name-streamer", color: "#bb77ff" },
+    vip:   { label: "VIP", className: "role-name-vip", color: "#f0c45a" }
   };
 
   var ALIASES = {
@@ -55,16 +56,12 @@
 
   function apply(element, profile) {
     if (!element) return;
+    // Nome branco sempre: só remove a cor antiga de cargo, nunca aplica outra.
     element.classList.remove("role-name");
     CLASSES.forEach(function (className) { element.classList.remove(className); });
     element.removeAttribute("data-role-name");
     element.style.removeProperty("--role-color");
-
-    var key = keyFor(profile);
-    if (!key || !enabled(profile)) return;
-    element.classList.add("role-name", ROLES[key].className);
-    element.dataset.roleName = key;
-    element.style.setProperty("--role-color", ROLES[key].color);
+    element.style.removeProperty("color");
   }
 
   function label(profileOrRole) {

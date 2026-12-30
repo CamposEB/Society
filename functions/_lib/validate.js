@@ -163,6 +163,7 @@ export function validateProfileFields(body) {
   if ("display_name" in body) out.display_name = text(body.display_name, { field: "Nome de exibição", max: 40, required: true });
   if ("rank" in body) out.rank = optionalText(body.rank, { field: "Elo", max: 30 });
   if ("lane" in body) out.lane = validateLane(body.lane);
+  if ("alt_lane" in body) out.alt_lane = validateLane(body.alt_lane);
   if ("main_hero" in body) {
     const raw = optionalText(body.main_hero, { field: "Herói principal", max: 60 });
     if (raw) {

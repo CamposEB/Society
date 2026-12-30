@@ -404,7 +404,7 @@ const ROLE_PERMS = {
   },
   streamer: {
     title: "Streamer",
-    badge: "STREAMER",
+    badge: "Streamer",
     cls: "is-streamer",
     perms: [
       ["✅", "Divulgar transmissões", true],
@@ -749,7 +749,7 @@ function applyInit(m, fromCache) {
   if (!fromCache) HOME_COMMUNITY_REQUESTED = false;
   try {
     const aba = new URLSearchParams(location.search).get("aba");
-    tab(["home","meta","builds","heroes","guide","quiz","tools","customs","ranking","tournaments","shop","profile","settings","admin"].includes(aba) ? aba : "home");
+    tab(["home","meta","builds","heroes","guide","quiz","tools","ranking","tournaments","shop","profile","settings","admin"].includes(aba) ? aba : "home");
   } catch (e) {}
   try { window.SocietyQuiz && window.SocietyQuiz.setState(QZ, { cached: fromCache }); } catch (e) { console.error("[quiz]", e); }
   try { fillProfile(); } catch (e) {}
@@ -2198,11 +2198,11 @@ function createBuildVoteSummary(entry, period){
 
 /* Selo do cargo do autor da build (vem de users.role no D1 via API). */
 function authorRoleBadge(entry){
-  if (!entry || !window.ProfileUI?.createVerifiedBadge) return null;
+  if (!entry || !window.ProfileUI?.createVerifiedRole) return null;
   return window.ProfileUI.createVerifiedRole({
     role: entry.author_role,
     is_streamer: Boolean(entry.author_is_streamer),
-  }, "profile-verified-badge-inline build-author-role");
+  }, "profile-role-label build-author-role");
 }
 
 function createBuildRow(entry, period){
@@ -2946,7 +2946,7 @@ function renderModSelf(){
   if (badgeEl) {
     badgeEl.replaceChildren();
     badgeEl.className = "role-badge " + info.cls;
-    const verified = window.ProfileUI?.createVerifiedRole?.(role, "profile-role-label moderation-role-check");
+    const verified = window.ProfileUI?.createVerifiedBadge?.(role, "profile-verified-badge-inline moderation-role-check");
     if (verified) badgeEl.append(verified, document.createTextNode(info.badge));
     else badgeEl.textContent = info.badge;
     badgeEl.title = window.ProfileUI?.badgeLabelForRole?.(role) || info.title;

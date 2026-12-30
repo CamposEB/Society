@@ -67,7 +67,6 @@
     bar.className = "hub-decision";
     bar.setAttribute("aria-label", "Decisão rápida");
     [
-      ["Personalizadas 5v5", "customs", "Entrar na fila e fazer check-in"],
       ["Escolher herói / counter", "heroes", "Catálogo completo de heróis"],
       ["Montar build", "builds", "Builds testadas pela comunidade"],
       ["Ranking", "ranking", "Faixas, vitórias e MVPs"]
