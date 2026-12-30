@@ -1146,14 +1146,14 @@ function homeCommunityRow(title, details, metric, destination, hero, buildId, bu
       display_name: buildEntry.author_display_name || buildEntry.author, avatar: buildEntry.author_avatar_url,
       avatar_focal_x: buildEntry.author_avatar_focal_x, avatar_focal_y: buildEntry.author_avatar_focal_y, avatar_zoom: buildEntry.author_avatar_zoom
     }, "home-preview-author-avatar"));
-    author.append(el("small", (buildEntry.author_display_name || buildEntry.author || "equipe") + " · " + communityDate(buildEntry.created_at) + " · ▲ " + Number(buildEntry.helpful || 0)));
+    author.append(el("small", (buildEntry.author_display_name || buildEntry.author || "equipe") + " · " + communityDate(buildEntry.created_at)));
     const roleSeal = authorRoleBadge(buildEntry);
     if (roleSeal) author.append(roleSeal);
     summary.append(items, gear, author);
     copy.append(summary);
   }
   const summary = el("span", null, "home-preview-summary");
-  summary.append(el("small", metric), el("span", "→", "home-preview-arrow"));
+  if (!buildEntry) summary.append(el("small", metric), el("span", "→", "home-preview-arrow"));
   if (buildEntry) {
     const open = el("button", null, "home-preview-open");
     open.type = "button";
@@ -1560,6 +1560,7 @@ function homeHeroCard(item){
   }
   const badge = tierBadge(item.tier, "home-tier-badge");
   if (badge) art.append(badge);
+  if (!badge && String(item.name || "").toLocaleLowerCase("pt-BR") === "dori") art.append(el("span", "NOVO", "home-tier-badge home-tier-new"));
   if (item.reference) art.append(el("span", "CATÁLOGO", "home-tier-ref"));
 
   const copy = el("span", null, "home-tier-copy");
@@ -2187,7 +2188,7 @@ function createBuildVoteSummary(entry, period){
 /* Selo do cargo do autor da build (vem de users.role no D1 via API). */
 function authorRoleBadge(entry){
   if (!entry || !window.ProfileUI?.createVerifiedBadge) return null;
-  return window.ProfileUI.createVerifiedBadge({
+  return window.ProfileUI.createVerifiedRole({
     role: entry.author_role,
     is_streamer: Boolean(entry.author_is_streamer),
   }, "profile-verified-badge-inline build-author-role");
@@ -2954,7 +2955,7 @@ function renderModSelf(){
   if (badgeEl) {
     badgeEl.replaceChildren();
     badgeEl.className = "role-badge " + info.cls;
-    const verified = window.ProfileUI?.createVerifiedBadge?.(role, "profile-verified-badge-inline moderation-role-check");
+    const verified = window.ProfileUI?.createVerifiedRole?.(role, "profile-role-label moderation-role-check");
     if (verified) badgeEl.append(verified, document.createTextNode(info.badge));
     else badgeEl.textContent = info.badge;
     badgeEl.title = window.ProfileUI?.badgeLabelForRole?.(role) || info.title;

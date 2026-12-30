@@ -116,7 +116,8 @@
 .hh-statbox-foot{ margin:0; font-size:.7rem; line-height:1.45; color:var(--hh-muted); }
 
 /* abas */
-.hh-tabs{ display:flex; gap:0; overflow-x:auto; border:1px solid var(--hh-line); background:var(--hh-panel); border-radius:10px; padding:0 4px; scrollbar-width:thin; }
+.hh-tabs{ display:flex; gap:0; overflow-x:auto; overflow-y:hidden; border:1px solid var(--hh-line); background:var(--hh-panel); border-radius:10px; padding:0 4px; scrollbar-width:none; }
+.hh-tabs::-webkit-scrollbar{display:none}
 .hh-tab{
   position:relative; flex:1 1 0; min-width:max-content; padding:15px 18px; background:none; border:0; border-radius:0;
   color:var(--hh-muted); font-family:var(--hh-display); font-weight:700; letter-spacing:.14em; text-transform:uppercase; font-size:.88rem;
@@ -203,7 +204,8 @@
   .hh-grid{ grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); }
   .hh-role-stats{ grid-template-columns:repeat(2,1fr); width:100%; }
   .hh-fact{ min-width:0; flex:1 1 45%; padding:10px 12px; }
-  .hh-tab{ padding:13px 14px; font-size:.82rem; }
+  .hh-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
+  .hh-tab{min-width:0;padding:11px 3px;font-size:.62rem;letter-spacing:.02em;white-space:normal;line-height:1.15}
 }
 
 /* author avatar in build cards */
