@@ -1336,6 +1336,11 @@ html[data-perf="lite"] :is(.profile-card,.profile-preview-card):is(
 .pf-hidden-input { display: none !important; }
 .profile-photo-hint { margin: 0; color: var(--pf-mute); font-size: .82rem; line-height: 1.45; }
 .profile-cosmetic-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.titles-section h3 { margin: 0 0 10px; font-size: 1rem; }
+.titles-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.titles-chip { font-size: .8rem; font-weight: 600; padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(208,220,238,.18); background: rgba(255,255,255,.04); color: #b5becf; }
+.titles-chip.is-unlocked { color: #f3e3ae; border-color: rgba(235,199,108,.45); background: rgba(235,199,108,.1); }
+.titles-chip.is-locked { opacity: .72; }
 .profile-photo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .profile-photo-actions .profile-subtle-button { min-height: 36px; padding: 7px 12px; font-size: .82rem; }
 #profilePreviewAvatar, #profilePreviewBanner { cursor: pointer; }

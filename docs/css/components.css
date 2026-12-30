@@ -130,6 +130,7 @@ canvas{border:1px solid var(--border);box-shadow:none}
 .streamer-thumb{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#1a1f2e}
 .streamer-watch.is-live{background:#e03131;color:#fff}
 .streamer-watch.is-live:hover{background:#c92a2a}
+.achievement-title-label{font-size:.72rem;font-weight:600;opacity:.75}
 .streamer-my-wrap{margin-top:18px}
 .streamer-my-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .streamer-my-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04)}

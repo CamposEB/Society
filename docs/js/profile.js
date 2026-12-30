@@ -1519,12 +1519,36 @@
     if (!ok) context?.toast?.("A conexão caiu. Reconecte-se antes de continuar.");
   }
 
+  function renderTitles(data) {
+    const root = safe("profileTitles");
+    if (!root) return;
+    const titles = Array.isArray(data?.titles) ? data.titles : null;
+    if (!titles || !titles.length) { root.hidden = true; root.replaceChildren(); return; }
+    root.hidden = false;
+    root.replaceChildren();
+    const head = document.createElement("h3");
+    head.textContent = "Títulos";
+    root.appendChild(head);
+    const grid = document.createElement("div");
+    grid.className = "titles-grid";
+    for (const t of titles) {
+      const chip = document.createElement("span");
+      chip.className = "titles-chip" + (t.unlocked ? " is-unlocked" : " is-locked");
+      chip.textContent = t.unlocked
+        ? "🏆 " + t.label
+        : (t.manual ? "🔒 " + t.label + " — concessão da equipe" : `🔒 ${t.label} — ${t.current}/${t.total} ${t.unit}`);
+      grid.appendChild(chip);
+    }
+    root.appendChild(grid);
+  }
+
   function applyProfileCard(data, username, options = {}) {
     const displayName = data.display_name || username || "Jogador";
     setText("profileDisplayName", displayName);
     if (window.RoleColors) window.RoleColors.apply(safe("profileDisplayName"), data);
     renderVerifiedBadge(data);
     renderStreamButton(data);
+    renderTitles(data);
     setText("profileUsername", "@" + (data.username || username || "jogador"));
 
     if (data.details_hidden) {
@@ -1785,6 +1809,28 @@
   }
 
   // Título e cosméticos comprados na Loja: libera o título e equipa aqui, na edição.
+  async function syncAchievementPicker() {
+    const sel = safe("profileAchievementTitle");
+    if (!sel) return;
+    try {
+      const data = await window.SocietyApi?.api?.("/api/me");
+      const titles = data?.titles || [];
+      const me = data?.user || {};
+      const customText = String(me.profile_title || "").trim();
+      const current = me.equipped_achievement || (customText ? "custom" : "none");
+      sel.replaceChildren();
+      sel.appendChild(new Option(customText ? "Nenhum" : "Nenhum", "none"));
+      if (customText) sel.appendChild(new Option("Personalizado: " + customText, "custom"));
+      for (const t of titles) {
+        const opt = new Option(t.unlocked ? "🏆 " + t.label : `🔒 ${t.label} (${t.current}/${t.total})`, t.key);
+        opt.disabled = !t.unlocked;
+        sel.appendChild(opt);
+      }
+      sel.value = current;
+      sel.dataset.initial = current;
+    } catch { /* sem títulos disponíveis */ }
+  }
+
   async function syncCosmeticsFromRewards() {
     const titleInput = safe("profileTitleInput");
     try {
@@ -1841,6 +1887,7 @@
     setVal("pBio", profile.bio || "");
     setVal("profileTitleInput", profile.title || "");
     syncCosmeticsFromRewards();
+    syncAchievementPicker();
     setVal("profileAccentInput", profile.accent || defaultAccent());
 
     const savedFrame = isFrameAllowed(profile.frame) ? (profile.frame || "default") : "default";
@@ -2198,6 +2245,13 @@
 
     const rawShape = (safe("pAvatarShape")?.value || profile.avatar_shape || "round");
     const shape = AVATAR_SHAPES.has(String(rawShape).toLowerCase()) ? String(rawShape).toLowerCase() : "round";
+
+    const achSel = safe("profileAchievementTitle");
+    if (achSel && achSel.value && achSel.value !== achSel.dataset.initial) {
+      window.SocietyApi?.api?.("/api/me/title", { method: "POST", body: { title_key: achSel.value } })
+        .then(() => { achSel.dataset.initial = achSel.value; })
+        .catch(err => showImageError(err.message || "Não foi possível salvar o título."));
+    }
 
     const ok = context?.send?.({
       t:"profile_set",

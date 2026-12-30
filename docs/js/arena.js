@@ -91,7 +91,7 @@ window.SocietyArena = (() => {
     const box=panel("Lista · "+d.queue.length+"/10");
     const grid=node("div",null,"customs-grid");
     for (const p of d.queue)
-      grid.append(avatarTile(p,p.rank,d.staff?()=>play("leave",{user_id:p.id}):null));
+      grid.append(avatarTile(p,p.rank+(p.title_label?" · "+p.title_label:""),d.staff?()=>play("leave",{user_id:p.id}):null));
     stagedGuests.forEach((g,i)=>grid.append(avatarTile(g,g.rank+" · convidado",
       d.staff?()=>{ stagedGuests.splice(i,1); return loadCustoms(); }:null)));
     if (!d.queue.length && !stagedGuests.length) grid.append(node("p","Lista aberta. Seja o primeiro a entrar."));
@@ -166,7 +166,7 @@ window.SocietyArena = (() => {
       let n=0;
       m.roster.forEach(p=>{
         if (p.team!==team) return;
-        const tags=[p.captain?"Capitão":"",p.guest?"Convidado":"",p.band,result?.left.includes(p.id)?"Abandono":""].filter(Boolean);
+        const tags=[p.captain?"Capitão":"",p.guest?"Convidado":"",p.title_label||"",p.band,result?.left.includes(p.id)?"Abandono":""].filter(Boolean);
         const lane=p.lane+(![p.main,p.alt].includes(p.lane)?" · ajuste":"");
         side.append(group("arena-row",group("",miniAvatar(p),node("b",(++n)+". "+p.nick),node("small",tags.join(" · "))),node("strong",lane)));
       });
@@ -238,7 +238,7 @@ window.SocietyArena = (() => {
     else {
       const row=(...values)=>group("arena-standing",...values.map(v=>node("span",v)));
       list.append(row("Jogador","Faixa","Vitórias","MVPs"));
-      d.ranking.forEach((p,i)=>list.append(row((i+1)+". "+p.nick,p.band,p.wins,p.mvps)));
+      d.ranking.forEach((p,i)=>list.append(row((i+1)+". "+p.nick+(p.title_label?" · "+p.title_label:""),p.band,p.wins,p.mvps)));
     }
     return [heading("Ranking da comunidade","Só contam partidas oficiais validadas.",button("Jogar 5v5",()=>go("tournaments"))),list];
   }

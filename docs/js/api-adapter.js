@@ -195,6 +195,10 @@
   function buildInit(emit) {
     return api("/api/me").then(function (data) {
       ME = data.user; GUEST = false;
+      if (Array.isArray(data.new_titles) && data.new_titles.length) {
+        var labels = data.new_titles.slice(0, 3);
+        setTimeout(function () { labels.forEach(function (l) { window.Society?.toast?.("🏆 Título desbloqueado: " + l); }); }, 600);
+      }
       return api("/api/users/" + encodeURIComponent(ME.nick)).catch(function () { return null; })
         .then(function (pub) {
           PROFILE_STATS = pub && pub.profile ? pub.profile.stats : null;
@@ -251,6 +255,7 @@
       author_is_streamer: Boolean(b.author && b.author.is_streamer),
       author_name_color: b.author ? (b.author.name_color || "default") : "default",
       author_avatar_url: b.author ? (b.author.avatar_url || null) : null,
+    author_achievement_title: b.author ? (b.author.achievement_title || null) : null,
       author_avatar_focal_x: b.author && b.author.avatar_focal_x != null ? b.author.avatar_focal_x : null,
       author_avatar_focal_y: b.author && b.author.avatar_focal_y != null ? b.author.avatar_focal_y : null,
       author_avatar_zoom: b.author && b.author.avatar_zoom != null ? b.author.avatar_zoom : null,

@@ -542,6 +542,15 @@
           a.append(btn("Banir", () => { if (confirm("Banir @" + acc.nick + "? A sessão da pessoa é encerrada na hora.")) act({ t: "admin_user_action", action: "ban", target_id: acc.id || acc.nick }, "@" + acc.nick + " banido"); }, "moderation-warn"));
         }
       }
+      if (canSetRole()) {
+        a.append(btn("🏅 Fundador", async () => {
+          if (!confirm("Conceder o título Fundador a @" + acc.nick + "?")) return;
+          try {
+            await window.SocietyApi.api("/api/mod/action", { method: "POST", body: { action: "grant_title", target_type: "user", target_id: acc.id || acc.nick, title_key: "fundador" } });
+            log("Título Fundador concedido a @" + acc.nick);
+          } catch (err) { log("Falha ao conceder Fundador: " + err.message, true); }
+        }));
+      }
       row.append(idWrap, a); box.append(row);
     });
   }
