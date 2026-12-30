@@ -218,6 +218,8 @@ export async function onRequestPost(context) {
       statements.push(db.prepare(
         "UPDATE streamer_applications SET status = ?, featured_priority = ?, reviewed_at = ?, reviewed_by = ?, note = ? WHERE id = ?"
       ).bind(status, featuredPriority, now, actor.id, note, app.id));
+      if (action === "approve_streamer")
+        statements.push(db.prepare("UPDATE users SET stream_url=? WHERE id=? AND (stream_url IS NULL OR stream_url='')").bind(app.channel_url, app.user_id));
       logAction("streamer", app.id);
       result = { ...result, target_type: "streamer", target_id: app.id, status, featured_priority: featuredPriority, user_id: app.user_id };
     } else if (["resolve_report", "dismiss_report"].includes(action)) {

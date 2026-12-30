@@ -125,6 +125,11 @@ canvas{border:1px solid var(--border);box-shadow:none}
 .streamer-platform{padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.06);font-weight:700;letter-spacing:.04em}
 .streamer-schedule{opacity:.8}
 .streamer-watch{align-self:flex-start;text-decoration:none}
+.streamer-card.is-live{border-color:rgba(255,70,70,.45);box-shadow:0 0 0 1px rgba(255,70,70,.25),0 8px 24px rgba(0,0,0,.35)}
+.streamer-badge.is-live{background:#e03131;color:#fff;border-color:transparent}
+.streamer-thumb{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#1a1f2e}
+.streamer-watch.is-live{background:#e03131;color:#fff}
+.streamer-watch.is-live:hover{background:#c92a2a}
 .streamer-my-wrap{margin-top:18px}
 .streamer-my-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .streamer-my-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04)}

@@ -162,6 +162,8 @@ export function publicProfile(user, stats, cosmetics, viewer = null) {
     show_stats: Number(user.show_stats ?? 1) === 1,
     show_activity: Number(user.show_activity ?? 1) === 1,
     stream_url: canSeeDetails ? (user.stream_url ?? null) : null,
+    stream_live: canSeeDetails ? Boolean(user.stream_live) : false,
+    stream_live_url: canSeeDetails ? (user.stream_live_url ?? null) : null,
     stars: canSeeDetails && user.stars != null ? Number(user.stars) : null,
     status: effectiveStatus(user),
     created_at: user.created_at,

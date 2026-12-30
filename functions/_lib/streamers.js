@@ -44,8 +44,9 @@ export function validateStreamerApplication(body) {
   return { platform, channel_name, channel_url, lane, main_hero, schedule };
 }
 
-export function serializeStreamer(row) {
+export function serializeStreamer(row, liveInfo = null) {
   if (!row) return null;
+  const live = liveInfo ? Boolean(liveInfo.live) : Boolean(row.stream_live);
   return {
     id: row.id,
     user_id: row.user_id,
@@ -62,6 +63,12 @@ export function serializeStreamer(row) {
     lane: row.lane ?? null,
     main_hero: row.main_hero ?? null,
     schedule: row.schedule ?? null,
+    live,
+    live_source: liveInfo?.source ?? (live ? "manual" : null),
+    live_url: liveInfo?.url ?? (live ? (row.stream_live_url || row.channel_url) : null),
+    live_title: liveInfo?.title || null,
+    live_viewers: liveInfo?.viewers ?? null,
+    live_thumbnail: liveInfo?.thumbnail || null,
     status: row.status,
     featured_priority: Number(row.featured_priority || 0),
     note: row.note ?? null,
