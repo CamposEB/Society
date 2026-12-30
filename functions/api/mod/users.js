@@ -3,8 +3,9 @@
 // Retorna avatar, moedas e status efetivo (mute expirado = ativo) para a
 // tabela de usuários; google_linked vem de auth_identities.
 import { json, errorResponse, ApiError } from "../../_lib/respond.js";
-import { requireUser, isModOrAbove } from "../../_lib/session.js";
+import { requireUser, isModOrAbove, mediaUrlForKey } from "../../_lib/session.js";
 import { requireDb, effectiveStatus, nowSec } from "../../_lib/db.js";
+import { attachStreamerFlags } from "../../_lib/streamers.js";
 
 const ROLES = ["user", "mod", "admin", "dev"];
 const STATUSES = ["active", "muted", "banned"];
@@ -60,7 +61,8 @@ export async function onRequestGet(context) {
     const orderBinds = sort === "status" ? [now] : [];
     const { results: rows } = await db.prepare(
       `SELECT id, nick, display_name, role, status, muted_until, created_at,
-              coins, avatar_url, avatar_shape, profile_frame, profile_accent, name_color,
+              coins, avatar_url, avatar_r2_key, avatar_focal_x, avatar_focal_y, avatar_zoom,
+              avatar_shape, profile_frame, profile_accent, name_color,
               (EXISTS (SELECT 1 FROM auth_identities ai WHERE ai.user_id = users.id AND ai.provider = 'google')) AS google_linked
          FROM users ${whereSql}
         ORDER BY ${SORTS[sort]} LIMIT ? OFFSET ?`,
@@ -70,7 +72,7 @@ export async function onRequestGet(context) {
       total,
       limit,
       offset,
-      users: (rows || []).map((r) => {
+      users: await attachStreamerFlags(db, (rows || []).map((r) => {
         const eff = effectiveStatus(r, now);
         return {
           id: r.id,
@@ -80,7 +82,10 @@ export async function onRequestGet(context) {
           status: eff,
           muted_until: eff === "muted" ? Number(r.muted_until) : null,
           coins: Number(r.coins || 0),
-          avatar_url: r.avatar_url ?? null,
+          avatar_url: mediaUrlForKey(r.avatar_r2_key) || r.avatar_url || null,
+          avatar_focal_x: r.avatar_focal_x == null ? null : Number(r.avatar_focal_x),
+          avatar_focal_y: r.avatar_focal_y == null ? null : Number(r.avatar_focal_y),
+          avatar_zoom: r.avatar_zoom == null ? null : Number(r.avatar_zoom),
           avatar_shape: r.avatar_shape ?? null,
           profile_frame: r.profile_frame ?? null,
           profile_accent: r.profile_accent ?? null,
@@ -88,7 +93,7 @@ export async function onRequestGet(context) {
           google_linked: Boolean(Number(r.google_linked || 0)),
           created_at: Number(r.created_at),
         };
-      }),
+      })),
     });
   } catch (e) {
     return errorResponse(e);

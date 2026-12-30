@@ -5,6 +5,7 @@
   var msgEl = document.getElementById('lojaMsg');
   var saldoEl = document.getElementById('saldoLoja');
   var usuario = null;
+  var GAME_SHOP_IMAGES = { 'membro-estrela': 'starlight', 'passe-semanal': 'weekly-pass', 'passe-mensal': 'monthly-pass', 'skin-epica': 'skin', 'diamantes-86': 'diamonds' };
 
   function el(tag, texto, cls) {
     var n = document.createElement(tag);
@@ -16,9 +17,10 @@
   function preview(item) {
     var box = el('div', null, 'shop-preview');
     var rotulos = { frame: 'Moldura', banner: 'Banner', title: 'Título', badge: 'Emblema', membership: 'Membro', pass: 'Passe', skin: 'Skin', diamonds: 'Diamantes' };
-    if (item.image_url) {
+    var gameImage = item.image_url || (GAME_SHOP_IMAGES[item.slug] ? '/img/assets/shop/' + GAME_SHOP_IMAGES[item.slug] + '.webp' : '');
+    if (gameImage) {
       var img = el('img', null, 'shop-item-img');
-      img.src = item.image_url; img.alt = item.name; img.loading = 'lazy';
+      img.src = gameImage; img.alt = item.name; img.loading = 'lazy'; img.title = item.name;
       box.appendChild(img);
       box.setAttribute('aria-label', item.name);
       return box;

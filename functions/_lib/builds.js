@@ -15,7 +15,7 @@ export function parseItems(row) {
   }
 }
 
-export function serializeBuild(row, { liked = false } = {}) {
+export function serializeBuild(row, { vote = 0, voteSupport = true } = {}) {
   if (!row) return null;
   return {
     id: row.id,
@@ -28,7 +28,10 @@ export function serializeBuild(row, { liked = false } = {}) {
     notes: row.notes ?? null,
     status: row.status,
     likes_count: Number(row.likes_count || 0),
-    liked_by_me: Boolean(liked),
+    dislikes_count: Number(row.dislikes_count || 0),
+    my_vote: Number(vote || 0),
+    liked_by_me: Number(vote || 0) === 1,
+    vote_supports_negative: Boolean(voteSupport),
     created_at: Number(row.created_at),
     updated_at: Number(row.updated_at),
     author: row.author_nick ? {
@@ -37,8 +40,9 @@ export function serializeBuild(row, { liked = false } = {}) {
       display_name: row.author_display_name ?? row.author_nick,
       // Cargo do banco (user|mod|admin|dev): sustenta o badge DEV/ADM/MOD nas builds.
       role: row.author_role ?? null,
+      is_streamer: Boolean(Number(row.author_is_streamer || 0)),
       name_color: row.author_name_color ?? "default",
-      avatar_url: row.author_avatar_url || mediaUrlForKey(row.author_avatar_r2_key),
+      avatar_url: mediaUrlForKey(row.author_avatar_r2_key) || row.author_avatar_url || null,
       avatar_focal_x: row.author_avatar_focal_x == null ? null : Number(row.author_avatar_focal_x),
       avatar_focal_y: row.author_avatar_focal_y == null ? null : Number(row.author_avatar_focal_y),
       avatar_zoom: row.author_avatar_zoom == null ? null : Number(row.author_avatar_zoom),
@@ -56,7 +60,8 @@ export const BUILD_SELECT = `
   SELECT b.*, u.nick AS author_nick, u.display_name AS author_display_name,
          u.avatar_url AS author_avatar_url, u.avatar_r2_key AS author_avatar_r2_key,
         u.avatar_focal_x AS author_avatar_focal_x, u.avatar_focal_y AS author_avatar_focal_y,
-        u.avatar_zoom AS author_avatar_zoom, u.role AS author_role,
+         u.avatar_zoom AS author_avatar_zoom, u.role AS author_role,
+         CASE WHEN EXISTS (SELECT 1 FROM streamer_applications sa WHERE sa.user_id = u.id AND sa.status = 'approved') THEN 1 ELSE 0 END AS author_is_streamer,
          u.name_color AS author_name_color,
          u.equipped_frame AS author_frame_id, u.equipped_banner AS author_banner_id,
          u.equipped_title AS author_title_id, u.equipped_badge AS author_badge_id,
@@ -97,6 +102,28 @@ export async function likedSetFor(db, userId, buildIds) {
   ).bind(userId, ...buildIds).all();
   for (const r of results || []) out.add(r.build_id);
   return out;
+}
+
+export async function votesFor(db, userId, buildIds) {
+  const votes = new Map();
+  let supportsNegative = true;
+  try {
+    if (userId && buildIds.length) {
+      const placeholders = buildIds.map(() => "?").join(", ");
+      const { results } = await db.prepare(
+        `SELECT build_id, vote_value FROM build_likes WHERE user_id = ? AND build_id IN (${placeholders})`,
+      ).bind(userId, ...buildIds).all();
+      for (const row of results || []) votes.set(row.build_id, Number(row.vote_value) || 0);
+    } else {
+      await db.prepare("SELECT vote_value FROM build_likes LIMIT 0").all();
+    }
+  } catch (error) {
+    if (!/no such column:\s*vote_value|has no column named\s*vote_value/i.test(String(error?.message || error))) throw error;
+    supportsNegative = false;
+    const oldLikes = await likedSetFor(db, userId, buildIds);
+    for (const id of oldLikes) votes.set(id, 1);
+  }
+  return { votes, supportsNegative };
 }
 
 export async function countApprovedBuilds(db, authorId) {

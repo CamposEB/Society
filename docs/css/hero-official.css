@@ -672,6 +672,12 @@
 .ho-lore-body .ho-lore-paragraph:not(.has-dropcap)::first-letter { float: none; margin: 0; font-size: inherit; color: inherit; font-family: inherit; }
 .ho-lore-source { margin: 1.2rem 0 0; font-size: .78rem; opacity: .72; }
 .ho-data-age { margin: 12px 0; color: var(--text-muted, #a2a5ad); font-size: .76rem; }
+.ho-patch-adjustments{display:grid;gap:9px;padding:12px 14px;border:1px solid var(--ho-border-gold);border-radius:10px;background:var(--ho-gold-faint)}
+.ho-patch-date{margin:0;color:var(--ho-text-dim);font-size:.78rem}
+.ho-patch-adjustments ul{display:grid;gap:7px;margin:0;padding-left:19px;color:var(--ho-text-dim);font-size:.84rem;line-height:1.55}
+.ho-patch-adjustments li b{color:var(--ho-gold)}
+.ho-patch-source{font-size:.76rem;color:var(--ho-blue)}
+.ho-skills-current{display:grid;gap:12px}
 .ho-lore-source a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
 
 /* CTA para lore completa */

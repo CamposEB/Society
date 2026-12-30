@@ -751,17 +751,27 @@ function createCommunityVoteActions(scope, entry){
   const kind = scope === "meta" ? "community_meta_vote" : "community_build_vote";
   const choices = scope === "meta"
     ? [[1, "👍 Relevante", entry.helpful], [-1, "👎 Não concordo", entry.not_helpful]]
-    : [[1, "▲ " + entry.helpful, entry.helpful], [-1, "▼ " + entry.not_helpful, entry.not_helpful]];
-  choices.forEach(([value, label]) => {
-    const button = el("button", label);
+    : [[1, "positivo", entry.helpful], [-1, "negativo", entry.not_helpful]];
+  choices.forEach(([value, label, count]) => {
+    const isBuild = scope === "builds";
+    const button = el("button", isBuild ? null : label, isBuild ? "build-vote-button" : "");
     button.type = "button";
-    button.disabled = entry.own;
+    button.disabled = entry.own || (isBuild && value === -1 && entry.vote_supports_negative === false);
+    if (isBuild) {
+      button.dataset.vote = String(value);
+      const icon = el("svg");
+      icon.setAttribute("viewBox", "0 0 24 24"); icon.setAttribute("aria-hidden", "true");
+      icon.innerHTML = '<use href="' + (value === 1 ? "#i-thumb-up" : "#i-thumb-down") + '"></use>';
+      button.append(icon, el("span", String(count)));
+    }
     button.setAttribute("aria-pressed", String(entry.my_vote === value));
     if (scope === "builds") {
       button.setAttribute("aria-label", value === 1
         ? "Marcar build como útil" : "Marcar build como não funcionou");
       button.title = entry.own ? "Você não pode avaliar sua própria publicação."
-        : value === 1 ? "Útil na partida" : "Não funcionou";
+        : isBuild && value === -1 && entry.vote_supports_negative === false
+          ? "Voto negativo será habilitado após a migration de votos."
+          : value === 1 ? "Útil na partida" : "Não funcionou";
     } else if (entry.own) {
       button.title = "Você não pode avaliar sua própria publicação.";
     }
@@ -813,6 +823,32 @@ function getIcon(tipo, nome){
       return false;
     });
     if (knownItem && knownItem.file) imageUrl = ITEM_IMAGE_DIR + knownItem.file + ".png";
+  } else if (tipo === "emblemas") {
+    const emblemSets = {
+      common: "common", comum: "common", "common emblem": "common", "emblema comum": "common",
+      tank: "tank", tanque: "tank", "custom tank": "tank",
+      assassin: "assassin", assassino: "assassin", assassina: "assassin",
+      mage: "mage", mago: "mage", maga: "mage",
+      fighter: "fighter", lutador: "fighter", lutadora: "fighter",
+      support: "support", suporte: "support", suporteador: "support",
+      marksman: "marksman", atirador: "marksman", atiradora: "marksman"
+    };
+    const first = nameLower.split(/[·|,/]/, 1)[0].trim();
+    const set = emblemSets[nameLower] || emblemSets[first] || emblemSets[nameSlug];
+    if (set) imageUrl = "/img/assets/emblems/" + set + ".webp";
+  } else if (tipo === "feiticos") {
+    const spellFiles = {
+      "aegis": "aegis", "escudo": "aegis", "arrival": "arrival", "chegada": "arrival",
+      "execute": "execute", "executar": "execute", "flameshot": "flameshot", "disparo flamejante": "flameshot",
+      "flicker": "flicker", "flash": "flicker", "inspire": "inspire", "inspirar": "inspire",
+      "petrify": "petrify", "petrificar": "petrify", "purify": "purify", "purificar": "purify",
+      "retribution": "retribution", "retribuição": "retribution", "bloody retribution": "retribution",
+      "flame retribution": "retribution", "ice retribution": "retribution",
+      "revitalize": "revitalize", "revitalizar": "revitalize", "sprint": "sprint", "correr": "sprint",
+      "vengeance": "vengeance", "vingança": "vengeance"
+    };
+    const spellFile = spellFiles[nameLower];
+    if (spellFile) imageUrl = "/img/assets/spells/" + spellFile + ".webp";
   }
 
   if (!imageUrl) {

@@ -40,5 +40,37 @@
       "A luz perfurou as nuvens e brilhou sobre as asas do Rei Nazar. Das ruínas, ele disparou para o céu, seu olhar brilhando como um relâmpago pelas vastas terras abaixo. Era um mundo novo e caótico, cheio de perigos e desafios desconhecidos.",
       "Então, como um relâmpago rasgando o céu, Kaja começou sua nova jornada sem hesitação."
     ]
+  },
+  "patch_adjustments": {
+    "patch": "2.2.38a",
+    "updated": "2026-12-24",
+    "source_url": "https://mlbbhub.com/patch-notes/original/2.2.38a",
+    "base_patch_source_url": "https://www.mobilelegends.com/news/articleldetail?newsid=3774759",
+    "changes": [
+      {
+        "ability": "Skill 2",
+        "text": "Recarga: 14s em todos os níveis → 14–11s."
+      },
+      {
+        "ability": "Ultimate",
+        "text": "Recarga: 70–60s → 60–50s."
+      }
+    ]
+  },
+  "patch_adjustments": {
+    "patch": "2.2.38a",
+    "updated": "2026-12-24",
+    "source_url": "https://mlbbhub.com/patch-notes/original/2.2.38a",
+    "base_patch_source_url": "https://www.mobilelegends.com/news/articleldetail?newsid=3774759",
+    "changes": [
+      {
+        "ability": "Skill 2",
+        "text": "Recarga: 14s em todos os níveis → 14–11s."
+      },
+      {
+        "ability": "Ultimate",
+        "text": "Recarga: 70–60s → 60–50s."
+      }
+    ]
   }
 }

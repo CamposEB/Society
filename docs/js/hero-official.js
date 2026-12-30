@@ -90,9 +90,12 @@
       failedAt.delete(slug);
       return ptReq.then(function (pt) {
         d._pt = pt || null;
-        heroCache.set(slug, d);
-        pendingLoads.delete(slug);
-        return d;
+        return loadIndex().catch(function () { return null; }).then(function (index) {
+          d._dataFreshness = index || {};
+          heroCache.set(slug, d);
+          pendingLoads.delete(slug);
+          return d;
+        });
       });
     }).catch(function (err) {
       failedAt.set(slug, Date.now());
@@ -420,6 +423,29 @@
     return grid;
   }
 
+  function renderPatchAdjustments(d) {
+    var patch = d && d.patch_adjustments;
+    if (!patch || !Array.isArray(patch.changes) || !patch.changes.length) return null;
+    var box = el('div', null, 'ho-patch-adjustments');
+    box.appendChild(el('p', 'Ajustes publicados para o patch ' + patch.patch + ' em ' + patch.updated + '.', 'ho-patch-date'));
+    var list = el('ul');
+    patch.changes.forEach(function (change) {
+      var row = el('li');
+      row.appendChild(el('b', change.ability + ': '));
+      row.appendChild(document.createTextNode(change.text));
+      list.appendChild(row);
+    });
+    box.appendChild(list);
+    if (patch.source_url) {
+      var source = el('a', 'Fonte das alterações do hotfix', 'ho-patch-source');
+      source.href = patch.source_url;
+      source.target = '_blank';
+      source.rel = 'noopener noreferrer';
+      box.appendChild(source);
+    }
+    return box;
+  }
+
   // ─── render counters (com PP à direita + clique abre o herói) ───
   function renderCounters(d) {
     var c = d.counters || {};
@@ -592,12 +618,18 @@
     var frag = document.createDocumentFragment();
     var s1 = renderStats(d);    if (s1) frag.appendChild(section('Stats', s1));
     var s2 = renderSkills(d);   if (s2) frag.appendChild(section('Skills', s2));
+    var adjustments = renderPatchAdjustments(d);
+    if (adjustments) frag.appendChild(section('Ajustes do patch atual', adjustments));
     var s3 = renderCounters(d); if (s3) frag.appendChild(section('Matchups', s3));
     var s4 = renderLore(d);     if (s4) frag.appendChild(section('Lore', s4));
     if (d.updated) {
       var officialDate = new Date(d.updated + 'T00:00:00Z');
       var officialDateLabel = isNaN(officialDate.getTime()) ? d.updated : String(officialDate.getUTCDate()).padStart(2, '0') + '/' + String(officialDate.getUTCMonth() + 1).padStart(2, '0') + '/' + officialDate.getUTCFullYear();
-      var age = el('p', 'Dados oficiais de ' + officialDateLabel, 'ho-data-age');
+      var freshness = d._dataFreshness || {};
+      var statsDate = freshness.hero_stats_updated || 'data não informada';
+      var statsDateObj = new Date(statsDate + 'T00:00:00Z');
+      var statsLabel = isNaN(statsDateObj.getTime()) ? statsDate : String(statsDateObj.getUTCDate()).padStart(2, '0') + '/' + String(statsDateObj.getUTCMonth() + 1).padStart(2, '0') + '/' + statsDateObj.getUTCFullYear();
+      var age = el('p', 'Ficha e habilidades: ' + officialDateLabel + ' · win/pick/ban: ' + statsLabel + ' · patch vigente: ' + (freshness.current_patch || '—'), 'ho-data-age');
       frag.appendChild(age);
     }
     var s5 = renderSkins(d);    if (s5) frag.appendChild(section('Skins (' + d.skins.length + ')', s5));
@@ -624,6 +656,7 @@
     renderHeader:   renderHeader,
     renderStats:    renderStats,
     renderSkills:   renderSkills,
+    renderPatchAdjustments: renderPatchAdjustments,
     renderCounters: renderCounters,
     renderLore:     renderLore,
     renderSkins:    renderSkins,

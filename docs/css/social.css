@@ -39,17 +39,20 @@ body.social-body{
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;width:100%;
   border-radius:var(--radius-sm);font-weight:700;text-decoration:none;padding:9px 16px;cursor:pointer;
+  transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease,box-shadow .16s ease;
 }
 .btn-gold{background:var(--accent);color:var(--on-accent);border:0}
 .btn-gold:hover:not(:disabled){background:var(--accent-hover)}
 .btn-outline{background:transparent;color:var(--text);border:1px solid var(--border)}
 .btn-outline:hover:not(:disabled){background:var(--surface-2)}
 .btn-google{background:#fff;color:#1f1f1f;border:1px solid #dadce0}
-.btn-google:hover{background:#f1f3f4}
+.btn-google:hover:not(:disabled){background:#f1f3f4;transform:translateY(-1px)}
 .btn-google .g{font-weight:800;color:#4285f4;font-size:1.05rem}
 .btn-discord{background:#5865f2;color:#fff;border:0}
-.btn-discord:hover{background:#4752c4}
-.btn-stack{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.btn-discord:hover:not(:disabled){background:#4752c4;transform:translateY(-1px)}
+.btn:active:not(:disabled),.primary-btn:active:not(:disabled),.ghost-btn:active:not(:disabled){transform:translateY(1px)}
+.btn-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.btn-stack .btn{padding-inline:8px;font-size:.88rem;text-align:center}
 .btn-small{width:auto;min-height:36px;padding:6px 12px;font-size:.85rem}
 
 .auth-divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.72rem;margin:14px 0 10px}

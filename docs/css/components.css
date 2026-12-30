@@ -149,14 +149,14 @@ canvas{border:1px solid var(--border);box-shadow:none}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .panel-head>div{display:grid;gap:2px;min-width:0}
 .panel-head h3{margin:0;font-size:1.05rem}
-.ghost-btn{background:transparent;color:var(--text, #f5f5f5);border:1px solid var(--border, rgba(255,255,255,.14));border-radius:var(--radius-md, 10px);padding:7px 14px;font-weight:700;font-size:.82rem;cursor:pointer}
+.ghost-btn{background:transparent;color:var(--text, #f5f5f5);border:1px solid var(--border, rgba(255,255,255,.14));border-radius:var(--radius-md, 10px);padding:7px 14px;font-weight:700;font-size:.82rem;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease,box-shadow .16s ease}
 .ghost-btn:hover:not(:disabled){background:var(--surface-2, rgba(255,255,255,.06));border-color:var(--text-muted, #8e98b4)}
 .empty-state{border:1px dashed var(--border, rgba(255,255,255,.14));border-radius:var(--radius-md, 10px);padding:18px;color:var(--muted, #8e98b4);font-size:.86rem}
 .empty-state b{display:block;color:var(--text, #f5f5f5);margin-bottom:2px}
 .form-msg{margin:0;font-size:.84rem}
 .form-msg.is-error{color:#ff7a7a}
 .form-msg.is-ok{color:#3ecf8e}
-.primary-btn{background:var(--primary, #d9b85c);color:var(--text-inverse, #14161d);border:1px solid transparent;border-radius:var(--radius-md, 10px);padding:9px 18px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.primary-btn{background:var(--primary, #d9b85c);color:var(--text-inverse, #14161d);border:1px solid transparent;border-radius:var(--radius-md, 10px);padding:9px 18px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease,box-shadow .16s ease}
 .primary-btn:hover:not(:disabled){background:var(--primary-hover, #e8c96b)}
 .streamer-my-wrap h4{margin:0 0 10px;font-size:1rem}
 .streamer-my-item small,.streamer-sub small{display:block;margin-top:2px}

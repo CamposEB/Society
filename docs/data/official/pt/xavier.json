@@ -44,5 +44,29 @@
       "Xavier olhou os dois jovens em silêncio. Ele deveria prender esses dois suspeitos de hereges no local, mas olhando para Yin que foi ferido enquanto protegia a criança na estrada, a imagem da mãe segurando seu filho na fortaleza há uma década de repente passou por sua mente.",
       "Os jovens Xavier daquela época não tinham outra escolha, mas agora? \"Devo prendê-los, soltá-los ou...\""
     ]
+  },
+  "patch_adjustments": {
+    "patch": "2.2.38a",
+    "updated": "2026-12-24",
+    "source_url": "https://mlbbhub.com/patch-notes/original/2.2.38a",
+    "base_patch_source_url": "https://www.mobilelegends.com/news/articleldetail?newsid=3774759",
+    "changes": [
+      {
+        "ability": "Skill 2",
+        "text": "Dano base: 440–690 → 400–600."
+      }
+    ]
+  },
+  "patch_adjustments": {
+    "patch": "2.2.38a",
+    "updated": "2026-12-24",
+    "source_url": "https://mlbbhub.com/patch-notes/original/2.2.38a",
+    "base_patch_source_url": "https://www.mobilelegends.com/news/articleldetail?newsid=3774759",
+    "changes": [
+      {
+        "ability": "Skill 2",
+        "text": "Dano base: 440–690 → 400–600."
+      }
+    ]
   }
 }

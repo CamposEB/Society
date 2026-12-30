@@ -1,5 +1,5 @@
 /* /js/role-colors.js
-   Cores de nome por cargo (DEV, ADM, MOD, BETA) + preferência do jogador.
+   Cores de nome por cargo (DEV, ADM, MOD, Streamer, VIP, BETA) + preferência do jogador.
    Uso: RoleColors.apply(elemento, perfil) — perfil precisa ter `role` e,
    opcionalmente, `name_color` ("role" ou "default"). */
 (function () {
@@ -9,7 +9,9 @@
     dev:   { label: "DEV",  className: "role-name-dev",   color: "#ff5d6c" },
     admin: { label: "ADM",  className: "role-name-admin", color: "#f5b942" },
     mod:   { label: "MOD",  className: "role-name-mod",   color: "#3ddc84" },
-    beta:  { label: "BETA", className: "role-name-beta",  color: "#7cc4ff" }
+    beta:  { label: "BETA", className: "role-name-beta",  color: "#7cc4ff" },
+    streamer: { label: "STREAMER", className: "role-name-streamer", color: "#ff5b65" },
+    vip:   { label: "VIP", className: "role-name-vip", color: "#4c8dff" }
   };
 
   var ALIASES = {
@@ -36,6 +38,8 @@
       var key = normalize(roles[i]);
       if (key) return key;
     }
+    if (profile.is_streamer || profile.isStreamer || profile.streamer) return "streamer";
+    if (profile.is_vip || profile.isVip || profile.vip) return "vip";
     return "";
   }
 

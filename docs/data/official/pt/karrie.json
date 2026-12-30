@@ -23,5 +23,29 @@
     "full": [
       "Alaghat é um misterioso império técnico. Lá vive uma estranha raça humanóide - Yasson. Eles estão na forma humana e têm um par de pés deformados. Eles são ágeis e nasceram para lutar. Eles também são bons em técnicas que lhes permitem criar uma civilização significativa e invadir outras. Desde que Karrie era criança, ela era muito talentosa e treinada para se tornar uma excelente e arrogante líder guerreira. Mas, ao mesmo tempo, ela perdeu os sentimentos e se tornou uma máquina. Durante uma batalha, ela estava confiante demais e ficou gravemente ferida. Mas um profeta de outra raça a salvou e injetou sua consciência em seu cérebro. Desde então, houve uma voz na sua cabeça; o profeta disse a ela que a ruína de seu império está prestes a acontecer e que não haverá mais Yasson. Após escapar da morte, Karrie não acreditou na voz em sua cabeça. Mas ela começou a suspeitar que foi logo após retornar ao seu império. Para salvar seu império e para sua própria redenção, Karrie escolheu acreditar e veio para a Terra do Amanhecer. Que tipo de destino está esperando por ela?"
     ]
+  },
+  "patch_adjustments": {
+    "patch": "2.2.38a",
+    "updated": "2026-12-24",
+    "source_url": "https://mlbbhub.com/patch-notes/original/2.2.38a",
+    "base_patch_source_url": "https://www.mobilelegends.com/news/articleldetail?newsid=3774759",
+    "changes": [
+      {
+        "ability": "Skill 2",
+        "text": "Recarga: 4,5–3,5s → 4,5–3s."
+      }
+    ]
+  },
+  "patch_adjustments": {
+    "patch": "2.2.38a",
+    "updated": "2026-12-24",
+    "source_url": "https://mlbbhub.com/patch-notes/original/2.2.38a",
+    "base_patch_source_url": "https://www.mobilelegends.com/news/articleldetail?newsid=3774759",
+    "changes": [
+      {
+        "ability": "Skill 2",
+        "text": "Recarga: 4,5–3,5s → 4,5–3s."
+      }
+    ]
   }
 }

@@ -57,15 +57,15 @@
         <span id="profileBannerHint">SUA JORNADA, SEU ESTILO</span>
         <span class="pf-photo-cam" aria-hidden="true"></span>
       </div>
-      <div class="profile-toolbar" role="toolbar" aria-label="Ações do perfil">
-        <button id="profileGoLiveBtn" class="profile-golive" type="button" aria-pressed="false" hidden>🔴 Entrei ao vivo</button>
-        <button id="profileEditButton" class="profile-primary" type="button">Editar perfil</button>
-        <div id="profileActions" class="profile-other-actions" role="group" aria-label="Ações do perfil" hidden>
-          <button id="profileReportBtn" type="button" class="profile-subtle-button profile-action-btn" aria-label="Denunciar jogador">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 22V4a2 2 0 0 1 2-2h10l-2 4 2 4H6"/></svg>
-            <span>Denunciar</span>
-          </button>
-        </div>
+    </div>
+    <div class="profile-toolbar" role="toolbar" aria-label="Ações do perfil">
+      <button id="profileGoLiveBtn" class="profile-golive" type="button" aria-pressed="false" hidden>🔴 Entrei ao vivo</button>
+      <button id="profileEditButton" class="profile-primary" type="button">Editar perfil</button>
+      <div id="profileActions" class="profile-other-actions" role="group" aria-label="Ações do perfil" hidden>
+        <button id="profileReportBtn" type="button" class="profile-subtle-button profile-action-btn" aria-label="Denunciar jogador">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 22V4a2 2 0 0 1 2-2h10l-2 4 2 4H6"/></svg>
+          <span>Denunciar</span>
+        </button>
       </div>
     </div>
 
@@ -75,26 +75,13 @@
         <div class="profile-name-row">
           <h1 id="profileDisplayName">Jogador</h1>
           <span id="profileVerifiedBadge" class="profile-verified-badge" role="img" aria-label="Conta verificada" title="Conta verificada" hidden></span>
-          <span id="profileStatus" class="profile-status"><i></i> Online</span>
         </div>
-        <div id="profileCommunityRoles" class="profile-community-roles" aria-label="Cargos da comunidade"></div>
         <p id="profileUsername" class="profile-username">@jogador</p>
+        <div id="profileCommunityRoles" class="profile-community-roles" aria-label="Cargos da comunidade"></div>
+        <span id="profileStatus" class="profile-status"><i></i> Online</span>
         <p id="profileTitle" class="profile-title" hidden></p>
         <a id="profileStreamBtn" class="profile-stream-btn" target="_blank" rel="noopener noreferrer nofollow" hidden></a>
       </div>
-      <aside id="profileRankBadge" class="profile-rank-badge" aria-live="polite" hidden>
-        <span class="profile-rank-emblem"><img id="profileRankImage" class="profile-rank-image" alt="" loading="lazy" decoding="async"></span>
-        <div class="profile-rank-copy">
-          <small>ELO ATUAL</small>
-          <div class="profile-rank-label-row">
-            <b id="profileRankLabel">—</b>
-            <span id="profileRankStars" class="profile-rank-stars" hidden>
-              <span class="profile-rank-star" aria-hidden="true">★</span>
-              <span id="profileRankStarsCount">0</span>
-            </span>
-          </div>
-        </div>
-      </aside>
     </div>
 
     <p id="profileBio" class="profile-bio"></p>

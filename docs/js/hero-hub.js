@@ -65,12 +65,9 @@
   }
 
   /* Selo do cargo do autor (users.role no D1, via adapter). */
-  function roleBadge(role) {
-    var labels = { dev: 'DEV', admin: 'ADM', mod: 'MOD' };
-    if (!role || !labels[role]) return null;
-    var b = el('span', labels[role], 'role-badge is-' + role + ' hh-author-role');
-    b.setAttribute('aria-label', 'Autor: membro da equipe (' + labels[role] + ')');
-    return b;
+  function roleBadge(role, isStreamer) {
+    if (!window.ProfileUI || !window.ProfileUI.createVerifiedBadge) return null;
+    return window.ProfileUI.createVerifiedBadge({ role: role, is_streamer: Boolean(isStreamer) }, 'profile-verified-badge-inline hh-author-role');
   }
 
   function laneName(lane) { return S().laneName(lane); }
@@ -532,7 +529,7 @@
     }
     head.appendChild(el('small', 'por ' + (b.author_display_name || b.author || 'equipe') + ' · ' + S().relDate(b.created_at), 'hh-muted'));
     if (b.title) head.appendChild(el('strong', b.title, 'hh-build-title'));
-    var rb = roleBadge(b.author_role);
+    var rb = roleBadge(b.author_role, b.author_is_streamer);
     if (rb) {
       rb.classList.add('hh-author-role-small');
       head.appendChild(rb);

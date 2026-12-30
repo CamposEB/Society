@@ -44,5 +44,37 @@
       "Seu sacrifício rendeu-lhe o reconhecimento da vontade coletiva de todas as Valquírias que vieram antes, cujos espíritos ainda habitavam dentro da forja - mas na verdade, ela havia ganhado há muito tempo a bênção do Norte Vale. Não através do Coração Aurora, mas como Sigrun, a primeira Valquíria: com a aurora como guia e a tundra como testemunha, Freya esculpiu sua glória no vento e no gelo e lançou seu corpo em uma arma invencível.",
       "A espada e o escudo de Freya, presos com força em suas mãos, foram reforjados como uma alabarda em meio às chamas crepitantes, enquanto asas douradas se abriam majestosamente atrás dela. Depois de passar no teste final, ela retornou a Sessrumnir como a gloriosa Valquíria. Com a espada erguida, ela perseguiu os seguidores da luz em fuga – esta era sua vingança, seu dever e sua resposta."
     ]
+  },
+  "patch_adjustments": {
+    "patch": "2.2.38a",
+    "updated": "2026-12-24",
+    "source_url": "https://mlbbhub.com/patch-notes/original/2.2.38a",
+    "base_patch_source_url": "https://www.mobilelegends.com/news/articleldetail?newsid=3774759",
+    "changes": [
+      {
+        "ability": "Passive",
+        "text": "Vida recuperada por cura: 20 + 3 × nível do herói (+20% do Ataque Físico Total) → 3 × nível do herói (+20% do Ataque Físico Total)."
+      },
+      {
+        "ability": "Ultimate",
+        "text": "Dano por Ataque Básico: 100/150/240 (+60% do Ataque Físico Total) → 100/150/240 (+75% do Ataque Físico Total)."
+      }
+    ]
+  },
+  "patch_adjustments": {
+    "patch": "2.2.38a",
+    "updated": "2026-12-24",
+    "source_url": "https://mlbbhub.com/patch-notes/original/2.2.38a",
+    "base_patch_source_url": "https://www.mobilelegends.com/news/articleldetail?newsid=3774759",
+    "changes": [
+      {
+        "ability": "Passive",
+        "text": "Vida recuperada por cura: 20 + 3 × nível do herói (+20% do Ataque Físico Total) → 3 × nível do herói (+20% do Ataque Físico Total)."
+      },
+      {
+        "ability": "Ultimate",
+        "text": "Dano por Ataque Básico: 100/150/240 (+60% do Ataque Físico Total) → 100/150/240 (+75% do Ataque Físico Total)."
+      }
+    ]
   }
 }

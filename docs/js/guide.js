@@ -47,6 +47,12 @@
   ];
   const CAT_LABEL = Object.fromEntries(CATEGORIES.map((c) => [c.key, c.label]));
   const DIFF_LABEL = { beginner: "Iniciante", intermediate: "Intermediário", advanced: "Avançado" };
+  const GUIDE_ART = [
+    { test: /her[oó]|rota do meio|mid lane/i, src: "/img/assets/dori/hero/portrait.webp", alt: "Dori, heroína maga" },
+    { test: /selva|retribu|feitiço|jungle/i, src: "/img/assets/spells/retribution.webp", alt: "Feitiço de batalha Retribuição" },
+    { test: /skin|cosm[eé]tico/i, src: "/img/assets/shop/skin.webp", alt: "Arte de skin do jogo" },
+    { test: /luta|teamfight|inicia/i, src: "/img/assets/spells/flicker.webp", alt: "Feitiço de batalha Flicker" },
+  ];
 
   // ─────────────────────────────────────────────────────────────
   // 1. CONTEÚDO DOS GUIAS
@@ -777,6 +783,18 @@
     head.append(cat, badges);
 
     const first = g.sections[0];
+    const art = GUIDE_ART.find((item) => item.test.test([g.title, g.subtitle, first.title].join(" ")));
+    let artwork = null;
+    if (art) {
+      artwork = el("figure", "guide-card-art");
+      const image = el("img");
+      image.src = art.src;
+      image.alt = art.alt;
+      image.loading = "lazy";
+      image.decoding = "async";
+      image.onerror = () => { artwork.hidden = true; };
+      artwork.append(image);
+    }
     const section = el("section", "guide-card-section");
     section.append(
       el("h3", "guide-card-section-title", first.title),
@@ -799,7 +817,9 @@
     cta.setAttribute("aria-label", "Ler guia completo: " + g.title);
     foot.append(row, cta);
 
-    card.append(head, el("h2", "guide-card-title", g.title), el("p", "guide-card-subtitle", g.subtitle), section, foot);
+    card.append(head);
+    if (artwork) card.append(artwork);
+    card.append(el("h2", "guide-card-title", g.title), el("p", "guide-card-subtitle", g.subtitle), section, foot);
     return card;
   }
 
@@ -1138,6 +1158,10 @@
     ui.filtersEl.addEventListener("click", (e) => {
       const btn = e.target.closest(".guide-filter");
       if (btn) setCategory(btn.dataset.filter || "all");
+    });
+    view.querySelector(".guide-path")?.addEventListener("click", (e) => {
+      const step = e.target.closest("[data-path-category]");
+      if (step) setCategory(step.dataset.pathCategory || "all");
     });
 
     ui.diffBtns.forEach((btn) =>

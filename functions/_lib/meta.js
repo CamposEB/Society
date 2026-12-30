@@ -2,12 +2,13 @@
 import { ApiError } from "./respond.js";
 import { text, optionalText, validateLane, PATCH_RE } from "./validate.js";
 import { canonicalHeroName } from "./catalog.js";
+import { mediaUrlForKey } from "./session.js";
 
 export const META_TIERS = ["S", "A", "B", "C"];
 
 export const META_SELECT = `
   SELECT m.*, u.nick AS author_nick, u.display_name AS author_display_name,
-         u.avatar_url AS author_avatar_url
+         u.avatar_url AS author_avatar_url, u.avatar_r2_key AS author_avatar_r2_key
     FROM meta_entries m LEFT JOIN users u ON u.id = m.author_id`;
 
 export function serializeMetaEntry(row, { myVote = null } = {}) {
@@ -29,7 +30,7 @@ export function serializeMetaEntry(row, { myVote = null } = {}) {
       id: row.author_id,
       nick: row.author_nick ?? null,
       display_name: row.author_display_name ?? row.author_nick ?? null,
-      avatar_url: row.author_avatar_url ?? null,
+      avatar_url: mediaUrlForKey(row.author_avatar_r2_key) || row.author_avatar_url || null,
     } : null,
   };
 }

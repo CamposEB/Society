@@ -171,7 +171,7 @@ export function publicUser(user) {
     nick: user.nick,
     display_name: user.display_name,
     email: user.email ?? null,
-    avatar_url: user.avatar_url || mediaUrlForKey(user.avatar_r2_key),
+    avatar_url: mediaUrlForKey(user.avatar_r2_key) || user.avatar_url || null,
     role: user.role,
     is_streamer: Number(user.is_streamer) === 1 || user.is_streamer === true,
     rank: user.rank ?? null,
