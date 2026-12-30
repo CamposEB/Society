@@ -167,7 +167,7 @@ async function exchangeCode(provider, env, code, verifier, redirectUri) {
   return data.access_token;
 }
 
-async function fetchProfile(provider, accessToken) {
+export async function fetchProfile(provider, accessToken) {
   const cfg = providerConfig(provider, {});
   const res = await fetch(cfg.userinfoUrl, {
     headers: { Authorization: `Bearer ${accessToken}` },
@@ -178,7 +178,7 @@ async function fetchProfile(provider, accessToken) {
   }
 
   if (provider === "google") {
-    const email = data.email && data.email_verified !== false
+    const email = data.email && data.email_verified === true
       ? String(data.email).toLowerCase()
       : null;
     return {

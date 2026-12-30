@@ -49,7 +49,8 @@ body.social-body{
 .btn-google .g{font-weight:800;color:#4285f4;font-size:1.05rem}
 .btn-discord{background:#5865f2;color:#fff;border:0}
 .btn-discord:hover{background:#4752c4}
-.btn-stack{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.btn-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.btn-stack .btn{padding-inline:8px;font-size:.88rem;text-align:center}
 .btn-small{width:auto;min-height:36px;padding:6px 12px;font-size:.85rem}
 
 .auth-divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.72rem;margin:14px 0 10px}

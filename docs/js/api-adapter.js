@@ -2,7 +2,7 @@
    O app.js antigo falava WebSocket com mensagens {t:"..."}; aqui um
    WebSocket falso traduz cada mensagem para as rotas REST /api/...
    existentes em functions/ e devolve as respostas no formato antigo.
-   Sem lobby, sem chat/DM, sem LFG. Google dormente (botões ocultos). */
+   Sem lobby, sem chat/DM, sem LFG. */
 (function () {
   "use strict";
 
@@ -364,7 +364,7 @@
         guestInit(emit); return Promise.resolve();
 
       case "google_login":
-        emit({ t: "error", m: "O login com Google ainda não está configurado. Use Discord ou nick/email e senha." });
+        window.location.assign("/api/auth/google");
         return Promise.resolve();
 
       case "community_meta_list":

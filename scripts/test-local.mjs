@@ -462,6 +462,45 @@ async function main() {
       const cbLocation = cb.headers.get("location") || "";
       check(`callback ${provider} sem sessão válida é rejeitado`,
         cb.status === 302 && /erro=/.test(cbLocation), `status=${cb.status} location=${cbLocation}`);
+      if (provider === "google" && paraProvedor) {
+        const params = new URLSearchParams(location.split("?")[1] || "");
+        check("Google usa callback local autorizado e somente openid email profile",
+          params.get("redirect_uri") === "http://localhost:8788/api/auth/google/callback" &&
+          params.get("scope") === "openid email profile" && params.get("code_challenge_method") === "S256",
+          `redirect_uri=${params.get("redirect_uri")} scope=${params.get("scope")}`);
+      }
+    }
+    {
+      const { fetchProfile } = await import("../functions/_lib/oauth.js");
+      const originalFetch = globalThis.fetch;
+      try {
+        globalThis.fetch = async () => new Response(JSON.stringify({
+          sub: "google-test-user", email: "verified@example.test", email_verified: true,
+          name: "Google Test", picture: "https://example.test/avatar.png",
+        }), { status: 200, headers: { "Content-Type": "application/json" } });
+        const verified = await fetchProfile("google", "test-token");
+        check("Google aceita email explicitamente verificado para vínculo",
+          verified.email === "verified@example.test" && verified.providerUid === "google-test-user");
+        globalThis.fetch = async () => new Response(JSON.stringify({
+          sub: "google-test-user-2", email: "unverified@example.test", email_verified: false,
+        }), { status: 200, headers: { "Content-Type": "application/json" } });
+        const unverified = await fetchProfile("google", "test-token");
+        check("Google não usa email sem verificação para vínculo", unverified.email === null);
+      } finally {
+        globalThis.fetch = originalFetch;
+      }
+    }
+    {
+      const loginHtml = readFileSync(new URL("../docs/index.html", import.meta.url), "utf8");
+      const callbackSource = readFileSync(new URL("../functions/api/auth/google/callback.js", import.meta.url), "utf8");
+      const oauthSource = readFileSync(new URL("../functions/_lib/oauth.js", import.meta.url), "utf8");
+      check("tela principal oferece Google e Discord visíveis lado a lado",
+        /class="social-login-row"[\s\S]*?href="\/api\/auth\/google"[\s\S]*?href="\/api\/auth\/discord"/.test(loginHtml) &&
+        !/id="googleLogin"[^>]*hidden/.test(loginHtml));
+      check("callback Google usa a rota autorizada", callbackSource.includes('handleOAuthCallback(context, "google")'));
+      check("conta social nova é criada sem nick e entra no fluxo de primeiro acesso",
+        oauthSource.includes("needs_nick") && oauthSource.includes("/?primeiro=1") &&
+        oauthSource.includes('"INSERT INTO auth_identities (provider, provider_uid, user_id, email, created_at) VALUES (?, ?, ?, ?, ?)"'));
     }
 
     // ---------- F2 Etapa 1: base + moedas ----------
@@ -1055,6 +1094,7 @@ async function main() {
       ? readFileSync(new URL("../.dev.vars", import.meta.url), "utf8") : "";
     const sessionSecret = (devVarsText.match(/^SESSION_SECRET=(.*)$/m) || [])[1]?.trim();
     const discordConfigurado = /^DISCORD_CLIENT_ID=.+$/m.test(devVarsText) && /^DISCORD_CLIENT_SECRET=.+$/m.test(devVarsText);
+    const googleConfigurado = /^GOOGLE_CLIENT_ID=.+$/m.test(devVarsText) && /^GOOGLE_CLIENT_SECRET=.+$/m.test(devVarsText);
     if (discordConfigurado) {
       const inicio = await fetch(`${BASE}/api/auth/discord`, { redirect: "manual" });
       const loc = inicio.headers.get("location") || "";
@@ -1066,6 +1106,16 @@ async function main() {
         loc.includes("code_challenge=") && decodeURIComponent(loc).includes("identify"));
     } else {
       check("Discord sem credenciais cai no erro claro (Etapa 4 cobre)", true);
+    }
+    if (googleConfigurado) {
+      const inicio = await fetch(`${BASE}/api/auth/google`, { redirect: "manual" });
+      const loc = inicio.headers.get("location") || "";
+      const params = new URLSearchParams(loc.split("?")[1] || "");
+      check("redirect_uri do Google é callback local exato",
+        inicio.status === 302 && params.get("redirect_uri") === "http://localhost:8788/api/auth/google/callback",
+        `status=${inicio.status} redirect_uri=${params.get("redirect_uri")}`);
+      check("Google solicita somente openid email profile com PKCE",
+        params.get("scope") === "openid email profile" && params.get("code_challenge_method") === "S256");
     }
     // Vínculo social: o cookie sociedade_link é assinado com SESSION_SECRET,
     // exatamente como o callback do Discord o emite após verificar o perfil.
@@ -1103,6 +1153,26 @@ async function main() {
     check("sessão do vínculo persiste", r.status === 200 && r.data?.user?.nick === linkNick);
     const linkDeNovo = await linkComSenha(password);
     check("revínculo da mesma identidade é idempotente", linkDeNovo.status === 200 && linkDeNovo.data?.user?.nick === linkNick);
+
+    const googleLinkPayload = {
+      ...linkPayload, provider: "google", provider_uid: `google-${SUFFIX}`,
+      display_name: "Jogador Google",
+    };
+    const googleLinkBody = b64urlNode(JSON.stringify(googleLinkPayload));
+    const googleLinkSig = b64urlNode(createHmac("sha256", sessionSecret).update(googleLinkBody).digest());
+    const googleLinkRes = await fetch(BASE + "/api/auth/link-oauth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: `society_link=${googleLinkBody}.${googleLinkSig}` },
+      body: JSON.stringify({ identifier: linkEmail, password }),
+      redirect: "manual",
+    });
+    const googleLinked = await googleLinkRes.json().catch(() => ({}));
+    const googleLinkedCookie = cookieFrom(googleLinkRes);
+    check("Google vincula o email existente sem criar conta duplicada",
+      googleLinkRes.status === 200 && googleLinked?.user?.nick === linkNick && Boolean(googleLinkedCookie));
+    const googleLinkedMe = await api("GET", "/api/me", { cookie: googleLinkedCookie });
+    check("sessão da conta vinculada ao Google persiste em /api/me",
+      googleLinkedMe.status === 200 && googleLinkedMe.data?.user?.id === googleLinked?.user?.id);
 
     const cpNick = `cp3${SUFFIX}`.slice(0, 14);
     r = await api("POST", "/api/auth/register", { body: { nick: cpNick, password } });

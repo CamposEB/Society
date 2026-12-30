@@ -1,6 +1,4 @@
-/* auth.js — Fase 3: login do site antigo ligado na API nova.
-   Discord (OAuth) + nick/email e senha + visitante. Google dormente:
-   os botões continuam ocultos até as credenciais existirem. */
+/* auth.js — login social Google/Discord + nick/email e senha. */
 (function () {
   "use strict";
   var loginTab = document.getElementById("authLoginTab");
@@ -33,9 +31,9 @@
 
   var params = new URLSearchParams(location.search);
   var ERROS = {
-    "oauth-nao-configurado": "O login com Discord ainda não foi configurado neste servidor. Use nick/email e senha.",
-    "oauth-invalido": "A tentativa de login com Discord expirou ou foi cancelada. Tente de novo.",
-    "oauth-falhou": "Não foi possível concluir o login com Discord. Tente de novo ou entre com nick/email e senha.",
+    "oauth-nao-configurado": "O login social ainda não foi configurado neste servidor. Use nick/email e senha.",
+    "oauth-invalido": "A tentativa de login social expirou ou foi cancelada. Tente de novo.",
+    "oauth-falhou": "Não foi possível concluir o login social. Tente de novo ou entre com nick/email e senha.",
     "conta-suspensa": "Esta conta está suspensa. Se achar que é um erro, fale com a moderação no Discord.",
     "conta-existente": "Este email já está vinculado a outro login social. Entre com aquele provedor ou com email e senha."
   };
