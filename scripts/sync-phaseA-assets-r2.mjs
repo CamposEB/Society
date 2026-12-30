@@ -16,11 +16,12 @@ import sharp from 'sharp';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const shopOnly = process.argv.includes('--shop-only');
+const doriOnly = process.argv.includes('--dori-only');
 const files = [
   ['dori/hero/portrait.webp', 'https://mlbbdex.com/visuels/heros/dori/portrait.webp'],
   ['dori/hero/illustration.webp', 'https://mlbbdex.com/visuels/heros/dori/illustrations/shepherd-of-smiles.webp'],
   ['dori/skins/original.webp', 'https://mlbbdex.com/visuels/heros/dori/portrait.webp'],
-  ['dori/skins/seabreeze-whimsy.webp', 'https://mlbbdex.com/visuels/heros/dori/skins/1341-shepherd-of-smiles.webp'],
+  ['dori/skins/seabreeze-whimsy-illustration.webp', 'https://mlbbdex.com/visuels/heros/dori/illustrations/shepherd-of-smiles.webp'],
   ['dori/skills/merry-mark.webp', 'https://mlbbdex.com/visuels/competences/merry-mark.webp'],
   ['dori/skills/timid-courage.webp', 'https://mlbbdex.com/visuels/competences/timid-courage.webp'],
   ['dori/skills/banner-twirl.webp', 'https://mlbbdex.com/visuels/competences/banner-twirl.webp'],
@@ -32,7 +33,7 @@ const files = [
   ['shop/monthly-pass.webp', 'https://cdn.salla.sa/pQpYdp/2e7a6b4a-ad59-4e3a-87b8-3470f7dcfcd7-500x500-8y6QjhTMIfTfyH2Lmpirr0bR7L7hqbNcr8PHOO61.jpg'],
   ['shop/skin.webp', 'https://mlbbdex.com/visuels/heros/roger/skins/395-phantom-hunter.webp'],
   ['shop/starlight.webp', 'https://cdn.vcgamers.com/variant-master/temp/7b90157c-340e-4557-b0e5-3df090701703.png'],
-].filter(([key]) => !shopOnly || key.startsWith('shop/'));
+].filter(([key]) => (!shopOnly || key.startsWith('shop/')) && (!doriOnly || key.startsWith('dori/')));
 const allowedHosts = new Set(['mlbbdex.com', 'www.pngall.com', 'kaleoz-media.oss-ap-southeast-1.aliyuncs.com', 'cdn.salla.sa', 'cdn.vcgamers.com']);
 const wrangler = path.join(root, 'node_modules/wrangler/bin/wrangler.js');
 const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'society-phasea-r2-'));
