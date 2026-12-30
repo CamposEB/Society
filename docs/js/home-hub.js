@@ -90,7 +90,17 @@
       bar.appendChild(b);
     });
     hero.after(bar);
-    bar.after(home.querySelector(".quick-wr"));
+    var reiBanner = document.createElement("a");
+    reiBanner.className = "rei-banner";
+    reiBanner.href = "https://www.reidoscoins.com.br/?tracking=6963c2293ed38";
+    reiBanner.target = "_blank";
+    reiBanner.rel = "noopener noreferrer sponsored";
+    reiBanner.setAttribute("aria-label", "Rei dos Coins — recarregar diamantes (parceiro)");
+    reiBanner.innerHTML = '<span class="rei-banner-icon" aria-hidden="true"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#ebc76c" d="M14 6h20l8 10-18 26L6 16z"/><path fill="#f5d98b" d="M14 6h20l-4 10H10z"/><path fill="#b8912f" d="M6 16h36L24 42z"/><path stroke="#17120a" stroke-width="2" fill="none" d="M10 16h28M18 6l6 36M30 6L24 42"/></svg></span>'
+      + '<span class="rei-banner-copy"><b>Vai recarregar seus diamantes?</b><small>Recarregando pela Rei dos Coins, você fortalece a comunidade e ajuda a trazer mais campeonatos, eventos e premiações.</small></span>'
+      + '<span class="rei-banner-cta">Recarregar diamantes ›</span>';
+    bar.after(reiBanner);
+    reiBanner.after(home.querySelector(".quick-wr"));
 
     /* Timer de objetivos */
     var timer = document.createElement("section");
