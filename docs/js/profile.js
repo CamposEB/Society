@@ -1500,7 +1500,6 @@
     }
     setText("profileJoined", formatJoined(data.joined_at));
     renderStatus(data, options.forceOnline);
-    applyRankBadge(data);
     setText("profileTitle", data.title || "");
     setHidden("profileTitle", !data.title);
 
@@ -1577,21 +1576,14 @@
   }
 
   function syncPhotoClickability() {
-    const self = currentMode === "self";
     const avatar = safe("profileAvatar"), banner = safe("profileBanner");
     [[avatar, "Foto de perfil — clique para trocar"], [banner, "Banner do perfil — clique para trocar"]].forEach(([el, label]) => {
       if (!el) return;
-      if (self) {
-        el.setAttribute("tabindex", "0");
-        el.setAttribute("role", "button");
-        el.setAttribute("aria-label", label);
-        el.title = label + " e enquadrar";
-      } else {
-        el.removeAttribute("tabindex");
-        el.removeAttribute("role");
-        el.removeAttribute("title");
-      }
-      el.classList.toggle("is-photo-clickable", self);
+      el.removeAttribute("tabindex");
+      el.removeAttribute("role");
+      el.removeAttribute("title");
+      el.setAttribute("aria-label", label.replace(" — clique para trocar", ""));
+      el.classList.remove("is-photo-clickable");
     });
   }
 
@@ -1825,7 +1817,11 @@
     refreshRankPreview();
     refreshHeroPreview();
     const dialog = safe("profileEditor");
-    if (dialog && typeof dialog.showModal === "function") dialog.showModal();
+    if (dialog && typeof dialog.showModal === "function") {
+      dialog.showModal();
+      const page = safe("profileRoot") || document.querySelector(".profile-page");
+      if (page) page.dataset.profileEditing = "true";
+    }
   }
 
   function imageData(file, w, h, maxLen) {
@@ -2226,6 +2222,10 @@
 
     safe("profileEditorClose")?.addEventListener("click", () => safe("profileEditor")?.close());
     safe("profileCancelButton")?.addEventListener("click", () => safe("profileEditor")?.close());
+    safe("profileEditor")?.addEventListener("close", () => {
+      const page = safe("profileRoot") || document.querySelector(".profile-page");
+      if (page) page.dataset.profileEditing = "false";
+    });
 
     const form = safe("profileForm");
     if (form) form.addEventListener("submit", saveProfile);
@@ -2290,10 +2290,6 @@
         if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pickImage(kind, origin); }
       };
     }
-    safe("profileAvatar")?.addEventListener("click", () => pickImage("avatar", "card"));
-    safe("profileAvatar")?.addEventListener("keydown", photoKeydown("avatar", "card"));
-    safe("profileBanner")?.addEventListener("click", () => pickImage("banner", "card"));
-    safe("profileBanner")?.addEventListener("keydown", photoKeydown("banner", "card"));
     safe("profilePreviewAvatar")?.addEventListener("click", () => pickImage("avatar", "editor"));
     safe("profilePreviewAvatar")?.addEventListener("keydown", photoKeydown("avatar", "editor"));
     safe("profilePreviewBanner")?.addEventListener("click", () => pickImage("banner", "editor"));

@@ -1356,8 +1356,8 @@ html[data-perf="lite"] :is(.profile-card,.profile-preview-card):is(
   pointer-events: none;
   opacity: 0; transition: opacity .18s;
 }
-[data-profile-mode="self"] #profileBanner:hover .pf-photo-cam,
-[data-profile-mode="self"] #profileBanner:focus-visible .pf-photo-cam,
+[data-profile-mode="self"][data-profile-editing="true"] #profileBanner:hover .pf-photo-cam,
+[data-profile-mode="self"][data-profile-editing="true"] #profileBanner:focus-visible .pf-photo-cam,
 .profile-preview-banner:hover .pf-photo-cam,
 .profile-preview-banner:focus-visible .pf-photo-cam { opacity: 1; }
 /* Avatar: câmera num selo central, aparece no hover/foco */
@@ -1372,15 +1372,13 @@ html[data-perf="lite"] :is(.profile-card,.profile-preview-card):is(
   pointer-events: none;
   opacity: 0; transition: opacity .18s;
 }
-[data-profile-mode="self"] #profileAvatar:hover::after,
-[data-profile-mode="self"] #profileAvatar:focus-visible::after,
+[data-profile-mode="self"][data-profile-editing="true"] #profileAvatar:hover::after,
+[data-profile-mode="self"][data-profile-editing="true"] #profileAvatar:focus-visible::after,
 .profile-preview-avatar:hover::after,
 .profile-preview-avatar:focus-visible::after { opacity: 1; }
 /* Sem hover (toque): o convite fica sempre visível */
 @media (hover: none), (pointer: coarse) {
-  [data-profile-mode="self"] #profileAvatar::after,
   .profile-preview-avatar::after { opacity: .8; }
-  [data-profile-mode="self"] #profileBanner .pf-photo-cam,
   .profile-preview-banner .pf-photo-cam { opacity: .9; }
 }
 
