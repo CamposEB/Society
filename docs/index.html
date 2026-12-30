@@ -30,6 +30,7 @@
 <link rel="stylesheet" href="/css/profile-lite.css">
 <link rel="stylesheet" href="/css/arena.css">
 <link rel="stylesheet" href="/css/tierlist.css">
+<link rel="stylesheet" href="/css/copa.css">
 <link rel="stylesheet" href="/css/settings.css">
 <link rel="stylesheet" href="/css/tournaments.css">
 <link rel="stylesheet" href="/css/home.css">
@@ -338,6 +339,9 @@ body.is-guest #nav button[data-t="shop"]{opacity:.55}
 <section id="tab-ranking" class="tab"><div id="rankingPage" class="arena"></div></section>
 <section id="tab-tierlist" class="tab">
   <div class="tab-loading">Carregando tier list...</div>
+</section>
+<section id="tab-copa" class="tab">
+  <div class="tab-loading">Carregando Copa do Infinito...</div>
 </section>
 <section id="tab-tournaments" class="tab">
   <div class="tab-loading">Carregando torneios...</div>
@@ -673,6 +677,7 @@ body.is-guest #nav button[data-t="shop"]{opacity:.55}
       <button type="button" data-t="tools"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="#i-percent"/></svg><span class="nav-text"><b>Ferramentas</b><small>Win rate, estrelas e skins</small></span></button>
       <button type="button" data-t="ranking"><svg class="nav-icon" aria-hidden="true"><use href="#i-flame"/></svg><span class="nav-text"><b>Ranking</b><small>Faixa, vitórias e MVPs</small></span></button>
       <button type="button" data-t="tournaments"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="#i-trophy"/></svg><span class="nav-text"><b>Torneios</b><small>Campeonatos da comunidade</small></span></button>
+      <button type="button" data-t="copa"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="#i-trophy"/></svg><span class="nav-text"><b>Copa do Infinito</b><small>Campeonato parceiro · 5ª edição</small></span></button>
       <button type="button" data-t="streamers"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="#i-tv"/></svg><span class="nav-text"><b>Streamers</b><small>Parceiros da comunidade</small></span></button>
       <button type="button" data-t="shop"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="#i-gamepad"/></svg><span class="nav-text"><b>Loja</b><small>Itens do jogo por moedas</small></span></button>
       <button type="button" data-t="admin" hidden><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg><span class="nav-text"><b>Moderação</b><small>Painel da comunidade</small></span></button>
@@ -743,6 +748,7 @@ body.is-guest #nav button[data-t="shop"]{opacity:.55}
 <script src="/js/arena.js"></script>
 <script src="/js/app.js"></script>
 <script src="/js/tierlist.js"></script>
+<script src="/js/copa.js"></script>
 <script src="/js/meta-picker.js"></script>
 <script src="/js/hero-data.js"></script>
 <script src="/js/hero-contrib.js"></script>
