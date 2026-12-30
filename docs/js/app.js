@@ -7,6 +7,7 @@ const views = {
   profile: "/views/profile.html",
   settings: "/views/settings.html",
   tournaments: "/views/tournaments.html",
+  tierlist: "/views/tierlist.html",
   streamers: "/views/streamers.html",
   admin: "/views/admin.html",
   heroes: "/views/heroes.html",
@@ -36,6 +37,19 @@ Promise.all(Object.entries(views).map(async ([name, url]) => {
    Estas funções ficam FORA de initializeApp(), onde o helper
    const $ = id => document.getElementById(id) está escopado; por isso usam
    document.getElementById diretamente (mesma semântica, sem $ global). */
+const PLATFORM_ICONS = {
+  twitch: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 2 3 6v14h4v3h3l3-3h4l5-5V2H4zm14 12-3 3H9l-2 2v-2H4V4h14v10zM16 8h2v5h-2V8zm-5 0h2v5h-2V8z"/></svg>',
+  youtube: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M22 7.2a3 3 0 0 0-2.1-2.1C18 4.5 12 4.5 12 4.5s-6 0-7.9.6A3 3 0 0 0 2 7.2 31 31 0 0 0 1.6 12 31 31 0 0 0 2 16.8a3 3 0 0 0 2.1 2.1c1.9.6 7.9.6 7.9.6s6 0 7.9-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 22.4 12 31 31 0 0 0 22 7.2zM10 15.5v-7l6 3.5-6 3.5z"/></svg>',
+  tiktok: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.4 2.1 1.7 3.4 3.9 3.7v3c-1.5 0-2.9-.5-3.9-1.3v6.4a5.4 5.4 0 1 1-5.4-5.4c.3 0 .6 0 .9.1v3.1a2.3 2.3 0 1 0 1.5 2.2V3h3z"/></svg>',
+};
+function platformIcon(platform) {
+  const span = document.createElement('span');
+  span.className = 'streamer-platform-icon';
+  span.innerHTML = PLATFORM_ICONS[String(platform || '').toLowerCase()] || PLATFORM_ICONS.youtube;
+  span.setAttribute('aria-hidden', 'true');
+  return span;
+}
+
 async function loadStreamers(){
   const list = document.getElementById("streamersList"); const empty = document.getElementById("streamersEmpty");
   if (!list) return;
@@ -61,14 +75,17 @@ async function loadStreamers(){
       }
       const meta = document.createElement('div'); meta.className = 'streamer-meta';
       const name = document.createElement('div'); name.className = 'streamer-name';
-      name.textContent = s.display_name || s.nick || 'Streamer';
-      const badge = document.createElement('span'); badge.className = 'streamer-badge' + (s.live ? ' is-live' : ''); badge.textContent = s.live ? 'AO VIVO' : 'PARCEIRO';
-      name.append(' ', badge);
+      const nameText = document.createElement('span'); nameText.textContent = s.display_name || s.nick || 'Streamer';
+      name.appendChild(nameText);
+      if (s.live) {
+        const badge = document.createElement('span'); badge.className = 'streamer-badge is-live'; badge.textContent = 'AO VIVO';
+        name.append(' ', badge);
+      }
+      const verifiedRole = window.ProfileUI?.createVerifiedRole?.({ role: 'streamer', is_streamer: true }, 'profile-role-label streamer-role');
+      if (verifiedRole) name.append(' ', verifiedRole);
       const sub = document.createElement('div'); sub.className = 'streamer-sub';
       const bits = [];
       if (s.nick) bits.push('@' + s.nick);
-      if (s.lane) bits.push(s.lane);
-      if (s.main_hero) bits.push('Main: ' + s.main_hero);
       if (s.live && s.live_title) bits.push(s.live_title);
       if (s.live && s.live_viewers != null) bits.push(Number(s.live_viewers).toLocaleString('pt-BR') + ' assistindo');
       sub.textContent = bits.join(' · ');
@@ -77,10 +94,14 @@ async function loadStreamers(){
 
       const info = document.createElement('div'); info.className = 'streamer-info';
       const plat = document.createElement('span'); plat.className = 'streamer-platform';
-      plat.textContent = (s.platform || '').toUpperCase();
+      plat.append(platformIcon(s.platform), document.createTextNode((s.platform || '').toUpperCase()));
       const sched = document.createElement('span'); sched.className = 'streamer-schedule';
-      sched.textContent = s.schedule || 'Horário não informado';
-      info.append(plat, sched);
+      sched.textContent = s.schedule ? '🕐 ' + s.schedule : 'Horário não informado';
+      const chip = (t) => { const c = document.createElement('span'); c.className = 'streamer-chip'; c.textContent = t; return c; };
+      info.append(plat);
+      if (s.lane) info.append(chip(s.lane));
+      if (s.main_hero) info.append(chip('Main: ' + s.main_hero));
+      info.append(sched);
 
       if (s.live_thumbnail) {
         const th = document.createElement('img');
@@ -95,11 +116,23 @@ async function loadStreamers(){
       btn.href = s.live ? (s.live_url || s.channel_url) : s.channel_url;
       btn.target = '_blank';
       btn.rel = 'noopener noreferrer nofollow';
-      btn.textContent = s.live ? 'Assistir live' : 'Assistir';
+      btn.append(platformIcon(s.platform), document.createTextNode(s.live ? 'Assistir live' : 'Ver canal'));
 
       card.append(top, info, btn);
       list.append(card);
     });
+    const banner = document.getElementById('streamersLiveBanner');
+    if (banner) {
+      const anyLive = items.some((s) => s.live);
+      if (!items.length || anyLive) {
+        banner.hidden = true;
+        banner.textContent = '';
+      } else {
+        const next = items.find((s) => s.schedule);
+        banner.hidden = false;
+        banner.textContent = 'Ninguém ao vivo agora' + (next ? ` · Próxima live: ${next.schedule} (${next.channel_name || next.nick || 'parceiro'})` : '');
+      }
+    }
   } catch (e) {
     list.innerHTML = '<p class="form-msg is-error">Não foi possível carregar os streamers.</p>';
     if (empty) empty.hidden = true;
@@ -182,6 +215,17 @@ function setupStreamersUI(){
   if (form && !form._bound) { form._bound = true; form.addEventListener('submit', submitStreamerApplication); }
   const reload = document.getElementById("streamersReload");
   if (reload && !reload._bound) { reload._bound = true; reload.addEventListener('click', () => { loadStreamers(); loadMyStreamerApplications(); }); }
+  const partnerBtn = document.getElementById("streamerPartnerToggle");
+  const applyDetails = document.getElementById("streamerApplyDetails");
+  if (partnerBtn && applyDetails && !partnerBtn._bound) {
+    partnerBtn._bound = true;
+    partnerBtn.addEventListener('click', () => {
+      applyDetails.open = !applyDetails.open;
+      partnerBtn.setAttribute('aria-expanded', String(applyDetails.open));
+      if (applyDetails.open) applyDetails.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    applyDetails.addEventListener('toggle', () => partnerBtn.setAttribute('aria-expanded', String(applyDetails.open)));
+  }
   if (!setupStreamersUI._poll) {
     setupStreamersUI._poll = setInterval(() => {
       if (document.getElementById('tab-streamers')?.classList.contains('on')) loadStreamers();
@@ -202,7 +246,7 @@ const send = o => {
 window.appSend = send;
 window.send = send;
 
-const TITLES = {home:"", meta:"", builds:"", guide:"Guia do jogo", shop:"Loja", quiz:"Quiz do dia", tools:"", tournaments:"", streamers:"Streamers", profile:"", settings:"", admin:"", heroes:"", hero:""};
+const TITLES = {home:"", meta:"", builds:"", guide:"Guia do jogo", shop:"Loja", quiz:"Quiz do dia", tools:"", tournaments:"", streamers:"Streamers", tierlist:"Tier List", profile:"", settings:"", admin:"", heroes:"", hero:""};
 
 let ws, SHOP = {}, ME = {coins:0, owned:[], equip:{}}, SELF = null, LFG = [];
 let PROFILE = {}, DM = {with:null}, DM_PROFILE_TARGET = null, UNREAD = 0, QZ = null;
@@ -764,7 +808,7 @@ function applyInit(m, fromCache) {
   if (!fromCache) HOME_COMMUNITY_REQUESTED = false;
   try {
     const aba = new URLSearchParams(location.search).get("aba");
-    tab(["home","meta","builds","heroes","guide","quiz","tools","ranking","tournaments","shop","profile","settings","admin"].includes(aba) ? aba : "home");
+    tab(["home","meta","builds","heroes","guide","quiz","tools","ranking","tierlist","tournaments","shop","profile","settings","admin"].includes(aba) ? aba : "home");
   } catch (e) {}
   try { window.SocietyQuiz && window.SocietyQuiz.setState(QZ, { cached: fromCache }); } catch (e) { console.error("[quiz]", e); }
   try { fillProfile(); } catch (e) {}
