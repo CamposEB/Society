@@ -2035,17 +2035,27 @@ function createCommunityVoteActions(scope, entry){
   const kind = scope === "meta" ? "community_meta_vote" : "community_build_vote";
   const choices = scope === "meta"
     ? [[1, "👍 Relevante", entry.helpful], [-1, "👎 Não concordo", entry.not_helpful]]
-    : [[1, "👍 " + entry.helpful, entry.helpful], [-1, "👎 " + entry.not_helpful, entry.not_helpful]];
-  choices.forEach(([value, label]) => {
-    const button = el("button", label);
+    : [[1, "positivo", entry.helpful], [-1, "negativo", entry.not_helpful]];
+  choices.forEach(([value, label, count]) => {
+    const isBuild = scope === "builds";
+    const button = el("button", isBuild ? null : label, isBuild ? "build-vote-button" : "");
     button.type = "button";
-    button.disabled = entry.own;
+    button.disabled = entry.own || (isBuild && value === -1 && entry.vote_supports_negative === false);
+    if (isBuild) {
+      button.dataset.vote = String(value);
+      const icon = el("svg");
+      icon.setAttribute("viewBox", "0 0 24 24"); icon.setAttribute("aria-hidden", "true");
+      icon.innerHTML = '<use href="' + (value === 1 ? "#i-thumb-up" : "#i-thumb-down") + '"></use>';
+      button.append(icon, el("span", String(count)));
+    }
     button.setAttribute("aria-pressed", String(entry.my_vote === value));
     if (scope === "builds") {
       button.setAttribute("aria-label", value === 1
         ? "Marcar build como útil" : "Marcar build como não funcionou");
       button.title = entry.own ? "Você não pode avaliar sua própria publicação."
-        : value === 1 ? "Útil na partida" : "Não funcionou";
+        : isBuild && value === -1 && entry.vote_supports_negative === false
+          ? "Voto negativo será habilitado após a migration de votos."
+          : value === 1 ? "Útil na partida" : "Não funcionou";
     } else if (entry.own) {
       button.title = "Você não pode avaliar sua própria publicação.";
     }
@@ -2274,7 +2284,8 @@ function normalizeBuildDetail(raw){
     helpful_7d: Number(raw.likes_count ?? raw.helpful_7d ?? 0),
     helpful_30d: Number(raw.likes_count ?? raw.helpful_30d ?? 0),
     not_helpful: Number(raw.dislikes_count ?? raw.not_helpful ?? 0),
-    my_vote: raw.liked_by_me ? 1 : Number(raw.my_vote || 0) };
+    my_vote: Number(raw.my_vote ?? (raw.liked_by_me ? 1 : 0)),
+    vote_supports_negative: raw.vote_supports_negative !== false };
 }
 
 async function openBuildDetailById(id){

@@ -7,7 +7,7 @@ import { getSessionUser, requireUser, requireNickDefined, requireNotMuted } from
 import { rateLimitHit } from "../_lib/ratelimit.js";
 import { requireDb, nowSec, uuid } from "../_lib/db.js";
 import {
-  BUILD_SELECT, serializeBuild, likedSetFor, shouldAutoApprove,
+  BUILD_SELECT, serializeBuild, votesFor, shouldAutoApprove,
 } from "../_lib/builds.js";
 
 const PAGE_SIZE = 20;
@@ -53,8 +53,8 @@ export async function onRequestGet(context) {
     ).bind(...binds, PAGE_SIZE, offset).all();
 
     const session = await getSessionUser(db, context.request);
-    const liked = await likedSetFor(db, session?.user?.id, (results || []).map((r) => r.id));
-    const builds = (results || []).map((row) => serializeBuild(row, { liked: liked.has(row.id) }));
+    const { votes, supportsNegative } = await votesFor(db, session?.user?.id, (results || []).map((r) => r.id));
+    const builds = (results || []).map((row) => serializeBuild(row, { vote: votes.get(row.id), voteSupport: supportsNegative }));
     return json({ builds, page, page_size: PAGE_SIZE, sort, lane });
   } catch (e) {
     return errorResponse(e);

@@ -693,7 +693,8 @@
         author_avatar_focal_x: author.avatar_focal_x ?? raw.author_avatar_focal_x,
         author_avatar_focal_y: author.avatar_focal_y ?? raw.author_avatar_focal_y,
         author_avatar_zoom: author.avatar_zoom ?? raw.author_avatar_zoom,
-        helpful: Number(raw.likes_count || 0), not_helpful: 0 };
+        helpful: Number(raw.likes_count || 0), not_helpful: Number(raw.dislikes_count || 0),
+        my_vote: Number(raw.my_vote || 0), vote_supports_negative: raw.vote_supports_negative !== false };
       const card = typeof window.createBuildRow === "function" ? window.createBuildRow(item, "all") : el("article", item.hero + " · " + item.lane + " · " + item.patch, "moderation-role-item");
       card.classList.add("adm-pending-build-card");
       const actions = el("div", null, "adm-pending-build-actions"), status = el("small", "", "adm-pending-build-status");

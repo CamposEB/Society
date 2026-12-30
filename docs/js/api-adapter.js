@@ -251,7 +251,8 @@
       author_avatar_focal_y: b.author && b.author.avatar_focal_y != null ? b.author.avatar_focal_y : null,
       author_avatar_zoom: b.author && b.author.avatar_zoom != null ? b.author.avatar_zoom : null,
       helpful: b.likes_count || 0, helpful_7d: b.likes_count || 0, helpful_30d: b.likes_count || 0,
-      not_helpful: 0, my_vote: b.liked_by_me ? 1 : 0,
+      not_helpful: Number(b.dislikes_count || 0), my_vote: Number(b.my_vote ?? (b.liked_by_me ? 1 : 0)),
+      vote_supports_negative: b.vote_supports_negative !== false,
       own: Boolean(ME && b.author && b.author.nick === ME.nick),
       created_at: b.created_at, status: b.status
     };
@@ -419,11 +420,7 @@
 
       case "community_build_vote":
         if (!requireLogin(emit)) return Promise.resolve();
-        if (m.value === -1) {
-          emit({ t: "community_error", scope: "builds", m: "Nesta versão a build só recebe curtida (▲). O voto negativo não existe na API nova." });
-          return Promise.resolve();
-        }
-        return api("/api/builds/" + encodeURIComponent(m.id) + "/like", { method: "POST", body: {} })
+        return api("/api/builds/" + encodeURIComponent(m.id) + "/like", { method: "POST", body: { vote: m.value } })
           .then(function () { return sendBuilds(emit, { sort: "popular", period: "all" }); })
           .catch(function (err) { fail("builds", err); });
 

@@ -15,7 +15,7 @@ export function parseItems(row) {
   }
 }
 
-export function serializeBuild(row, { liked = false } = {}) {
+export function serializeBuild(row, { vote = 0, voteSupport = true } = {}) {
   if (!row) return null;
   return {
     id: row.id,
@@ -28,7 +28,10 @@ export function serializeBuild(row, { liked = false } = {}) {
     notes: row.notes ?? null,
     status: row.status,
     likes_count: Number(row.likes_count || 0),
-    liked_by_me: Boolean(liked),
+    dislikes_count: Number(row.dislikes_count || 0),
+    my_vote: Number(vote || 0),
+    liked_by_me: Number(vote || 0) === 1,
+    vote_supports_negative: Boolean(voteSupport),
     created_at: Number(row.created_at),
     updated_at: Number(row.updated_at),
     author: row.author_nick ? {
@@ -99,6 +102,28 @@ export async function likedSetFor(db, userId, buildIds) {
   ).bind(userId, ...buildIds).all();
   for (const r of results || []) out.add(r.build_id);
   return out;
+}
+
+export async function votesFor(db, userId, buildIds) {
+  const votes = new Map();
+  let supportsNegative = true;
+  try {
+    if (userId && buildIds.length) {
+      const placeholders = buildIds.map(() => "?").join(", ");
+      const { results } = await db.prepare(
+        `SELECT build_id, vote_value FROM build_likes WHERE user_id = ? AND build_id IN (${placeholders})`,
+      ).bind(userId, ...buildIds).all();
+      for (const row of results || []) votes.set(row.build_id, Number(row.vote_value) || 0);
+    } else {
+      await db.prepare("SELECT vote_value FROM build_likes LIMIT 0").all();
+    }
+  } catch (error) {
+    if (!/no such column:\s*vote_value|has no column named\s*vote_value/i.test(String(error?.message || error))) throw error;
+    supportsNegative = false;
+    const oldLikes = await likedSetFor(db, userId, buildIds);
+    for (const id of oldLikes) votes.set(id, 1);
+  }
+  return { votes, supportsNegative };
 }
 
 export async function countApprovedBuilds(db, authorId) {

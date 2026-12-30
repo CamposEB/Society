@@ -36,6 +36,10 @@
 .community-vote-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .community-vote-actions button{min-height:34px;padding:5px 10px;border:1px solid var(--border);background:var(--surface-tint-2);color:var(--text-subtle);font-size:.73rem}
 .community-vote-actions button[aria-pressed=true]{border-color:var(--positive);background:rgba(var(--positive-rgb),.13);color:var(--positive)}
+.community-vote-actions .build-vote-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:42px;font-variant-numeric:tabular-nums}
+.community-vote-actions .build-vote-button svg{display:block;width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.community-vote-actions .build-vote-button[data-vote="-1"][aria-pressed=true]{border-color:var(--danger);background:rgba(var(--danger-rgb),.12);color:var(--danger)}
+.community-vote-actions .build-vote-button:disabled{opacity:.48}
 .community-vote-actions button:disabled{opacity:.45}
 .community-build-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
 .community-build-detail{min-width:0;padding:9px 10px;border-radius:9px;background:var(--surface-tint-1)}
@@ -100,7 +104,7 @@
 .build-row-score{min-width:28px;color:var(--text-muted);font-size:.74rem;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
 .build-row-score.has-votes{color:var(--positive);font-weight:700}
 .community-vote-actions.community-build-row-actions{display:flex;flex-wrap:nowrap;gap:3px;margin:0}
-.community-build-row-actions button{display:grid;place-items:center;min-width:27px;min-height:27px;padding:3px 5px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);color:var(--text-muted);font-size:.64rem;font-variant-numeric:tabular-nums;line-height:1}
+.community-build-row-actions button{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:31px;min-height:27px;padding:3px 5px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);color:var(--text-muted);font-size:.64rem;font-variant-numeric:tabular-nums;line-height:1}
 .community-build-row-actions button:hover:not(:disabled){background:var(--surface-tint-3);color:var(--text)}
 .community-build-row-actions button[aria-pressed=true]{border-color:var(--positive);color:var(--positive)}
 .community-build-row-actions button:disabled{opacity:.4}

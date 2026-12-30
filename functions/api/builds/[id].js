@@ -6,7 +6,7 @@ import {
 } from "../../_lib/session.js";
 import { requireDb, nowSec } from "../../_lib/db.js";
 import {
-  serializeBuild, requireBuild, canViewBuild, likedSetFor, parseItems, itemsEqual,
+  serializeBuild, requireBuild, canViewBuild, votesFor, parseItems, itemsEqual,
 } from "../../_lib/builds.js";
 
 function assertCanEdit(user, row) {
@@ -22,8 +22,8 @@ export async function onRequestGet(context) {
     const session = await getSessionUser(db, context.request);
     const viewer = session?.user || null;
     if (!canViewBuild(viewer, row)) throw new ApiError("Build não encontrada.", 404);
-    const liked = viewer ? await likedSetFor(db, viewer.id, [row.id]) : new Set();
-    return json({ build: serializeBuild(row, { liked: liked.has(row.id) }) });
+    const { votes, supportsNegative } = await votesFor(db, viewer?.id, [row.id]);
+    return json({ build: serializeBuild(row, { vote: votes.get(row.id), voteSupport: supportsNegative }) });
   } catch (e) {
     return errorResponse(e);
   }
