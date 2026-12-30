@@ -65,8 +65,8 @@ export async function onRequestPost(context) {
       throw new ApiError("O número de vagas deve estar entre 2 e 64.");
     }
     const prize = Number(body.prize_coins ?? 0);
-    if (!Number.isInteger(prize) || prize < 0 || prize > 100000) {
-      throw new ApiError("Prêmio em moedas inválido.");
+    if (!Number.isInteger(prize) || prize < 0 || prize > 1000) {
+      throw new ApiError("O prêmio deve ser de 0 a 1.000 moedas.");
     }
     const deadline = validaTimestamp(body.registration_deadline, "Prazo de inscrição");
     const startsAt = validaTimestamp(body.starts_at, "Data de início");

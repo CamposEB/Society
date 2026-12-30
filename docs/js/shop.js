@@ -28,8 +28,8 @@
     section.append(head);
     api("/api/shop").then(function (data) {
       msg.textContent = data.balance != null
-        ? "Seu saldo: " + Number(data.balance).toLocaleString("pt-BR") + " moedas. Moedas vêm de prêmios de torneio e de concessões da moderação (dev/mod/adm), sempre registradas no extrato."
-        : "Entre na sua conta para comprar com moedas de torneio.";
+        ? "Seu saldo: " + Number(data.balance).toLocaleString("pt-BR") + " moedas. Consulte o extrato e as recompensas no seu perfil."
+        : "Entre na sua conta para comprar com moedas.";
       if (shopNotice) { msg.textContent = shopNotice; shopNotice = ""; }
       var grid = el("div", null, "tournament-team-list");
       (data.items || []).forEach(function (item) {
@@ -81,7 +81,7 @@
         card.append(btn);
         grid.append(card);
       });
-      if (!(data.items || []).length) grid.append(el("p", "Catálogo em preparação: a equipe cadastrará os itens reais com preços em moedas de prêmio de torneio. Nada de item de exemplo à venda.", "tournament-no-teams"));
+      if (!(data.items || []).length) grid.append(el("p", "Catálogo em preparação: a equipe cadastrará os itens reais com preços em moedas. Nada de item de exemplo à venda.", "tournament-no-teams"));
       section.append(grid);
       if (data.balance != null) {
         api("/api/me/shop-orders").then(function (od) {
@@ -129,7 +129,7 @@
     var titles = el("div");
     titles.append(el("p", "FILA DE APROVAÇÃO · " + (builds.length + meta.length) + " PENDENTE(S)", "moderation-eyebrow"));
     titles.append(el("h3", "Builds e meta aguardando revisão"));
-    titles.append(el("p", "Aprovar não paga moedas — moedas só vêm de torneio e de concessão da moderação.", "adm-hint"));
+    titles.append(el("p", "A primeira aprovação de uma build pode render 15 moedas.", "adm-hint"));
     header.append(titles);
     section.append(header);
     var list = el("div", null, "moderation-report-list");

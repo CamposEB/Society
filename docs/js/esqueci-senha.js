@@ -2,6 +2,7 @@
   'use strict';
   var S = window.SocietySocial;
   var form = document.getElementById('forgotForm');
+  if (!form) return;
   var msgEl = document.getElementById('forgotMsg');
   form.addEventListener('submit', async function (e) {
     e.preventDefault();

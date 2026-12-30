@@ -1,8 +1,8 @@
 // Quiz diário: sorteio estável por usuário/dia (registrado na tentativa),
-// gabarito só no servidor. Sem recompensa em moedas (treino/conhecimento).
+// gabarito só no servidor.
 import { ApiError } from "./respond.js";
 import { nowSec, uuid } from "./db.js";
-import { todaySp, spDateDaysAgo } from "./coins.js";
+import { reward, todaySp, spDateDaysAgo } from "./coins.js";
 import { sha256Hex } from "./password.js";
 import { mediaUrlForKey } from "./session.js";
 
@@ -147,7 +147,7 @@ export function normalizeAnswers(body, questionsCount) {
   });
 }
 
-// Corrige no servidor e grava. Não credita moedas (coins_awarded fica 0).
+// Corrige no servidor e grava.
 export async function answerTodayQuiz(db, user, body) {
   const date = todaySp();
   const quiz = await getTodayQuiz(db, user.id);
@@ -166,14 +166,20 @@ export async function answerTodayQuiz(db, user, body) {
 
   const details = resultDetails(rowsInOrder, answers);
   const score = details.filter((d) => d.correct).length;
-  const granted = 0; // quiz não paga moedas — só torneios e moderação creditam
-
   const now = nowSec();
-  await db.prepare(
-    `UPDATE quiz_attempts
-        SET answers_json = ?, score = ?, coins_awarded = ?, finished_at = ?
-      WHERE id = ? AND finished_at IS NULL`,
-  ).bind(JSON.stringify(answers), score, granted, now, attempt.id).run();
+  const statements = [db.prepare(
+    `UPDATE quiz_attempts SET answers_json=?,score=?,finished_at=? WHERE id=? AND finished_at IS NULL`
+  ).bind(JSON.stringify(answers), score, now, attempt.id)];
+  if (score === QUIZ_QUESTIONS_PER_DAY) {
+    statements.push(...reward(db, user.id, "quiz", attempt.id, now,
+      "EXISTS(SELECT 1 FROM quiz_attempts WHERE id=? AND score=?)", [attempt.id, score]));
+    statements.push(db.prepare(`UPDATE quiz_attempts SET coins_awarded=COALESCE(
+      (SELECT amount FROM coin_ledger WHERE reason='quiz' AND user_id=? AND source_id=?),0)
+      WHERE id=?`).bind(user.id,attempt.id,attempt.id));
+  }
+  const [saved] = await db.batch(statements);
+  if (!saved.meta.changes) throw new ApiError("Quiz já respondido.",409);
+  const granted = (await getAttempt(db,user.id,date)).coins_awarded;
 
   return {
     date,

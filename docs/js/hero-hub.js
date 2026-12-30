@@ -284,14 +284,15 @@
     var main = el('div', null, 'hh-banner-main');
     var row = el('div', null, 'hh-title-row');
     row.appendChild(el('h2', cur.name, 'hh-name'));
+    if (norm(cur.name) === 'dori') row.appendChild(el('span', 'NOVO', 'hh-new-badge'));
     ((info && info.roles) || []).forEach(function (r) {
       row.appendChild(el('span', HC.roleLabel(r), 'hh-role-chip role-' + r));
     });
     main.appendChild(row);
     var facts = el('div', null, 'hh-facts');
-    facts.appendChild(fact('TIER DA COMUNIDADE', tierEntry ? tierBadge(tierEntry.tier, true) : 'Sem indicações'));
-    facts.appendChild(fact('ROTAS INDICADAS', lanes.length ? lanes.map(laneName).join(' · ') : '—'));
-    facts.appendChild(fact('PATCH MAIS RECENTE', latest ? latest.patch : '—'));
+    if (tierEntry) facts.appendChild(fact('TIER DA COMUNIDADE', tierBadge(tierEntry.tier, true)));
+    if (lanes.length) facts.appendChild(fact('ROTAS INDICADAS', lanes.map(laneName).join(' · ')));
+    if (latest && latest.patch) facts.appendChild(fact('PATCH MAIS RECENTE', latest.patch));
     main.appendChild(facts);
     HOOKS.banner.forEach(function (fn) {
       try { fn(main, row, facts); } catch (e) { console.error('[hero-hub] banner', e); }
@@ -310,7 +311,7 @@
       });
     stat.appendChild(cells);
     stat.appendChild(el('p', 'Enviado por jogadores. Confira o patch e valide no seu elo.', 'hh-statbox-foot'));
-    box.appendChild(stat);
+    if (builds.length || meta.length) box.appendChild(stat);
   }
 
   function rawLabel(t) { return typeof t.label === 'function' ? t.label() : t.label; }
@@ -321,7 +322,8 @@
   function tabOrder(t) { return isOfficial(t) ? -1 : (t.order || 50); }
   function sortedTabs() {
     var off = hasOfficial();
-    return TABS.filter(function (t) { return !(off && t.id === 'overview'); })
+    var allowed = ['oficial', 'official', 'overview', 'builds', 'skills', 'skins', 'lore'];
+    return TABS.filter(function (t) { return allowed.indexOf(t.id) !== -1 && !(off && t.id === 'overview'); })
       .sort(function (x, y) { return tabOrder(x) - tabOrder(y); });
   }
   function resolveTab() {
@@ -587,10 +589,6 @@
     retry.classList.add('hh-build-retry');
     panel.appendChild(retry);
     var bs = sortBuilds(cur.builds);
-    if (!bs.length) {
-      list.appendChild(emptyBlock(cur.state === 'loading' ? 'Carregando builds...' : 'Nenhuma build publicada para ' + cur.name + '.',
-        cur.state === 'loading' ? null : 'Publicar build', function () { S().startBuild(cur.name); }));
-    }
     bs.forEach(function (b) { list.appendChild(buildItemCard(b)); });
     HOOKS.builds.forEach(function (fn) {
       var n = null;
@@ -603,8 +601,6 @@
   function renderMetaTab(panel) {
     var ml = el('div', null, 'hh-list');
     var ms = heroMeta().sort(function (a, b) { return tierRank(a.tier) - tierRank(b.tier) || score(b) - score(a); });
-    if (!ms.length) ml.appendChild(emptyBlock('Nenhuma indicação de meta para ' + cur.name + '.', 'Indicar no meta',
-      function () { S().startMeta(cur.name); }));
     ms.forEach(function (e) { ml.appendChild(metaItemCard(e)); });
     panel.appendChild(ml);
   }

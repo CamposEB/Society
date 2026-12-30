@@ -103,18 +103,18 @@
         id:    h.hero_id || 0,
         name:  h.name || '',
         // Prioridade: square (menor) → head → wallpaper
-        file:  h.square || h.head || h.wallpaper || '',
-        roles: Array.isArray(h.roles)
+        file:  norm(h.name) === 'dori' ? '/img/assets/dori/hero/portrait.webp' : (h.square || h.head || h.wallpaper || ''),
+        roles: norm(h.name) === 'dori' ? ['support'] : (Array.isArray(h.roles)
           ? h.roles.map(String).map(function (r) { return r.toLowerCase(); })
-          : [],
+          : []),
         slug:  h.slug || '',
         wallpaper: h.wallpaper || h.head || '',
         // Dados usados pelos cards de meta/home (rota, tier e números do herói)
-        lanes: Array.isArray(h.lanes) ? h.lanes.map(String) : [],
-        tier:  h.tier || '',
-        win:   typeof h.win === 'number' ? h.win : null,
-        pick:  typeof h.pick === 'number' ? h.pick : null,
-        ban:   typeof h.ban === 'number' ? h.ban : null,
+        lanes: norm(h.name) === 'dori' ? [] : (Array.isArray(h.lanes) ? h.lanes.map(String) : []),
+        tier:  norm(h.name) === 'dori' ? '' : (h.tier || ''),
+        win:   norm(h.name) === 'dori' ? null : (typeof h.win === 'number' ? h.win : null),
+        pick:  norm(h.name) === 'dori' ? null : (typeof h.pick === 'number' ? h.pick : null),
+        ban:   norm(h.name) === 'dori' ? null : (typeof h.ban === 'number' ? h.ban : null),
         speciality: Array.isArray(h.speciality) ? h.speciality.map(String) : [],
         difficulty_bucket: h.difficulty_bucket || '',
         released_year: h.released_year || ''

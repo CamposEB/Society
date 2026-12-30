@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="/css/retri-trainer.css">
 <link rel="stylesheet" href="/css/profile.css">
 <link rel="stylesheet" href="/css/profile-lite.css">
+<link rel="stylesheet" href="/css/arena.css">
 <link rel="stylesheet" href="/css/settings.css">
 <link rel="stylesheet" href="/css/tournaments.css">
 <link rel="stylesheet" href="/css/home.css">
@@ -160,7 +161,7 @@ body.is-guest #nav button[data-t="shop"]{opacity:.55}
         <button id="enter" type="button">Entrar</button>
         <small class="guest-login-note"><a href="/esqueci-senha.html">Esqueci minha senha</a></small>
         <div class="auth-divider" aria-hidden="true"><span>ou</span></div>
-        <button id="guestLogin" class="guest-login-button" type="button">Continuar como visitante</button>
+        <button id="guestLogin" disabled class="guest-login-button" type="button">Continuar como visitante</button>
         <small class="guest-login-note">Visitantes exploram meta, builds, heróis e torneios. Para publicar, votar e responder o quiz, crie uma conta.</small>
       </section>
 
@@ -267,7 +268,7 @@ body.is-guest #nav button[data-t="shop"]{opacity:.55}
       <div id="tbMenuTools" class="tb-menu" hidden>
         <button type="button" data-shortcut="winrate"><b>Calculadora de win rate</b><small>Quantas vitórias faltam para a sua meta</small></button>
         <button type="button" data-shortcut="tools" data-tab="tools"><b>Todas as ferramentas</b><small>Win rate, estrelas e custo de skins</small></button>
-        <button type="button" data-shortcut="quiz" data-tab="quiz"><b>Quiz diário</b><small>Uma pergunta por dia, +10 moedas</small></button>
+        <button type="button" data-shortcut="quiz" data-tab="quiz"><b>Quiz diário</b><small>5 acertos, +2 moedas</small></button>
       </div>
     </div>
 
@@ -333,6 +334,8 @@ body.is-guest #nav button[data-t="shop"]{opacity:.55}
   <div id="toolsContent" class="tools-loading" role="status">Carregando ferramentas...</div>
 </section>
 
+<section id="tab-customs" class="tab"><div id="customsPage" class="arena"></div></section>
+<section id="tab-ranking" class="tab"><div id="rankingPage" class="arena"></div></section>
 <section id="tab-tournaments" class="tab">
   <div class="tab-loading">Carregando torneios...</div>
 </section>
@@ -547,7 +550,7 @@ body.is-guest #nav button[data-t="shop"]{opacity:.55}
         <div>
           <p class="moderation-eyebrow">LOJA · ITENS E PEDIDOS</p>
           <h3>Itens da loja</h3>
-          <p class="adm-hint">Só dev/adm cadastra e edita itens; mod visualiza. Preços em moedas de prêmio de torneio — ajuste aqui quando quiser.</p>
+          <p class="adm-hint">Só dev/adm cadastra e edita itens; mod visualiza. Preços em moedas — ajuste aqui quando quiser.</p>
         </div>
         <div class="adm-header-actions">
           <button id="admShopNew" class="moderation-secondary" type="button">＋ Novo item</button>
@@ -664,6 +667,8 @@ body.is-guest #nav button[data-t="shop"]{opacity:.55}
       <span class="nav-group-label">MAIS</span>
       <button type="button" data-t="quiz"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="#i-help"/></svg><span class="nav-text"><b>Quiz</b><small>Teste seus conhecimentos</small></span></button>
       <button type="button" data-t="tools"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="#i-percent"/></svg><span class="nav-text"><b>Ferramentas</b><small>Win rate, estrelas e skins</small></span></button>
+      <button type="button" data-t="customs"><svg class="nav-icon" aria-hidden="true"><use href="#i-trophy"/></svg><span class="nav-text"><b>Personalizadas 5v5</b><small>Fila, times e histórico</small></span></button>
+      <button type="button" data-t="ranking"><svg class="nav-icon" aria-hidden="true"><use href="#i-flame"/></svg><span class="nav-text"><b>Ranking</b><small>Faixa, vitórias e MVPs</small></span></button>
       <button type="button" data-t="tournaments"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="#i-trophy"/></svg><span class="nav-text"><b>Torneios</b><small>Campeonatos da comunidade</small></span></button>
       <button type="button" data-t="streamers"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="#i-tv"/></svg><span class="nav-text"><b>Streamers</b><small>Parceiros da comunidade</small></span></button>
       <button type="button" data-t="shop"><svg class="nav-icon" aria-hidden="true" focusable="false"><use href="#i-gamepad"/></svg><span class="nav-text"><b>Loja</b><small>Cosméticos por moedas</small></span></button>
@@ -732,6 +737,7 @@ body.is-guest #nav button[data-t="shop"]{opacity:.55}
 <script src="/js/guide.js"></script>
 <script src="/js/quiz.js"></script>
 <script src="/js/api-adapter.js"></script>
+<script src="/js/arena.js"></script>
 <script src="/js/app.js"></script>
 <script src="/js/meta-picker.js"></script>
 <script src="/js/hero-data.js"></script>

@@ -70,7 +70,7 @@
   // ───────────── selos do topo ─────────────
   function verdict() {
     var items = U.heroMeta().concat(cur().builds);
-    if (!items.length) return { text: 'Sem dados ainda', tone: 'muted', tip: 'Ninguém publicou builds ou meta para este herói.' };
+    if (items.length < 3) return null;
     var p = U.pct(items);
     if (items.length < 3 || p == null) return { text: 'Poucos dados', tone: 'muted', tip: 'Poucas indicações para tirar conclusão.' };
     if (p >= 75) return { text: 'Aprovado pela comunidade', tone: 'green', tip: p + '% de votos positivos' };
@@ -81,6 +81,7 @@
   Hub.hooks.banner.push(function (main, row, facts) {
     var line = el('div', null, 'ht-badges');
     var v = verdict();
+    if (!v) return;
     var vb = el('span', 'Veredito: ' + v.text, 'ht-verdict is-' + v.tone);
     vb.title = v.tip;
     line.appendChild(vb);

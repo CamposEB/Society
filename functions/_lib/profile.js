@@ -147,6 +147,8 @@ export function publicProfile(user, stats, cosmetics, viewer = null) {
     favorite_heroes: canSeeDetails ? favorites : [],
     game_id: canSeeDetails ? (user.game_id ?? null) : null,
     bio: canSeeDetails ? (user.bio ?? null) : null,
+    equipped_frame: user.equipped_frame,
+    equipped_banner: canSeeDetails ? user.equipped_banner : null,
     profile_frame: user.profile_frame ?? null,
     profile_theme: user.profile_theme ?? null,
     profile_accent: user.profile_accent ?? null,

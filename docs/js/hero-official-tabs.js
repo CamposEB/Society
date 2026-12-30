@@ -131,7 +131,12 @@
 
     var d = HO.getHeroSync(name);
     if (d) {
-      panel.appendChild(HO.renderSections(d));
+      var overview = U.el('div', null, 'hh-overview ho-hero-overview');
+      var stats = HO.renderStats(d);
+      var counters = HO.renderCounters(d);
+      if (stats && stats.childElementCount) overview.appendChild(stats);
+      if (counters) overview.appendChild(counters);
+      if (overview.childElementCount) panel.appendChild(overview);
       return;
     }
 
