@@ -1497,6 +1497,38 @@ async function main() {
     const ranking2=(await api("GET","/api/customs")).data;
     check("convidados fora do ranking",!ranking2.ranking.some(p=>String(p.nick).startsWith("Convidado")));
     check("histórico com duas partidas",ranking2.history.length===2);
+    // Títulos de conquista: progresso real, equipar e legado preservado.
+    const rankVencedor=ranking2.ranking.find(p=>p.wins>=1);
+    check("ranking expõe user_id para títulos",!!rankVencedor?.user_id);
+    const titCookie=players.get(rankVencedor.user_id);
+    r=await api("GET","/api/me",{cookie:titCookie});
+    const titByKey=Object.fromEntries((r.data?.titles||[]).map(t=>[t.key,t]));
+    check("primeira vitória desbloqueia sozinha",titByKey.primeira_vitoria?.unlocked===true);
+    check("veterano mostra progresso real",titByKey.veterano?.current===rankVencedor.games && titByKey.veterano?.total===10,`games=${titByKey.veterano?.current}/${rankVencedor.games}`);
+    check("mestre das builds conta aprovadas",Number.isInteger(titByKey.mestre_builds?.current));
+    check("cérebro do quiz conta dias perfeitos",Number.isInteger(titByKey.cerebro_quiz?.current));
+    check("fundador começa bloqueado",titByKey.fundador?.unlocked===false);
+    r=await api("POST","/api/me/title",{cookie:titCookie,body:{title_key:"elite"}});
+    check("equipar título bloqueado é recusado",r.status===403,`status=${r.status}`);
+    r=await api("POST","/api/me/title",{cookie:titCookie,body:{title_key:"primeira_vitoria"}});
+    check("equipa título desbloqueado",r.status===200 && r.data?.equipped_achievement==="primeira_vitoria",`status=${r.status}`);
+    r=await api("GET",`/api/users/${rankVencedor.nick}`);
+    check("perfil público mostra título equipado",r.data?.profile?.title==="Primeira vitória",`title=${r.data?.profile?.title}`);
+    r=await api("POST","/api/me/title",{cookie:titCookie,body:{title_key:"none"}});
+    check("equipar nenhum funciona",r.status===200 && r.data?.equipped_achievement==="none");
+    r=await api("GET",`/api/users/${rankVencedor.nick}`);
+    check("nenhum esconde o título",!r.data?.profile?.title);
+    localUpdate(`UPDATE users SET profile_title='Lenda local' WHERE id='${rankVencedor.user_id}'`);
+    r=await api("POST","/api/me/title",{cookie:titCookie,body:{title_key:"custom"}});
+    check("volta ao título personalizado antigo",r.status===200 && r.data?.equipped_achievement===null);
+    r=await api("GET",`/api/users/${rankVencedor.nick}`);
+    check("legado personalizado preservado",r.data?.profile?.title==="Lenda local",`title=${r.data?.profile?.title}`);
+    r=await api("POST","/api/mod/action",{cookie:modCookie,body:{action:"grant_title",target_type:"user",target_id:rankVencedor.nick,title_key:"fundador"}});
+    check("MOD não concede Fundador",r.status===403,`status=${r.status}`);
+    r=await api("POST","/api/mod/action",{cookie:adminCookie,body:{action:"grant_title",target_type:"user",target_id:rankVencedor.nick,title_key:"fundador"}});
+    check("ADM concede Fundador",r.status===200,`status=${r.status} ${r.text.slice(0,160)}`);
+    r=await api("GET","/api/me",{cookie:titCookie});
+    check("Fundador concedido aparece desbloqueado",(r.data?.titles||[]).find(t=>t.key==="fundador")?.unlocked===true);
     console.log(`\n[test] ${passed} passaram, ${failed} falharam.`);
     if (failed) {
       console.log("Falhas:\n- " + failures.join("\n- "));
