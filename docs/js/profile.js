@@ -1371,7 +1371,6 @@
       c.append(icon, node("span", l, "profile-stat-label"), node("b", v));
       container.append(c);
     });
-    container.append(node("p", "Partidas e Win Rate ainda não são registrados pelo site.", "profile-data-note"));
   }
   function renderAchievements() {
     const section = safe("profileAchievementsSection"), container = safe("profileAchievements");
@@ -2571,6 +2570,15 @@
   window.ProfileUI = {
     createAvatar, mount, renderProfile, setProfile, settingsSaved, showError,
     renderOtherProfile, returnToSelf, getMode, getCurrentUserId,
+    updateBalance(value) {
+      if (!selfProfile?.stats) return;
+      selfProfile.stats.coins = value;
+      if (currentMode === "self") renderStats();
+    },
+    updateCosmetic(flag, enabled) {
+      if (selfProfile) selfProfile[flag] = enabled;
+      if (currentMode === "self") safe("profileCard")?.classList.toggle("has-" + flag, enabled);
+    },
     roleFromProfile, rolesFromProfile, hasAnyBadge,
     badgeKeyForRole, badgeColorForRole, badgeLabelForRole, badgeSvgForRole, badgeEmojiForRole, createVerifiedBadge, createVerifiedRole,
     renderVerifiedBadge, renderSidebarVerifiedBadge,

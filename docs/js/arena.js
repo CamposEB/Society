@@ -197,9 +197,10 @@ window.SocietyArena = (() => {
       const list=panel("Extrato de moedas",node("strong",ledger.balance+" moedas disponíveis","positive"));
       if (!ledger.entries.length) list.append(node("p","Nenhuma movimentação nesta página."));
       for (const e of ledger.entries) {
-        const info=[date(e.created_at),e.actor_nick && "@"+e.actor_nick,e.note,
+        const item=rewards.items.find(i=>i.key===e.reason);
+        const info=[date(e.created_at),e.actor_nick && "@"+e.actor_nick,e.note!==item?.label && e.note,
           e.reason==="ticket" && e.source_id,["boost","build_approved","custom_win","custom_loss","custom_mvp"].includes(e.reason) && "#"+e.source_id?.slice(0,8)];
-        list.append(group("arena-row",group("",node("b",names[e.reason]||rewards.items.find(i=>i.key===e.reason)?.label||e.reason),
+        list.append(group("arena-row",group("",node("b",names[e.reason]||item?.label||e.reason),
           node("small",info.filter(Boolean).join(" · "))),node("strong",(e.amount>0?"+":"")+e.amount,e.amount>0?"positive":"")));
       }
       if (n>1) list.append(button("Anterior",()=>wallet(n-1)));
@@ -210,6 +211,11 @@ window.SocietyArena = (() => {
         const {key,price,quantity,equipped}=item;
         const owned=quantity>0 && ["frame","banner","title"].includes(key);
         const row=group("arena-row",node("b",item.label+(key==="ticket"?" · "+quantity:"")));
+        if (key==="title") {
+          const input=$("profileTitleInput");
+          input.readOnly=!owned;
+          input.placeholder=owned?"Seu título":"Desbloqueie no perfil por 500 moedas";
+        }
         if (key==="title" && owned) {
           row.append(node("small","Liberado em Editar perfil"));
           shop.append(row);
@@ -217,6 +223,11 @@ window.SocietyArena = (() => {
         }
         const build=key==="boost" && field("build","Minha build",mine.builds.filter(b=>b.status==="approved"&&!b.featured_until)
           .map(b=>[b.id,b.hero+" · "+date(b.created_at)]));
+        if (build && build.querySelector("select").options.length===1) {
+          row.append(node("small",price+" moedas · Requer uma build aprovada sem destaque ativo."));
+          shop.append(row);
+          continue;
+        }
         if (build) row.append(build);
         const label=owned?(equipped?"Remover":"Equipar"):price+" moedas";
         const buy=button(label,async()=>{
@@ -228,10 +239,9 @@ window.SocietyArena = (() => {
           }
           if (!owned && !confirm(item.label+" por "+price+" moedas?")) return;
           await api("/api/rewards",{method:"POST",body});
-          const card=$("profileCard");
           if (key==="frame" || key==="banner") {
             const flag=key==="frame"?"eclipse":"aurora";
-            card.classList.toggle("has-"+flag,!equipped);
+            window.ProfileUI.updateCosmetic(flag,!equipped);
             window.SocietyApi.me()["equipped_"+key]=equipped?null:"society-"+key;
           }
           if (key==="boost") window.Society.send({t:"community_build_list",sort:"popular",period:"all"});

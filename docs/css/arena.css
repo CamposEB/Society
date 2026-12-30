@@ -43,7 +43,7 @@
 .arena-row > label {flex:1 1 180px}
 .arena-standing {display:grid; grid-template-columns:minmax(0,2fr) 1fr .8fr .7fr; gap:8px}
 .arena-standing span:nth-child(n+3){text-align:right}
-.arena-standing:first-of-type,.arena-standing span:nth-child(2),.arena output {color:var(--gold)}
+.arena-actions + .arena-standing,.arena-standing span:nth-child(2),.arena output {color:var(--gold)}
 .arena-team {padding:16px; background:#0d1018; border-radius:12px; gap:5px}
 .arena-team:last-child h4 {color:#89baff}
 .arena label {gap:5px; font-size:.85rem; color:#ced4de}
@@ -58,8 +58,11 @@
 .arena button {font-weight:600;cursor:pointer;background:#222632}
 .arena button.arena-gold {background:linear-gradient(#f1d882,#d9ae47); color:#201706; border-color:transparent}
 .arena button:hover,.arena :focus-visible {outline:2px solid var(--gold);outline-offset:2px}
+.arena button:not(.arena-gold):hover,.arena button:not(.arena-gold):focus {background:#323747; color:#fff}
+.arena .arena-gold:hover,.arena .arena-gold:focus {color:#201706}
 .arena button:disabled {opacity:.5;cursor:default}
 .arena.quick-wr {margin:0 auto; max-width:none; grid-template-columns:1fr 2.5fr; align-items:center; border-left:3px solid var(--gold)}
+.arena.quick-wr label, .arena.quick-wr input, .arena.quick-wr button {margin:0}
 .quick-wr form {grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end}
 .quick-wr output {grid-column:1/-1; font-size:.9rem}
 #coinWallet {margin:24px 0;max-width:none}

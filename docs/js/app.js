@@ -22,6 +22,7 @@ Promise.all(Object.entries(views).map(async ([name, url]) => {
     document.getElementById("tab-" + name).innerHTML = markup;
   });
   initializeApp();
+  document.getElementById("guestLogin").disabled = false;
   window.SocietyArena.init();
 }).catch(error => {
   console.error(error);
@@ -980,6 +981,7 @@ window.Society = {
   balance: value => {
     ME.coins = value;
     if (window.SocietyApi.me()) window.SocietyApi.me().coins = value;
+    window.ProfileUI.updateBalance(value);
     updateCoins();
   },
   isGuest: () => IS_GUEST,

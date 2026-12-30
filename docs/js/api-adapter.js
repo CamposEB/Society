@@ -71,6 +71,7 @@
     }
     var visibility = pick(user.visibility, extras.is_private === true ? "private" : extras.visibility, "public");
     return {
+      joined_at: user.created_at ? user.created_at * 1000 : null,
       eclipse: user.equipped_frame==="society-frame",
       aurora: user.equipped_banner==="society-banner",
       username: user.nick,
@@ -92,7 +93,7 @@
       favorite_heroes: Array.isArray(user.favorite_heroes) ? user.favorite_heroes : [],
       gid: user.game_id || "",
       bio: user.bio || "",
-      title: pick(user.profile_title, extras.title, cosmetics && cosmetics.title ? cosmetics.title.name : ""),
+      title: user.profile_title || (cosmetics?.title?.name || ""),
       accent: pick(user.profile_accent, extras.accent, ""),
       frame: pick(user.profile_frame, extras.frame, "default"),
       theme: pick(user.profile_theme, extras.theme, "classic"),
@@ -431,7 +432,7 @@
         return api("/api/users/" + encodeURIComponent(m.nick)).then(function (data) {
           var p = data.profile;
           var shape = profileShape(
-            { nick: p.nick, equipped_frame:p.equipped_frame, equipped_banner:p.equipped_banner, display_name: p.display_name, avatar_url: p.avatar_url, banner_url: p.banner_url,
+            { nick: p.nick, created_at:p.created_at, equipped_frame:p.equipped_frame, equipped_banner:p.equipped_banner, display_name: p.display_name, avatar_url: p.avatar_url, banner_url: p.banner_url,
               role: p.role, rank: p.rank, lane: p.lane, main_hero: p.main_hero,
               favorite_heroes: p.favorite_heroes, game_id: p.game_id, bio: p.bio,
               profile_frame: p.profile_frame, profile_theme: p.profile_theme,
@@ -461,7 +462,7 @@
           game_id: m.gid || null, bio: m.bio || null
         };
         // Campos de aparência/privacidade persistidos (migration 0003).
-        if ("title" in m) body.profile_title = m.title || null;
+        if ("title" in m && !document.getElementById("profileTitleInput")?.readOnly) body.profile_title = m.title || null;
         if ("accent" in m) body.profile_accent = m.accent || null;
         if ("frame" in m) body.profile_frame = m.frame || null;
         if ("theme" in m) body.profile_theme = m.theme || null;
