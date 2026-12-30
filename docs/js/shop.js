@@ -14,6 +14,8 @@
   }
   var SLOT_LABEL = { frame: "Moldura", banner: "Banner", title: "Título", badge: "Selo", membership: "Membro", pass: "Passe", skin: "Skin", diamonds: "Diamantes" };
   var shopNotice = "";
+  var GAME_SHOP_IMAGES = { "membro-estrela": "starlight", "passe-semanal": "weekly-pass", "passe-mensal": "monthly-pass", "skin-epica": "skin", "diamantes-86": "diamonds" };
+  function shopImage(item) { return item.image_url || (GAME_SHOP_IMAGES[item.slug] ? "/img/assets/shop/" + GAME_SHOP_IMAGES[item.slug] + ".webp" : ""); }
 
   function renderShop() {
     var section = document.getElementById("tab-shop");
@@ -32,9 +34,10 @@
       var grid = el("div", null, "tournament-team-list");
       (data.items || []).forEach(function (item) {
         var card = el("article", null, "tournament-card");
-        if (item.image_url) {
+        var imageUrl = shopImage(item);
+        if (imageUrl) {
           var img = el("img", null, "shop-item-img");
-          img.src = item.image_url; img.alt = item.name; img.loading = "lazy";
+          img.src = imageUrl; img.alt = item.name; img.loading = "lazy"; img.title = item.name;
           card.append(img);
         } else if (item.icon) {
           card.append(el("div", item.icon, "shop-item-icon"));

@@ -25,11 +25,11 @@ const now = Math.floor(Date.now() / 1000);
 // moderação). Formato: [slug, nome, descrição, categoria, tipo, preço,
 // classe CSS, URL da imagem, ícone, estoque (null=ilimitado), ordem].
 const itensLoja = [
-  ["membro-estrela", "Membro Estrela", "Membro Estrela da Society por 30 dias — a equipe entrega e ativa conforme o combinado no grupo.", "membership", "game", 500, "", "", "⭐", null, 10],
-  ["passe-semanal", "Passe Semanal", "Passe semanal do jogo — entregue pela equipe após a compra.", "pass", "game", 300, "", "", "🎫", 20, 20],
-  ["passe-mensal", "Passe Mensal", "Passe mensal do jogo — entregue pela equipe após a compra.", "pass", "game", 900, "", "", "🎫", null, 30],
-  ["skin-epica", "Skin Épica", "Skin épica à escolha no catálogo vigente — a equipe confirma a skin com você na entrega.", "skin", "game", 2500, "", "", "👑", 10, 40],
-  ["diamantes-86", "86 Diamantes", "Pack de 86 diamantes — entregue pela equipe após a compra.", "diamonds", "game", 450, "", "", "💎", null, 50],
+  ["membro-estrela", "Membro Estrela", "Membro Estrela da Society por 30 dias — a equipe entrega e ativa conforme o combinado no grupo.", "membership", "game", 500, "", "/img/assets/shop/starlight.webp", null, null, 10],
+  ["passe-semanal", "Passe Semanal", "Passe semanal do jogo — entregue pela equipe após a compra.", "pass", "game", 300, "", "/img/assets/shop/weekly-pass.webp", null, 20, 20],
+  ["passe-mensal", "Passe Mensal", "Passe mensal do jogo — entregue pela equipe após a compra.", "pass", "game", 900, "", "/img/assets/shop/monthly-pass.webp", null, null, 30],
+  ["skin-epica", "Skin Épica", "Skin épica à escolha no catálogo vigente — a equipe confirma a skin com você na entrega.", "skin", "game", 2500, "", "/img/assets/shop/skin.webp", null, 10, 40],
+  ["diamantes-86", "86 Diamantes", "Pack de 86 diamantes — entregue pela equipe após a compra.", "diamonds", "game", 450, "", "/img/assets/shop/diamonds.webp", null, null, 50],
 ];
 
 const perguntas = [

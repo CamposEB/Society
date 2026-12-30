@@ -529,15 +529,17 @@
 
   /* ── Loja: itens (dev/adm cadastram, mod visualiza) e pedidos ── */
   const SHOP_SLOT_LABEL = { frame: "Moldura", banner: "Banner", title: "Título", badge: "Emblema/Selo", membership: "Membro", pass: "Passe", skin: "Skin", diamonds: "Diamantes" };
+  const GAME_SHOP_IMAGES = { "membro-estrela": "starlight", "passe-semanal": "weekly-pass", "passe-mensal": "monthly-pass", "skin-epica": "skin", "diamantes-86": "diamonds" };
   const canManageShop = () => canSetRole();
   function shopItemVisual(item) {
     const box = el("span", null, "adm-shop-item-visual");
-    if (item.image_url) {
+    const imageUrl = item.image_url || (GAME_SHOP_IMAGES[item.slug] ? "/img/assets/shop/" + GAME_SHOP_IMAGES[item.slug] + ".webp" : "");
+    if (imageUrl) {
       const img = document.createElement("img");
-      img.src = item.image_url; img.alt = ""; img.loading = "lazy";
-      img.onerror = () => { box.textContent = item.icon || "🎁"; };
+      img.src = imageUrl; img.alt = item.name || ""; img.title = item.name || ""; img.loading = "lazy";
+      img.onerror = () => { box.textContent = item.name || "Imagem indisponível"; };
       box.append(img);
-    } else box.textContent = item.icon || "🎁";
+    } else box.textContent = item.name || "Imagem indisponível";
     return box;
   }
   function resetShopForm() {
