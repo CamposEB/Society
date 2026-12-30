@@ -194,19 +194,13 @@
 .profile-card, .profile-preview-card {
   --pf-surface: var(--th-s2);
   position: relative; overflow: hidden; color: var(--pf-fg);
-  border: var(--frame-bw, 1px) solid transparent;
+  border: 1px solid var(--pf-line);
   border-radius: var(--th-card-radius, 20px);
-  background:
-    radial-gradient(900px 300px at 0% 0%, color-mix(in srgb, var(--th-a) 32%, transparent), transparent 62%) padding-box,
-    radial-gradient(700px 300px at 100% 100%, color-mix(in srgb, var(--th-b) 34%, transparent), transparent 60%) padding-box,
-    linear-gradient(180deg, var(--th-s1), var(--th-s2)) padding-box,
-    var(--frame-border, linear-gradient(var(--pf-line), var(--pf-line))) border-box;
-  box-shadow: 0 22px 48px -30px rgba(0,0,0,.85), 0 0 46px -24px var(--frame-glow, transparent), inset 0 1px 0 rgba(255,255,255,.04);
+  background: var(--th-s2);
+  box-shadow: 0 14px 34px -26px rgba(0,0,0,.78), inset 0 1px 0 rgba(255,255,255,.035);
 }
 .profile-card::after, .profile-preview-card::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
-  border-radius: inherit; background-image: var(--th-pattern); background-size: var(--th-psize);
-  opacity: var(--th-pattern-opacity, .35); mix-blend-mode: overlay;
+  content: none;
 }
 .profile-card > *, .profile-preview-card > * { position: relative; z-index: 1; }
 .profile-card { padding: 0 24px 26px; }
@@ -217,8 +211,7 @@
   position: relative; display: grid; place-items: center; min-height: 200px; overflow: hidden;
   background: radial-gradient(120% 160% at 12% 0%, color-mix(in srgb, var(--th-a) 55%, var(--th-s2)), var(--th-s2) 72%) center / cover no-repeat;
 }
-.profile-banner::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background-image: var(--th-pattern); background-size: var(--th-psize); opacity: calc(var(--th-pattern-opacity, .35) + .1); }
-.profile-banner.has-banner::before { opacity: .12; }
+.profile-banner::before { content: none; }
 .profile-banner::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.06) 25%, color-mix(in srgb, var(--th-s2) 94%, transparent) 100%); }
 .profile-banner > span { position: relative; z-index: 1; color: rgba(238,241,250,.5); font-size: .68rem; font-weight: 700; letter-spacing: .24em; }
 .profile-banner.has-banner > span { opacity: 0; }
@@ -251,6 +244,9 @@
 .profile-avatar img, .lfg-avatar img, .profile-dialog-avatar img, .profile-preview-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .profile-name-block { min-width: 0; padding-bottom: 4px; display: flex; flex-direction: column; gap: 3px; }
 .profile-name-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
+.profile-verified-badge-inline { display:inline-grid;place-items:center;width:18px;height:18px;flex:0 0 auto;vertical-align:middle; }
+.profile-verified-badge-inline svg { display:block;width:100%;height:100%; }
+.profile-community-roles { display:flex;align-items:center;gap:7px; }
 .profile-name-row h1 { margin: 0; overflow-wrap: anywhere; font-size: clamp(1.4rem, 4vw, 1.8rem); line-height: 1.15; letter-spacing: -.01em; }
 .profile-status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.05); color: var(--pf-mute); font-size: .74rem; font-weight: 600; }
 .profile-status i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
@@ -1386,4 +1382,19 @@ html[data-perf="lite"] :is(.profile-card,.profile-preview-card):is(
   .profile-preview-avatar::after { opacity: .8; }
   [data-profile-mode="self"] #profileBanner .pf-photo-cam,
   .profile-preview-banner .pf-photo-cam { opacity: .9; }
+}
+
+/* Visual da página de perfil: base lisa, borda neutra e banner em destaque. */
+.profile-page::before { content: none; }
+.profile-card, .profile-preview-card {
+  --pf-line: rgba(160, 173, 195, .16);
+  background: #11151c;
+  border: 1px solid var(--pf-line);
+  box-shadow: 0 14px 34px -26px rgba(0,0,0,.78);
+}
+.profile-card::before, .profile-card::after,
+.profile-preview-card::before, .profile-preview-card::after { content: none !important; }
+.profile-avatar-wrap::before { content: none; }
+.profile-banner:not(.has-banner) {
+  background: linear-gradient(135deg, #202735, #11151c 76%);
 }
