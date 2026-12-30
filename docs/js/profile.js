@@ -1541,6 +1541,8 @@
     const card = safe("profileCard");
     if (card) {
       applyAccent(card, data.accent);
+      card.classList.toggle("has-eclipse",!!data.eclipse);
+      card.classList.toggle("has-aurora",!!data.aurora);
       card.dataset.frame = safeFrame;
       card.classList.toggle("is-streaming", Boolean(streamInfo(data)?.live));
     }

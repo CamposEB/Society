@@ -31,6 +31,16 @@
     </div>
   </section>
 
+  <section class="arena quick-wr" aria-labelledby="quickTitle">
+    <div><p class="arena-kicker">Meta pessoal</p><h3 id="quickTitle">Calculadora de WR</h3></div>
+    <form id="quickWr">
+      <label>Partidas<input name="games" type="number" required min="1" max="1000000" placeholder="300"></label>
+      <label>WR atual (%)<input name="current" type="number" step="any" min="0" max="100" required placeholder="52"></label>
+      <label>Meta (%)<input name="goal" type="number" step="any" min="0.01" max="100" required placeholder="60"></label>
+      <button class="arena-gold">Calcular</button>
+    </form>
+    <output id="quickResult" for="quickWr">Descubra quantas vitórias seguidas faltam para sua meta.</output>
+  </section>
   <!-- FERRAMENTAS -->
   <section class="home-section home-tools" aria-labelledby="homeToolsTitle">
     <header class="home-section-heading">
@@ -94,7 +104,7 @@
         <span class="home-tool-icon" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-help"/></svg></span>
         <span class="home-tool-copy">
           <b>Quiz de Conhecimento</b>
-          <small>Teste o que você sabe sobre o jogo (sem moedas).</small>
+          <small>Acerte as cinco e ganhe até 25 moedas por semana.</small>
         </span>
       </button>
     </div>

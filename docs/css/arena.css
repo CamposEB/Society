@@ -1,0 +1,77 @@
+.arena {
+  --gold:#ebc76c;
+  --line:rgba(208,220,238,.13);
+  display:grid;
+  gap:18px;
+  width:100%;
+  max-width:1000px;
+  min-width:0;
+  margin:16px auto 48px;
+  color:#f3f1eb;
+  font:400 15px/1.45 Outfit,system-ui,sans-serif;
+  overflow-wrap:anywhere;
+}
+.arena[hidden], #profileRoot[data-profile-mode="other"] #coinWallet { display:none }
+.arena *, .arena { box-sizing:border-box; min-width:0 }
+.arena h2,.arena h3,.arena h4,.arena p { margin:0 }
+.arena h2,.arena h3,.arena h4 { font-family:Rajdhani,system-ui,sans-serif; line-height:1.1 }
+.arena h2 {font-size:clamp(1.9rem,5vw,3.2rem); margin:7px 0}
+.arena h3 {font-size:1.5rem}
+.arena h4 {font-size:1.25rem; color:var(--gold)}
+.arena p,.arena small {color:#b5becf}
+.arena small {display:block; font-size:.8rem; margin-top:3px}
+.arena .arena-kicker {color:var(--gold); font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.16em}
+.arena .positive {color:#76deb3}
+.arena-head,.arena-panel,.arena.quick-wr {
+  padding:clamp(16px,3vw,28px);
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:linear-gradient(145deg,#171b24,#101218 70%);
+}
+.arena-head {
+  background:linear-gradient(100deg,#16151a 36%,#121319b0),repeating-linear-gradient(125deg,#644721 0 2px,#1e1b1b 2px 20px);
+  border-color:#e5bd663d;
+}
+.arena-head,.arena-actions,.arena-row {
+  display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+}
+.arena-actions {justify-content:flex-start}
+.arena-panel,.arena-list,.arena form,.arena-grid,.arena label,.arena-team {display:grid; gap:14px; align-content:start}
+.arena-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+.arena-row,.arena-standing {padding:10px 0; border-top:1px solid var(--line)}
+.arena-row > div:first-child,.arena-row > b {flex:1 1 115px}
+.arena-row > label {flex:1 1 180px}
+.arena-standing {display:grid; grid-template-columns:minmax(0,2fr) 1fr .8fr .7fr; gap:8px}
+.arena-standing span:nth-child(n+3){text-align:right}
+.arena-standing:first-of-type,.arena-standing span:nth-child(2),.arena output {color:var(--gold)}
+.arena-team {padding:16px; background:#0d1018; border-radius:12px; gap:5px}
+.arena-team:last-child h4 {color:#89baff}
+.arena label {gap:5px; font-size:.85rem; color:#ced4de}
+.arena summary {cursor:pointer; font-weight:600}
+.arena details p,.arena details label {margin-top:12px}
+.arena details label {display:flex;align-items:center}
+.arena progress {width:100%; accent-color:var(--gold); height:8px}
+.arena button,.arena input:not([type=checkbox]),.arena select {
+  border:1px solid #343945; background:#0c0e12; color:inherit; font:inherit;
+  padding:10px 13px; border-radius:9px; min-height:44px; max-width:100%;
+}
+.arena button {font-weight:600;cursor:pointer;background:#222632}
+.arena button.arena-gold {background:linear-gradient(#f1d882,#d9ae47); color:#201706; border-color:transparent}
+.arena button:hover,.arena :focus-visible {outline:2px solid var(--gold);outline-offset:2px}
+.arena button:disabled {opacity:.5;cursor:default}
+.arena.quick-wr {margin:0 auto; max-width:none; grid-template-columns:1fr 2.5fr; align-items:center; border-left:3px solid var(--gold)}
+.quick-wr form {grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end}
+.quick-wr output {grid-column:1/-1; font-size:.9rem}
+#coinWallet {margin:24px 0;max-width:none}
+#coinWallet .arena-panel {background:#10141c}
+#profileCard.has-eclipse #profileAvatar {border-color:#f7d98a; box-shadow:0 0 0 4px #101120,0 0 0 7px #967bfa,0 0 24px #b592fd88}
+#profileCard.has-aurora #profileBanner {background:linear-gradient(120deg,#102849 12%,#15a59b 35%,#222858 57%,#7442a8 82%,#121327) !important}
+#profileCard.has-aurora #profileBannerHint {visibility:hidden}
+@media(max-width:740px){
+  .arena-grid,.arena.quick-wr {grid-template-columns:minmax(0,1fr)}
+  .quick-wr form {grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+  .arena-standing {font-size:.8rem;grid-template-columns:1.5fr 1fr .9fr .75fr;gap:5px}
+  .arena-actions {gap:8px}
+  .arena-actions button {padding:9px; font-size:.87rem}
+  .arena {gap:12px}
+}

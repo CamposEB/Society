@@ -71,6 +71,8 @@
     }
     var visibility = pick(user.visibility, extras.is_private === true ? "private" : extras.visibility, "public");
     return {
+      eclipse: user.equipped_frame==="society-frame",
+      aurora: user.equipped_banner==="society-banner",
       username: user.nick,
       display_name: user.display_name || user.nick,
       avatar: pick(user.avatar_url, extras.avatar, ""),
@@ -153,6 +155,7 @@
       answered: st.quiz_days_answered || 0, hits: 0, accuracy: null
     };
     if (QUIZ.done) {
+      base.coins = QUIZ.coins;
       base.done = true;
       base.q = "Você acertou " + QUIZ.score + " de " + QUIZ.total + " no quiz de hoje.";
       base.o = [];
@@ -239,7 +242,7 @@
   }
   function mapBuild(b) {
     return {
-      id: b.id, title: b.title || "", hero: b.hero, lane: b.lane, items: b.items || [], emblem: b.emblem || "",
+      id: b.id, featured_until:b.featured_until, title: b.title || "", hero: b.hero, lane: b.lane, items: b.items || [], emblem: b.emblem || "",
       spell: b.spell || "", patch: b.patch || "", notes: b.notes || "",
       author: b.author ? b.author.nick : "equipe",
       author_display_name: b.author ? (b.author.display_name || b.author.nick) : "equipe",
@@ -270,7 +273,7 @@
       var trending = lists[0], recent = lists[1];
       if (periodMs) {
         var cutoff = (Date.now() - periodMs) / 1000;
-        trending = trending.filter(function (b) { return b.created_at >= cutoff; });
+        trending = trending.filter(function (b) { return b.featured_until || b.created_at >= cutoff; });
         recent = recent.filter(function (b) { return b.created_at >= cutoff; });
       }
       emit({
@@ -286,7 +289,7 @@
     var entries = detail && detail.entries ? detail.entries.filter(function (e) { return e.status !== "withdrawn"; }) : [];
     var status = t.status === "finished" ? "completed"
       : t.status === "cancelled" ? "cancelled"
-      : t.status === "running" ? "live" : "scheduled";
+      : t.status === "open" ? "open" : t.status === "ongoing" ? "live" : "scheduled";
     return {
       id: t.id, title: t.title, description: t.description || "",
       game: "Mobile Legends: Bang Bang", format: "Eliminação simples",
@@ -428,7 +431,7 @@
         return api("/api/users/" + encodeURIComponent(m.nick)).then(function (data) {
           var p = data.profile;
           var shape = profileShape(
-            { nick: p.nick, display_name: p.display_name, avatar_url: p.avatar_url, banner_url: p.banner_url,
+            { nick: p.nick, equipped_frame:p.equipped_frame, equipped_banner:p.equipped_banner, display_name: p.display_name, avatar_url: p.avatar_url, banner_url: p.banner_url,
               role: p.role, rank: p.rank, lane: p.lane, main_hero: p.main_hero,
               favorite_heroes: p.favorite_heroes, game_id: p.game_id, bio: p.bio,
               profile_frame: p.profile_frame, profile_theme: p.profile_theme,
@@ -591,9 +594,9 @@
       case "tournament_register":
         if (!requireLogin(emit)) return Promise.resolve();
         return api("/api/tournaments/" + encodeURIComponent(m.id) + "/join",
-            { method: "POST", body: { action: "join" } })
+            { method: "POST", body: { action: m.leave ? "leave" : "join" } })
           .then(function () {
-            emit({ t: "tournament_saved", m: "Inscrição confirmada! (Nesta versão a inscrição é individual, pelo seu nick.)" });
+            emit({ t: "tournament_saved", m: m.leave ? "Você saiu do torneio." : "Inscrição individual confirmada!" });
             return sendTournaments(emit);
           })
           .catch(function (err) { fail("tournament", err); });

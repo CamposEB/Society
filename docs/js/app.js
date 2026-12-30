@@ -22,6 +22,7 @@ Promise.all(Object.entries(views).map(async ([name, url]) => {
     document.getElementById("tab-" + name).innerHTML = markup;
   });
   initializeApp();
+  window.SocietyArena.init();
 }).catch(error => {
   console.error(error);
   document.querySelectorAll(".tab-loading").forEach(message => {
@@ -647,7 +648,10 @@ function handle(m){
   }
   else if (t === "community_error") showCommunityMessage(m.scope, m.m, true);
   else if (t === "tournament_error") showTournamentMessage(m.m, true);
-  else if (t === "tournament_saved") showTournamentMessage(m.m, false);
+  else if (t === "tournament_saved") {
+    showTournamentMessage(m.m,false);
+    window.SocietyApi.api("/api/coins").then(data=>window.Society.balance(data.balance)).catch(()=>{});
+  }
   else if (t === "report_submitted") closeCommunityReport(m.m, false);
   else if (t === "report_error") showCommunityReportError(m.m);
   else if (t === "moderation_data") renderModeration(m);
@@ -744,7 +748,7 @@ function applyInit(m, fromCache) {
   if (!fromCache) HOME_COMMUNITY_REQUESTED = false;
   try {
     const aba = new URLSearchParams(location.search).get("aba");
-    tab(["home","meta","builds","heroes","guide","quiz","tools","tournaments","shop","profile","settings","admin"].includes(aba) ? aba : "home");
+    tab(["home","meta","builds","heroes","guide","quiz","tools","customs","ranking","tournaments","shop","profile","settings","admin"].includes(aba) ? aba : "home");
   } catch (e) {}
   try { window.SocietyQuiz && window.SocietyQuiz.setState(QZ, { cached: fromCache }); } catch (e) { console.error("[quiz]", e); }
   try { fillProfile(); } catch (e) {}
@@ -973,6 +977,11 @@ window.Society = {
     return "user";
   },
   self: () => SELF || null,
+  balance: value => {
+    ME.coins = value;
+    if (window.SocietyApi.me()) window.SocietyApi.me().coins = value;
+    updateCoins();
+  },
   isGuest: () => IS_GUEST,
 
   itemFile: name => {
@@ -1696,14 +1705,14 @@ function renderHomeCommunityPreviews(){
   renderHomeMetaLanes();
   const trending = $("homeBuildTrending"), recent = $("homeBuildRecent");
   if (!trending || !recent) return;
-  const topBuilds = COMMUNITY_BUILDS_TRENDING.slice(0, 3);
+  const topBuilds = COMMUNITY_BUILDS_TRENDING.slice(0, Math.max(3, COMMUNITY_BUILDS_TRENDING.filter(b=>b.featured_until).length));
   const recentBuilds = COMMUNITY_BUILDS_RECENT.slice(0, 3);
 
   trending.replaceChildren();
   recent.replaceChildren();
   if (!topBuilds.length) trending.append(el("p", "Nenhuma build em destaque ainda. Publique a sua e seja o primeiro nome aqui.", "home-preview-empty"));
   topBuilds.forEach(entry => trending.append(homeCommunityRow(
-    entry.hero,
+    entry.hero + (entry.featured_until ? " · Destaque com moedas" : ""),
     communityLaneName(entry.lane) + " · " + communityPatchLabel(entry.patch) + " · por " + entry.author,
     entry.helpful_30d + " úteis nos últimos 30 dias",
     "builds",
@@ -2395,6 +2404,7 @@ function tournamentDateInput(value){
 }
 
 function tournamentState(tournament){
+  if (tournament.status === "open") return "upcoming";
   if (tournament.status === "completed") return "finished";
   if (tournament.status === "cancelled") return "cancelled";
   const now = Date.now(), start = new Date(tournament.start_at).getTime(), end = new Date(tournament.end_at).getTime();
@@ -2482,7 +2492,7 @@ function renderTournaments(){
     if (tournament.description) card.append(el("p", tournament.description, "tournament-description"));
 
     const teamHeading = el("div", null, "tournament-teams-heading");
-    teamHeading.append(el("b", "Equipes inscritas"));
+    teamHeading.append(el("b", "Jogadores inscritos"));
     teamHeading.append(el("span", tournament.team_count + "/" + tournament.max_teams));
     card.append(teamHeading);
     if (tournament.teams.length) {
@@ -2495,43 +2505,22 @@ function renderTournaments(){
       });
       card.append(teams);
     } else {
-      card.append(el("p", "Ainda não há equipes inscritas. Seja a primeira!", "tournament-no-teams"));
+      card.append(el("p", "Inscrições individuais por nick.", "tournament-no-teams"));
     }
     if (tournament.winner) {
       card.append(el("p", "🏆 Campeã: " + tournament.winner, "tournament-winner"));
     }
-    if (state === "upcoming" && (tournament.team_count < tournament.max_teams || tournament.registered)) {
-      const registration = document.createElement("form");
-      registration.className = "tournament-register";
-      const teamLabel = document.createElement("label");
-      teamLabel.textContent = tournament.registered ? "Atualize sua equipe" : "Inscreva sua equipe";
-      const teamInput = document.createElement("input");
-      teamInput.name = "team";
-      teamInput.maxLength = 50;
-      teamInput.required = true;
-      teamInput.placeholder = "Nome da equipe";
-      const ownEntry = tournament.my_entry;
-      teamInput.value = ownEntry ? ownEntry.team : "";
-      teamLabel.append(teamInput);
-      const playersLabel = document.createElement("label");
-      playersLabel.textContent = "Jogadores (um nome por linha, até 5)";
-      const playersInput = document.createElement("textarea");
-      playersInput.name = "players";
-      playersInput.rows = 2;
-      playersInput.maxLength = 180;
-      playersInput.placeholder = "Opcional";
-      playersInput.value = ownEntry ? ownEntry.players.join("\n") : "";
-      playersLabel.append(playersInput);
-      const register = el("button", tournament.registered ? "Atualizar inscrição" : "Inscrever equipe", "tournament-button-primary");
-      register.type = "submit";
-      registration.append(teamLabel, playersLabel, register);
-      registration.addEventListener("submit", event => {
-        event.preventDefault();
-        if (!teamInput.value.trim()) return teamInput.focus();
-        send({t:"tournament_register", id:tournament.id, team:teamInput.value.trim(), players:playersInput.value});
-      });
-      card.append(registration);
-    } else if (state === "upcoming") {
+    if (tournament.status === "open" && (tournament.team_count < tournament.max_teams || tournament.registered)) {
+      const leave = tournament.registered;
+      const register = el("button",leave?"Sair do torneio":"Inscrever-se · 100 moedas","tournament-button-primary");
+      register.type="button";
+      register.onclick = () => {
+        if (confirm(leave?"Sair sem reembolso? Você poderá voltar sem nova cobrança enquanto houver vagas.":"Inscrição individual por 100 moedas, sem reembolso por desistência. Confirmar?")) {
+          send({t:"tournament_register",id:tournament.id,leave});
+        }
+      };
+      card.append(register);
+    } else if (tournament.status === "open") {
       card.append(el("p", "As vagas desta competição foram preenchidas.", "tournament-full"));
     }
     list.append(card);

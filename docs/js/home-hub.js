@@ -67,10 +67,10 @@
     bar.className = "hub-decision";
     bar.setAttribute("aria-label", "Decisão rápida");
     [
-      ["Vou jogar agora", "meta", "Meta por rota antes do pick"],
+      ["Personalizadas 5v5", "customs", "Entrar na fila e fazer check-in"],
       ["Escolher herói / counter", "heroes", "Catálogo completo de heróis"],
       ["Montar build", "builds", "Builds testadas pela comunidade"],
-      ["Treinar", "quiz", "Quiz e ferramentas para evoluir"]
+      ["Ranking", "ranking", "Faixas, vitórias e MVPs"]
     ].forEach(function (item) {
       var b = document.createElement("button");
       b.type = "button";
@@ -81,6 +81,7 @@
       bar.appendChild(b);
     });
     hero.after(bar);
+    bar.after(home.querySelector(".quick-wr"));
 
     /* Timer de objetivos */
     var timer = document.createElement("section");
@@ -91,7 +92,7 @@
       '<p class="home-section-sub">Informe o tempo da partida e veja Turtle, Lord e Lord evoluído.</p></div></header>' +
       '<form class="hub-timer-form"><label>Tempo de jogo <input name="t" inputmode="text" autocomplete="off" placeholder="mm:ss" value="01:30" aria-label="Tempo de jogo em minutos e segundos (mm:ss)"></label>' +
       '<button type="submit">Calcular</button></form><div class="hub-timer-out" aria-live="polite"></div>';
-    bar.after(timer);
+    home.querySelector(".quick-wr").after(timer);
     var out = timer.querySelector(".hub-timer-out");
     function render() {
       var sec = parseTime(timer.querySelector("input").value);
@@ -121,7 +122,7 @@
     [
       ["É grátis?", "Sim. Meta, heróis, builds e ferramentas são abertos para consultar."],
       ["Preciso de conta?", "Para publicar build, votar, sugerir meta e responder o quiz, sim."],
-      ["Como ganho moedas?", "Em prêmios de torneio. A moderação (dev/mod/adm) também pode conceder, com motivo registrado no extrato. Quiz, builds e meta não pagam moedas."],
+      ["Como ganho moedas?", "Após 7 dias de conta, ganhe por partidas oficiais validadas, builds aprovadas, quiz perfeito, torneios e concessões da equipe. Confira o extrato no perfil."],
       ["De onde vem a meta?", "Das indicações e votos da comunidade — não são dados oficiais nem estatísticas inventadas."],
       ["É oficial?", "Não. A Society é um projeto independente, sem vínculo com a Moonton."]
     ].forEach(function (qa) {
