@@ -368,6 +368,18 @@ async function main() {
     check("curtir de novo desfaz (toggle)", r.status === 200 && r.data?.liked === false);
     r = await api("POST", `/api/builds/${build1}/like`, { cookie: likerCookie });
     check("curtir de novo volta a contar", r.status === 200 && r.data?.liked === true);
+    r = await api("POST", `/api/builds/${build1}/like`, { cookie: likerCookie, body: { vote: -1 } });
+    check("trocar voto positivo por negativo", r.status === 200 && r.data?.vote === -1 && r.data?.likes_count === 0 && r.data?.dislikes_count === 1, `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("GET", `/api/builds/${build1}`, { cookie: likerCookie });
+    check("voto negativo persiste no detalhe", r.status === 200 && r.data?.build?.my_vote === -1 && r.data?.build?.dislikes_count === 1 && r.data?.build?.vote_supports_negative === true, `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("POST", `/api/builds/${build1}/like`, { cookie: likerCookie, body: { vote: -1 } });
+    check("repetir voto negativo retira o voto", r.status === 200 && r.data?.vote === 0 && r.data?.likes_count === 0 && r.data?.dislikes_count === 0);
+    r = await api("POST", `/api/builds/${build1}/like`, { cookie: likerCookie, body: { vote: 1 } });
+    check("trocar voto negativo por positivo", r.status === 200 && r.data?.vote === 1 && r.data?.likes_count === 1 && r.data?.dislikes_count === 0);
+    r = await api("GET", `/api/builds?hero=Chou&sort=recent`, { cookie: likerCookie });
+    check("voto positivo recarrega ativo na lista", r.status === 200 && r.data?.builds?.some(b => b.id === build1 && b.my_vote === 1 && b.likes_count === 1));
+    r = await api("POST", `/api/builds/${build1}/like`, { cookie: likerCookie, body: { vote: 1 } });
+    check("repetir voto positivo retira o voto", r.status === 200 && r.data?.vote === 0 && r.data?.likes_count === 0 && r.data?.dislikes_count === 0);
 
     // Editar build aprovada mudando itens volta para pending; só notas, não.
     r = await api("PATCH", `/api/builds/${build1}`, { cookie: authorCookie, body: { notes: "Ajuste fino" } });
@@ -837,9 +849,7 @@ async function main() {
     check("reaprovar build continua sem creditar", saldoBuildDepois === saldoBuildAntes);
 
     // Marco de 10 curtidas: prepara 9 no SQL local e deixa a 10ª pela API.
-    const nicksMarco = [coinsNick, profNick, quizUserNick, adminNick, modNick, nick, resetNick, nickNovo]
-      .map((n) => `'${String(n).toLowerCase()}'`).join(", ");
-    execSync(`npx wrangler d1 execute mlbb-society --local ${PERSIST} --command "UPDATE builds SET likes_count = 9 WHERE id = '${build1}'; INSERT OR IGNORE INTO build_likes (build_id, user_id, created_at) SELECT '${build1}', id, 1700000000 FROM users WHERE lower(nick) IN (${nicksMarco})"`, {
+    execSync(`npx wrangler d1 execute mlbb-society --local ${PERSIST} --command "UPDATE builds SET likes_count = 9 WHERE id = '${build1}'; INSERT OR IGNORE INTO build_likes (build_id, user_id, created_at) SELECT '${build1}', id, 1700000000 FROM users WHERE id != (SELECT author_id FROM builds WHERE id = '${build1}') LIMIT 9"`, {
       stdio: "ignore",
       env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
       cwd: new URL("..", import.meta.url),
@@ -854,7 +864,7 @@ async function main() {
     check("marco de curtidas NÃO paga moedas", saldoAutorDepois === saldoAutorAntes, `antes=${saldoAutorAntes} depois=${saldoAutorDepois}`);
     await api("POST", `/api/builds/${build1}/like`, { cookie: marcoCookie });
     r = await api("POST", `/api/builds/${build1}/like`, { cookie: marcoCookie });
-    check("recruzar o marco mantém a contagem", r.status === 200 && r.data?.likes_count === 10);
+    check("recruzar o marco mantém a contagem", r.status === 200 && r.data?.likes_count === 10, `status=${r.status} voto=${r.data?.vote} likes=${r.data?.likes_count} ${r.text?.slice(0, 160) || ""}`);
     saldoAutorDepois = (await api("GET", "/api/coins", { cookie: authorCookie })).data?.balance || 0;
     check("saldo do autor inalterado na recruzada", saldoAutorDepois === saldoAutorAntes);
 
@@ -890,6 +900,14 @@ async function main() {
       const html = await res.text();
       check(`página ${path} contém "${trecho.slice(0, 26)}"`, res.status === 200 && html.includes(trecho), `status=${res.status}`);
     }
+    const profileMarkup = await (await fetch(BASE + "/views/profile.html")).text();
+    const nameBlockStart = profileMarkup.indexOf('class="profile-name-block"');
+    const rolesInsideName = profileMarkup.indexOf('id="profileCommunityRoles"') > nameBlockStart &&
+      profileMarkup.indexOf('id="profileCommunityRoles"') < profileMarkup.indexOf('id="profileTitle"');
+    check("selo de cargo fica no mesmo bloco de nome e usuário", rolesInsideName);
+    check("perfil mantém um único campo de elo", !profileMarkup.includes('id="profileRankBadge"'));
+    const profileCss = await (await fetch(BASE + "/css/profile-lite.css")).text();
+    check("câmeras do card só aparecem no estado de edição", profileCss.includes('[data-profile-editing="true"]') && profileCss.includes("#profileAvatar::after"));
 
     // ---------- F2 Etapa 7: seed da fase 2 ----------
     console.log("F2 Etapa 7 — seed");
