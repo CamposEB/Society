@@ -167,9 +167,10 @@ export async function onRequestPost({request,env}) {
       // Um toque: usa elo/rotas do perfil; o que vier no corpo é salvo no perfil.
       requireCondition(await isOpen(db),"Nenhuma personalizada aberta agora.");
       const given = k => body[k]!==undefined && body[k]!==null && String(body[k]).trim()!=="";
+      const canon = v => LANES.includes(v) ? v : ({ "Gold lane":"Gold", "EXP lane":"EXP" })[v] || null;
       const rank = given("rank") ? body.rank : user.rank;
-      const main = given("main") ? body.main : user.lane;
-      const alt = given("alt") ? body.alt : user.alt_lane;
+      const main = given("main") ? body.main : canon(user.lane);
+      const alt = given("alt") ? body.alt : canon(user.alt_lane);
       requireCondition(RANKS.includes(rank) && LANES.includes(main) && LANES.includes(alt)
         && main!==alt,"Informe seu elo e suas duas rotas.",400);
       const statements = [db.prepare(`INSERT INTO custom_queue(user_id,game_rank,main_lane,alt_lane,joined_at,checked_at)
@@ -180,8 +181,13 @@ export async function onRequestPost({request,env}) {
         ON CONFLICT(user_id) DO UPDATE SET game_rank=excluded.game_rank,main_lane=excluded.main_lane,
           alt_lane=excluded.alt_lane,checked_at=excluded.checked_at`)
         .bind(user.id,rank,main,alt,now,now,user.id)];
-      if (given("rank") || given("main") || given("alt"))
-        statements.push(db.prepare("UPDATE users SET rank=?,lane=?,alt_lane=? WHERE id=?").bind(rank,main,alt,user.id));
+      if (given("rank") || given("main") || given("alt")) {
+        const sets = [], vals = [];
+        if (given("rank")) { sets.push("rank=?"); vals.push(rank); }
+        if (given("main")) { sets.push("lane=?"); vals.push(main); }
+        if (given("alt")) { sets.push("alt_lane=?"); vals.push(alt); }
+        statements.push(db.prepare(`UPDATE users SET ${sets.join(",")} WHERE id=?`).bind(...vals,user.id));
+      }
       saved = (await db.batch(statements))[0];
     } else if (action==="leave") {
       const target = String(body.user_id || user.id);
