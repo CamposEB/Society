@@ -813,6 +813,19 @@ function getIcon(tipo, nome){
       return false;
     });
     if (knownItem && knownItem.file) imageUrl = ITEM_IMAGE_DIR + knownItem.file + ".png";
+  } else if (tipo === "feiticos") {
+    const spellFiles = {
+      "aegis": "aegis", "escudo": "aegis", "arrival": "arrival", "chegada": "arrival",
+      "execute": "execute", "executar": "execute", "flameshot": "flameshot", "disparo flamejante": "flameshot",
+      "flicker": "flicker", "flash": "flicker", "inspire": "inspire", "inspirar": "inspire",
+      "petrify": "petrify", "petrificar": "petrify", "purify": "purify", "purificar": "purify",
+      "retribution": "retribution", "retribuição": "retribution", "bloody retribution": "retribution",
+      "flame retribution": "retribution", "ice retribution": "retribution",
+      "revitalize": "revitalize", "revitalizar": "revitalize", "sprint": "sprint", "correr": "sprint",
+      "vengeance": "vengeance", "vingança": "vengeance"
+    };
+    const spellFile = spellFiles[nameLower];
+    if (spellFile) imageUrl = "/img/assets/spells/" + spellFile + ".webp";
   }
 
   if (!imageUrl) {

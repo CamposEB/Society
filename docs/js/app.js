@@ -2098,10 +2098,17 @@ function getIcon(tipo, nome){
   } else if (tipo === "feiticos") {
     const spellFiles = {
       "bloody retribution": "bloody_retribution", "flame retribution": "flame_retribution",
-      "ice retribution": "ice_retribution", "conceal": "conceal", "encourage": "encourage", "favor": "favor"
+      "ice retribution": "retribution", "retribution": "retribution", "retribuição": "retribution",
+      "conceal": "conceal", "encourage": "encourage", "favor": "favor",
+      "aegis": "aegis", "escudo": "aegis", "arrival": "arrival", "chegada": "arrival",
+      "execute": "execute", "executar": "execute", "flameshot": "flameshot", "disparo flamejante": "flameshot",
+      "flicker": "flicker", "flash": "flicker", "inspire": "inspire", "inspirar": "inspire",
+      "petrify": "petrify", "petrificar": "petrify", "purify": "purify", "purificar": "purify",
+      "revitalize": "revitalize", "revitalizar": "revitalize", "sprint": "sprint", "correr": "sprint",
+      "vengeance": "vengeance", "vingança": "vengeance"
     };
     const spellFile = spellFiles[nameLower];
-    if (spellFile) imageUrl = ITEM_IMAGE_DIR + spellFile + ".png";
+    if (spellFile) imageUrl = "/img/assets/spells/" + spellFile + ".webp";
   }
 
   if (!imageUrl) {
