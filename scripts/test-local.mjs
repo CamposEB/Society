@@ -978,12 +978,14 @@ async function main() {
 
     const { resolveAppOrigin, redirectUriFor } = await import("../functions/_lib/oauth.js");
     const prodReq = fakeReq("https://society-128.pages.dev/api/auth/discord");
+    const rodada2Req = fakeReq("https://preview-rodada2.society-128.pages.dev/api/auth/google");
     const prevReq = fakeReq("https://relancamento-cloudflare.society-128.pages.dev/api/auth/discord");
     check("origin produ??o allowlist", resolveAppOrigin(prodReq, { APP_ORIGIN: "https://society-128.pages.dev" }) === "https://society-128.pages.dev");
     check("origin preview allowlist", resolveAppOrigin(prevReq, { APP_ORIGIN: "https://society-128.pages.dev" }) === "https://relancamento-cloudflare.society-128.pages.dev");
     check("origin host desconhecido cai para produ??o", resolveAppOrigin(fakeReq("https://evil.example.com/api/auth/discord"), { APP_ORIGIN: "https://evil.example.com" }) === "https://society-128.pages.dev");
     check("redirect_uri prod exato", redirectUriFor(prodReq, {}, "discord", "https://society-128.pages.dev") === "https://society-128.pages.dev/api/auth/discord/callback");
     check("redirect_uri preview exato", redirectUriFor(prevReq, {}, "discord", "https://relancamento-cloudflare.society-128.pages.dev") === "https://relancamento-cloudflare.society-128.pages.dev/api/auth/discord/callback");
+    check("redirect_uri preview rodada2 exato", redirectUriFor(rodada2Req, {}, "google") === "https://preview-rodada2.society-128.pages.dev/api/auth/google/callback");
 
     // ---------- Etapa 10: perfil persistido no D1 (migration 0003) ----------
     console.log("Etapa 10 — perfil persistido");

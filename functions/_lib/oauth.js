@@ -36,6 +36,7 @@ const PROVIDERS = {
 
 const ALLOWED_ORIGINS = new Set([
   "https://society-128.pages.dev",
+  "https://preview-rodada2.society-128.pages.dev",
   "https://relancamento-cloudflare.society-128.pages.dev",
   "http://localhost:8788",
   "http://127.0.0.1:8788",
