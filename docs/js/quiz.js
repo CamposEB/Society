@@ -238,6 +238,35 @@
       if (options) options.append(button);
     });
 
+    const resultsWrap = $("quizResults");
+    const showResults = Boolean(S.done && Array.isArray(S.results) && S.results.length);
+    if (options) options.hidden = showResults;
+    if (resultsWrap) {
+      resultsWrap.hidden = !showResults;
+      resultsWrap.textContent = "";
+      if (showResults) {
+        S.results.forEach((r, i) => {
+          const block = el("div", null, "quiz-result-q " + (r.correct ? "is-correct" : "is-wrong"));
+          const head = el("h3", null, "quiz-result-head");
+          head.append(
+            el("span", r.correct ? "✓ Correta" : "✗ Errada", "quiz-result-mark"),
+            el("span", (i + 1) + ". " + r.question));
+          block.appendChild(head);
+          (r.options || []).forEach((label, j) => {
+            const row = el("div", null, "quiz-result-opt " + (j === r.correct_index ? "is-correct" : j === r.selected_index ? "is-wrong" : "is-dim"));
+            row.append(
+              el("span", LETTERS[j] || String(j + 1), "quiz-opt-key"),
+              el("span", label),
+              el("span", j === r.correct_index ? "✓" : j === r.selected_index ? "✗" : "", "quiz-result-sign"));
+            block.appendChild(row);
+          });
+          if (!r.correct) block.appendChild(el("p", "Sua resposta: " + (LETTERS[r.selected_index] || "?") + " — correta: " + (LETTERS[r.correct_index] || "?"), "quiz-result-note"));
+          if (r.explanation) block.appendChild(el("p", r.explanation, "quiz-result-explain"));
+          resultsWrap.appendChild(block);
+        });
+      }
+    }
+
     if (message) {
       message.className = "quiz-msg";
       if (guest) {
@@ -245,11 +274,11 @@
       } else if (stale) {
         message.textContent = "Atualizando...";
       } else if (S.done && S.was_correct === true) {
-        const gained = S.coins ? "Quiz perfeito! +2 moedas." : "Quiz perfeito! Crédito a partir de 7 dias de conta, até 10 por semana.";
-        message.textContent = gained;
+        const bal = S.balance != null ? " Saldo: " + S.balance + " moedas." : "";
+        message.textContent = S.coins ? "Quiz perfeito! +2 moedas creditadas." + bal : "Quiz perfeito! Crédito a partir de 7 dias de conta, até 10 por semana.";
         message.classList.add("is-ok");
       } else if (S.done && S.was_correct === false) {
-        message.textContent = "Errou. A resposta certa está em verde.";
+        message.textContent = "Você acertou " + (S.score || 0) + " de " + (S.total || 5) + ". Para ganhar as 2 moedas, é preciso acertar todas (" + (S.total || 5) + "/" + (S.total || 5) + ").";
         message.classList.add("is-bad");
       } else if (S.done) {
         message.textContent = "Você já respondeu hoje.";
@@ -260,7 +289,7 @@
 
     const explain = $("quizExplain");
     if (explain) {
-      explain.hidden = !(S.done && S.explain);
+      explain.hidden = !(S.done && S.explain && !showResults);
       explain.textContent = S.explain || "";
     }
     const next = $("quizNext");
