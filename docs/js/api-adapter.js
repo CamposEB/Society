@@ -160,18 +160,25 @@
       return { t: "quiz_state", q: "Carregando quiz...", o: [], done: false, coins: 0, streak: 0, next_in: secondsToMidnight() };
     }
     var st = PROFILE_STATS || {};
+    var answeredQ = st.quiz_questions_answered || 0;
+    var hitsQ = st.quiz_total_hits || 0;
     var base = {
       t: "quiz_state", coins: 0, next_in: secondsToMidnight(),
       streak: st.quiz_current_streak || 0, best_streak: st.quiz_best_streak || 0,
-      answered: st.quiz_days_answered || 0, hits: 0, accuracy: null
+      answered: answeredQ, hits: hitsQ,
+      accuracy: answeredQ ? Math.round(hitsQ * 100 / answeredQ) : null
     };
     if (QUIZ.done) {
       base.coins = QUIZ.coins;
+      base.balance = ME ? Number(ME.coins || 0) : null;
       base.done = true;
       base.q = "Você acertou " + QUIZ.score + " de " + QUIZ.total + " no quiz de hoje.";
       base.o = [];
+      base.score = QUIZ.score;
+      base.total = QUIZ.total;
+      base.results = QUIZ.results || [];
       base.was_correct = QUIZ.score === QUIZ.total;
-      base.explain = (QUIZ.results || []).map(function (r, i) {
+      base.explain = base.results.length ? "" : (QUIZ.results || []).map(function (r, i) {
         return (i + 1) + ". " + (r.correct ? "✓" : "✗") + " " + r.question +
           (r.explanation ? " — " + r.explanation : "");
       }).join("\n");
