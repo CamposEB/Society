@@ -1489,6 +1489,9 @@ async function main() {
     check("inscritas maior que total é recusado", r.status === 400, `status=${r.status}`);
     r = await api("POST", "/api/admin/copa-settings", { cookie: adminCookie, body: { inscritas: 27, total: 32 } });
     check("restaura vagas da Copa", r.status === 200 && r.data?.remaining === 5);
+    const reiLink="https://www.reidoscoins.com.br/?tracking=6963c2293ed38";
+    check("banner Rei dos Coins na home com tracking",(await fetch(BASE+"/js/home-hub.js").then(x=>x.text())).includes(reiLink));
+    check("Rei dos Coins na Copa, Torneios e rodapé",copaHtml.includes(reiLink)&&(await fetch(BASE+"/views/tournaments.html").then(x=>x.text())).includes(reiLink)&&(await fetch(BASE+"/").then(x=>x.text())).includes("Parceiro:")&&(await fetch(BASE+"/").then(x=>x.text())).includes(reiLink));
     check("duas equipes, cinco rotas, capitães, sem MMR bruto",game && ["A","B"].every(team=>{
       const side=game.roster.filter(p=>p.team===team);
       return new Set(side.map(p=>p.lane)).size===5 && side.filter(p=>p.captain).length===1 &&
