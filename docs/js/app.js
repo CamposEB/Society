@@ -8,6 +8,7 @@ const views = {
   settings: "/views/settings.html",
   tournaments: "/views/tournaments.html",
   tierlist: "/views/tierlist.html",
+  copa: "/views/copa.html",
   streamers: "/views/streamers.html",
   admin: "/views/admin.html",
   heroes: "/views/heroes.html",
@@ -246,7 +247,7 @@ const send = o => {
 window.appSend = send;
 window.send = send;
 
-const TITLES = {home:"", meta:"", builds:"", guide:"Guia do jogo", shop:"Loja", quiz:"Quiz do dia", tools:"", tournaments:"", streamers:"Streamers", tierlist:"", profile:"", settings:"", admin:"", heroes:"", hero:""};
+const TITLES = {home:"", meta:"", builds:"", guide:"Guia do jogo", shop:"Loja", quiz:"Quiz do dia", tools:"", tournaments:"", streamers:"Streamers", tierlist:"", copa:"", profile:"", settings:"", admin:"", heroes:"", hero:""};
 
 let ws, SHOP = {}, ME = {coins:0, owned:[], equip:{}}, SELF = null, LFG = [];
 let PROFILE = {}, DM = {with:null}, DM_PROFILE_TARGET = null, UNREAD = 0, QZ = null;
@@ -808,7 +809,7 @@ function applyInit(m, fromCache) {
   if (!fromCache) HOME_COMMUNITY_REQUESTED = false;
   try {
     const aba = new URLSearchParams(location.search).get("aba");
-    tab(["home","meta","builds","heroes","guide","quiz","tools","ranking","tierlist","tournaments","shop","profile","settings","admin"].includes(aba) ? aba : "home");
+    tab(["home","meta","builds","heroes","guide","quiz","tools","ranking","tierlist","copa","tournaments","shop","profile","settings","admin"].includes(aba) ? aba : "home");
   } catch (e) {}
   try { window.SocietyQuiz && window.SocietyQuiz.setState(QZ, { cached: fromCache }); } catch (e) { console.error("[quiz]", e); }
   try { fillProfile(); } catch (e) {}

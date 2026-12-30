@@ -1,0 +1,39 @@
+/* Copa do Infinito — card parceiro e página (preto com dourado). */
+.copa-card{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;align-items:stretch;overflow:hidden}
+.copa-card-art{width:100%;height:100%;min-height:180px;object-fit:cover;border-radius:12px}
+.copa-card-body{display:grid;gap:8px;align-content:start;min-width:0}
+.copa-card-body h3{margin:0;font-size:1.35rem}
+.copa-partner-seal{display:inline-flex;justify-self:start;align-items:center;gap:6px;margin:0;padding:4px 12px;border-radius:999px;border:1px solid rgba(235,199,108,.5);background:rgba(235,199,108,.1);color:#ebc76c;font-weight:700;font-size:.82rem}
+.copa-card-phase{margin:0;font-weight:700;color:#f3e3ae}
+.copa-progress{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.copa-progress span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b8912f,#ebc76c)}
+.copa-page{display:grid;gap:16px;min-width:0}
+.copa-hero{display:grid;gap:6px}
+.copa-hero h2{margin:0;font-size:clamp(1.6rem,4vw,2.4rem)}
+.copa-hero-art{width:100%;height:auto;max-height:460px;object-fit:cover;border-radius:16px;border:1px solid rgba(235,199,108,.3)}
+.copa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.copa-info dl{display:grid;gap:10px;margin:14px 0 0}
+.copa-info dl div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid rgba(208,220,238,.12);padding-bottom:8px}
+.copa-info dt{color:#8e98b4;font-weight:600}
+.copa-info dd{margin:0;font-weight:700;text-align:right}
+.copa-note{color:#f3e3ae;font-weight:700;margin:10px 0 0}
+.copa-prize-total{font-size:1.7rem;font-weight:800;color:#ebc76c;margin:8px 0 4px}
+.copa-prize-total span{font-size:1rem;color:#b5becf;font-weight:600}
+.copa-prize-list{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.copa-prize-list li{display:flex;justify-content:space-between;gap:16px;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(208,220,238,.12)}
+.copa-prize-list b{color:#f3e3ae}
+.copa-sponsor-row{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;margin-top:12px}
+.copa-sponsor-row img{height:34px;width:auto;max-width:150px;object-fit:contain}
+.copa-rules summary{cursor:pointer;font-weight:700;font-size:1.05rem;list-style:none}
+.copa-rules summary::-webkit-details-marker{display:none}
+.copa-rules-imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:12px}
+.copa-rules-imgs a{display:grid;gap:8px;color:inherit;text-decoration:none;font-weight:700}
+.copa-rules-imgs img{width:100%;height:auto;border-radius:12px;border:1px solid rgba(208,220,238,.15)}
+.copa-cta-row{display:flex;justify-content:flex-start}
+.copa-cta{font-size:1.05rem;padding:13px 26px}
+.copa-disclaimer{color:#8e98b4;font-size:.88rem;margin:0;max-width:75ch}
+@media (max-width:600px){
+  .copa-card{grid-template-columns:1fr}
+  .copa-card-art{max-height:200px}
+  .copa-cta{width:100%;justify-content:center}
+}
