@@ -67,14 +67,14 @@
     bar.className = "hub-decision";
     bar.setAttribute("aria-label", "Decisão rápida");
     var decisionItems = [
-      ["Escolher herói / counter", "heroes", "Catálogo completo de heróis"],
-      ["Montar build", "builds", "Builds testadas pela comunidade"],
-      ["Ranking", "ranking", "Faixas, vitórias e MVPs"],
-      ["Tier List", "tierlist", "Meta S43 pelos números"]
+      ["Heróis", "heroes", "Rotas e counters"],
+      ["Montar build", "builds", "Itens e emblemas"],
+      ["Ranking", "ranking", "Vitórias e MVPs"],
+      ["Tier List", "tierlist", "Meta por rota"]
     ];
     var copaPhase = (window.SocietyCopa && window.SocietyCopa.phase) ? window.SocietyCopa.phase()
       : (Date.now() <= Date.parse('2027-01-06T02:59:59Z') ? 'open' : 'closed');
-    if (copaPhase === 'open') decisionItems.unshift(["Copa do Infinito", "copa", "Últimas 5 vagas — inscreva sua equipe"]);
+    if (copaPhase === 'open') decisionItems.unshift(["Copa do Infinito", "copa", "Inscreva sua equipe"]);
     var DECISION_ICONS = { copa: "#i-trophy", heroes: "#i-swords", builds: "#i-build", ranking: "#i-flame", tierlist: "#i-chart" };
     decisionItems.forEach(function (item) {
       var b = document.createElement("button");
@@ -97,7 +97,7 @@
     reiBanner.rel = "noopener noreferrer sponsored";
     reiBanner.setAttribute("aria-label", "Rei dos Coins — recarregar diamantes (parceiro)");
     reiBanner.innerHTML = '<span class="rei-banner-icon" aria-hidden="true"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#ebc76c" d="M14 6h20l8 10-18 26L6 16z"/><path fill="#f5d98b" d="M14 6h20l-4 10H10z"/><path fill="#b8912f" d="M6 16h36L24 42z"/><path stroke="#17120a" stroke-width="2" fill="none" d="M10 16h28M18 6l6 36M30 6L24 42"/></svg></span>'
-      + '<span class="rei-banner-copy"><b>Vai recarregar seus diamantes?</b><small>Recarregando pela Rei dos Coins, você fortalece a comunidade e ajuda a trazer mais campeonatos, eventos e premiações.</small></span>'
+      + '<span class="rei-banner-copy"><b>Vai recarregar seus diamantes?</b><small>Apoie os campeonatos da Society com sua recarga pela Rei dos Coins.</small></span>'
       + '<span class="rei-banner-cta">Recarregar diamantes ›</span>';
     bar.after(reiBanner);
     reiBanner.after(home.querySelector(".quick-wr"));
