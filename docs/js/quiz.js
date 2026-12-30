@@ -215,7 +215,7 @@
       return;
     }
     if (qText) qText.textContent = S.q;
-    if (reward) reward.textContent = "Treino · sem moedas";
+    if (reward) reward.textContent = "5/5 · +5 moedas";
     if (options) options.textContent = "";
 
     var optionsArr = S.o || [];
@@ -245,7 +245,7 @@
       } else if (stale) {
         message.textContent = "Atualizando...";
       } else if (S.done && S.was_correct === true) {
-        const gained = "Você acertou o quiz de hoje. Sem moedas — o quiz é treino.";
+        const gained = S.coins ? "Quiz perfeito! +5 moedas." : "Quiz perfeito! Crédito a partir de 7 dias de conta, até 25 por semana.";
         message.textContent = gained;
         message.classList.add("is-ok");
       } else if (S.done && S.was_correct === false) {
@@ -254,7 +254,7 @@
       } else if (S.done) {
         message.textContent = "Você já respondeu hoje.";
       } else {
-        message.textContent = "Uma tentativa por dia. Sem moedas — o quiz é treino.";
+        message.textContent = "Uma tentativa diária. Acerte todas para ganhar 5 moedas após 7 dias de conta. Limite semanal de 25.";
       }
     }
 

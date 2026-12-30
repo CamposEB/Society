@@ -107,11 +107,11 @@
       var data = await S.api('/api/shop');
       grid.replaceChildren();
       if (!data.items.length) {
-        grid.appendChild(el('p', 'Catálogo em preparação: a equipe cadastrará os itens reais com preços em moedas de prêmio de torneio.', 'social-muted'));
+        grid.appendChild(el('p', 'Catálogo em preparação: a equipe cadastrará os itens reais com preços em moedas.', 'social-muted'));
       }
       data.items.forEach(function (item) { grid.appendChild(cartao(item)); });
       saldoEl.textContent = usuario
-        ? 'Seu saldo: ' + (data.balance || 0) + ' moedas · Moedas vêm de prêmios de torneio e de concessões da moderação (dev/mod/adm).'
+        ? 'Seu saldo: ' + (data.balance || 0) + ' moedas · Confira as origens no extrato do perfil.'
         : 'Entre para ver seu saldo e comprar. Moedas são ganhas em torneios e, excepcionalmente, concedidas pela moderação.';
     } catch (err) {
       grid.replaceChildren();

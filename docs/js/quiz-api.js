@@ -1,6 +1,6 @@
 /* Quiz diário ligado à API (Fase 2).
    Logado: 5 perguntas do dia sem gabarito, resposta única no servidor,
-   sem recompensa em moedas (moedas só via torneio e moderação).
+   recompensa por acerto perfeito.
    Sem login ou com a API fora do ar, o quiz estático atual
    (Treino/Meu Progresso) continua funcionando. */
 (function () {
@@ -33,7 +33,7 @@
   function mostrarResultados(data) {
     box.replaceChildren();
     box.appendChild(el('h2', 'Quiz de hoje: ' + data.score + '/' + data.total + ' acertos'));
-    box.appendChild(el('p', 'Quiz concluído — sem recompensa em moedas. Amanhã tem mais!', 'social-muted'));
+    box.appendChild(el('p', 'Quiz concluído. Amanhã tem mais!', 'social-muted'));
     (data.results || []).forEach(function (r, i) {
       var item = el('div', null, 'mini-build');
       item.appendChild(el('h3', (i + 1) + '. ' + r.question));
@@ -58,7 +58,7 @@
     if (!user) {
       box.appendChild(el('h2', 'Quiz do dia'));
       var aviso = el('p', null, 'social-muted');
-      aviso.appendChild(document.createTextNode('Entre para responder o quiz do dia (5 perguntas, sem moedas — moedas só vêm de torneios e da moderação). O modo treino abaixo segue livre. Projeto de fã, sem afiliação com a Moonton. '));
+      aviso.appendChild(document.createTextNode('Entre para responder o quiz do dia (5 perguntas, 5 moedas por acerto perfeito após sete dias de conta). O modo treino abaixo segue livre. Projeto de fã, sem afiliação com a Moonton. '));
       var entrar = el('a', 'Entrar');
       entrar.href = 'entrar.html';
       entrar.style.color = 'var(--accent)';
@@ -81,7 +81,7 @@
     esconderDiarioEstatico();
     var escolhidas = data.questions.map(function () { return null; });
     box.appendChild(el('h2', 'Quiz do dia — ' + data.date));
-    box.appendChild(el('p', 'Escolha uma alternativa por pergunta. Uma tentativa por dia, sem recompensa em moedas.', 'social-muted'));
+    box.appendChild(el('p', 'Escolha uma alternativa por pergunta. Uma tentativa por dia, até 25 moedas por semana.', 'social-muted'));
     data.questions.forEach(function (q, qi) {
       var item = el('div', null, 'mini-build');
       item.appendChild(el('h3', (qi + 1) + '. ' + q.question));
