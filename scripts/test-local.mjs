@@ -1474,6 +1474,9 @@ async function main() {
     const tierlistHtml=await fetch(BASE+"/views/tierlist.html").then(x=>x.text());
     check("filtros da tier list sem caixa de painel",!tierlistHtml.includes("tierlist-filters panel"));
     check("título duplicado da tier list removido",appJsText.includes('tierlist:""'));
+    const copaHtml=await fetch(BASE+"/views/copa.html").then(x=>x.text());
+    check("página da Copa com parceiro e inscrição oficial",copaHtml.includes("Parceiro Society") && copaHtml.includes("https://copadoinfinito.com.br/mlbb"));
+    check("atalho da home da Copa com inscrições abertas",(await fetch(BASE+"/js/home-hub.js").then(x=>x.text())).includes("Copa do Infinito"));
     check("duas equipes, cinco rotas, capitães, sem MMR bruto",game && ["A","B"].every(team=>{
       const side=game.roster.filter(p=>p.team===team);
       return new Set(side.map(p=>p.lane)).size===5 && side.filter(p=>p.captain).length===1 &&
