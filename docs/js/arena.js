@@ -149,7 +149,7 @@ window.SocietyArena = (() => {
     rules.append(node("summary","Como funciona o draft e a pontuação?"),
       node("p","A moderação forma times em serpente por força e rota. Cada equipe recebe um capitão por sorteio. A marca ‘ajuste’ indica uma rota fora das preferências."),
       node("p","Um capitão informa o resultado. Um moderador de fora valida. Vitória aumenta a faixa, derrota ou abandono reduz a pontuação e MVP dá bônus."),
-      node("p","Vitória +50 · derrota completa +10 · MVP +20. Abandono não rende moedas. Cada fonte paga até cinco vezes por semana após sete dias de conta."));
+      node("p","Vitória +25 · MVP +10. Derrota e abandono não rendem moedas. Vitórias e MVPs pagam até quatro vezes por semana após sete dias de conta."));
     return [heading("Personalizadas 5v5","Inscrição individual · Draft serpente",button("Ver ranking",()=>go("ranking"))),
       ...(d.match?[match(d.match,d.staff)]:[]),queue(d),rules,history];
   }
@@ -206,7 +206,7 @@ window.SocietyArena = (() => {
       if (n>1) list.append(button("Anterior",()=>wallet(n-1)));
       if (ledger.entries.length===ledger.page_size) list.append(button("Próxima",()=>wallet(n+1)));
       const shop=panel("Usar moedas",node("p","Após 7 dias de conta, ganhe por resultados validados, quiz perfeito e builds aprovadas. Tetos semanais por fonte, de segunda a domingo, no horário de Brasília."),
-        node("p","Vitórias 250 · derrotas 50 · MVPs 100 · builds 90 · quiz 25 · prêmios de torneio 1.000 · concessões da equipe 1.000."));
+        node("p","Vitórias 100 · derrotas 0 · MVPs 40 · builds 45 · quiz 10 · prêmios de torneio 1.000 · concessões da equipe 1.000."));
       for (const item of rewards.items) {
         const {key,price,quantity,equipped}=item;
         const owned=quantity>0 && ["frame","banner","title"].includes(key);

@@ -58,7 +58,7 @@
     if (!user) {
       box.appendChild(el('h2', 'Quiz do dia'));
       var aviso = el('p', null, 'social-muted');
-      aviso.appendChild(document.createTextNode('Entre para responder o quiz do dia (5 perguntas, 5 moedas por acerto perfeito após sete dias de conta). O modo treino abaixo segue livre. Projeto de fã, sem afiliação com a Moonton. '));
+      aviso.appendChild(document.createTextNode('Entre para responder o quiz do dia (5 perguntas, 2 moedas por acerto perfeito após sete dias de conta). O modo treino abaixo segue livre. Projeto de fã, sem afiliação com a Moonton. '));
       var entrar = el('a', 'Entrar');
       entrar.href = 'entrar.html';
       entrar.style.color = 'var(--accent)';
@@ -81,7 +81,7 @@
     esconderDiarioEstatico();
     var escolhidas = data.questions.map(function () { return null; });
     box.appendChild(el('h2', 'Quiz do dia — ' + data.date));
-    box.appendChild(el('p', 'Escolha uma alternativa por pergunta. Uma tentativa por dia, até 25 moedas por semana.', 'social-muted'));
+    box.appendChild(el('p', 'Escolha uma alternativa por pergunta. Uma tentativa por dia, até 10 moedas por semana.', 'social-muted'));
     data.questions.forEach(function (q, qi) {
       var item = el('div', null, 'mini-build');
       item.appendChild(el('h3', (qi + 1) + '. ' + q.question));

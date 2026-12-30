@@ -9,8 +9,8 @@ export const DAILY_EARN_CAP = 200;
 
 // Recompensas por evento. Segunda-feira, 00h de São Paulo.
 export const REWARDS = {
-  custom_win: [50, 250], custom_loss: [10, 50], custom_mvp: [20, 100],
-  build_approved: [30, 90], quiz: [5, 25],
+  custom_win: [25, 100], custom_loss: [0, 0], custom_mvp: [10, 40],
+  build_approved: [15, 45], quiz: [2, 10],
 };
 
 function weekStart(now) {
@@ -22,6 +22,7 @@ function weekStart(now) {
 // específico couber no teto e for inserido pela primeira vez.
 export function reward(db, userId, reason, source, now, guard = "1", args = []) {
   const [amount, cap] = REWARDS[reason];
+  if (!amount) return [];
   const id = uuid();
   return [
     db.prepare(`INSERT INTO coin_ledger

@@ -129,7 +129,7 @@
     var titles = el("div");
     titles.append(el("p", "FILA DE APROVAÇÃO · " + (builds.length + meta.length) + " PENDENTE(S)", "moderation-eyebrow"));
     titles.append(el("h3", "Builds e meta aguardando revisão"));
-    titles.append(el("p", "A primeira aprovação de uma build pode render 30 moedas.", "adm-hint"));
+    titles.append(el("p", "A primeira aprovação de uma build pode render 15 moedas.", "adm-hint"));
     header.append(titles);
     section.append(header);
     var list = el("div", null, "moderation-report-list");

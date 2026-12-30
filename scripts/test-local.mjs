@@ -739,7 +739,7 @@ async function main() {
     check("dia seguinte libera novo quiz", r.status === 200 && r.data?.answered === false && r.data?.questions?.length === 5, `status=${r.status}`);
     const respostas2 = r.data.questions.map(() => 1);
     r = await api("POST", "/api/quiz/answer", { cookie: quizCookie, body: { answers: respostas2 } });
-    check("quiz perfeito elegível paga cinco", r.status === 200 && r.data?.coins_awarded === 5, `status=${r.status} ${r.text.slice(0, 160)}`);
+    check("quiz perfeito elegível paga duas", r.status === 200 && r.data?.coins_awarded === 2, `status=${r.status} ${r.text.slice(0, 160)}`);
 
     // ---------- F2 Etapa 5: torneios ----------
     console.log("F2 Etapa 5 — torneios");
@@ -762,7 +762,7 @@ async function main() {
     r = await api("POST", `/api/tournaments/${torneioId}/join`, { cookie: quizCookie, body: { action: "join" } });
     check("inscrição simples funciona", r.status === 201);
     r = await api("POST", `/api/tournaments/${torneioId}/join`, { cookie: quizCookie, body: { action: "leave" } });
-    check("inscrição custa 100", (await api("GET","/api/coins",{cookie:quizCookie})).data.balance===5);
+    check("inscrição custa 100", (await api("GET","/api/coins",{cookie:quizCookie})).data.balance===2);
     check("sair da inscrição funciona", r.status === 200 && r.data?.joined === false);
 
     // Muted não se inscreve.
@@ -853,10 +853,10 @@ async function main() {
     r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "approve", target_type: "build", target_id: buildRecompensaId } });
     check("aprovar build funciona", r.status === 200);
     let saldoBuildDepois = (await api("GET", "/api/coins", { cookie: coinsCookie })).data?.balance || 0;
-    check("aprovar build credita 30", saldoBuildDepois === saldoBuildAntes + 30, `antes=${saldoBuildAntes} depois=${saldoBuildDepois}`);
+    check("aprovar build credita 15", saldoBuildDepois === saldoBuildAntes + 15, `antes=${saldoBuildAntes} depois=${saldoBuildDepois}`);
     await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "approve", target_type: "build", target_id: buildRecompensaId } });
     saldoBuildDepois = (await api("GET", "/api/coins", { cookie: coinsCookie })).data?.balance || 0;
-    check("reaprovar não duplica crédito", saldoBuildDepois === saldoBuildAntes + 30);
+    check("reaprovar não duplica crédito", saldoBuildDepois === saldoBuildAntes + 15);
 
     // Marco de 10 curtidas: prepara 9 no SQL local e deixa a 10ª pela API.
     execSync(`npx wrangler d1 execute mlbb-society --local ${PERSIST} --command "UPDATE builds SET likes_count = 9 WHERE id = '${build1}'; INSERT OR IGNORE INTO build_likes (build_id, user_id, created_at) SELECT '${build1}', id, 1700000000 FROM users WHERE id != (SELECT author_id FROM builds WHERE id = '${build1}') LIMIT 9"`, {
@@ -889,11 +889,11 @@ async function main() {
     check("ranking por saldo não existe (400)", r.status === 400);
 
     // Quatro créditos anteriores além do quiz perfeito já registrado nesta semana.
-    localUpdate(`UPDATE quiz_attempts SET quiz_date='2000-01-02' WHERE user_id=(SELECT id FROM users WHERE nick='${quizUserNick}') AND quiz_date!='2000-01-01'; INSERT INTO coin_ledger(id,user_id,amount,reason,created_at) SELECT 'antes-'||n,id,5,'quiz',unixepoch() FROM users CROSS JOIN (SELECT 1 n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4) WHERE nick='${quizUserNick}'; UPDATE users SET coins=coins+20 WHERE nick='${quizUserNick}'`);
+    localUpdate(`UPDATE quiz_attempts SET quiz_date='2000-01-02' WHERE user_id=(SELECT id FROM users WHERE nick='${quizUserNick}') AND quiz_date!='2000-01-01'; INSERT INTO coin_ledger(id,user_id,amount,reason,created_at) SELECT 'antes-'||n,id,2,'quiz',unixepoch() FROM users CROSS JOIN (SELECT 1 n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4) WHERE nick='${quizUserNick}'; UPDATE users SET coins=coins+8 WHERE nick='${quizUserNick}'`);
     await api("GET","/api/quiz/today",{cookie:quizCookie});
     r = await api("POST","/api/quiz/answer",{cookie:quizCookie,body:{answers:respostas2}});
     check("sexto quiz perfeito da semana não paga",r.data?.score===5 && r.data?.coins_awarded===0);
-    check("saldo não ultrapassa 25 na fonte quiz",(await api("GET","/api/coins",{cookie:quizCookie})).data.entries.filter(e=>e.reason==="quiz").reduce((sum,e)=>sum+e.amount,0)===25);
+    check("saldo não ultrapassa 10 na fonte quiz",(await api("GET","/api/coins",{cookie:quizCookie})).data.entries.filter(e=>e.reason==="quiz").reduce((sum,e)=>sum+e.amount,0)===10);
 
     const officialHeroJs = await fetch(BASE + "/js/hero-official.js").then((x) => x.text());
     check("skin placeholder explícito recebe classe contida", officialHeroJs.includes("startsAsPlaceholder") && officialHeroJs.includes("is-placeholder"));
@@ -1438,7 +1438,7 @@ async function main() {
       for (const p of game.roster) {
         const ledger = (await api("GET","/api/coins",{cookie:players.get(p.id)})).data.entries;
         const total = ledger.filter(e=>e.source_id===id).reduce((s,e)=>s+e.amount,0);
-        check("mérito individual "+p.nick,total===(p.id===left.id?0:p.id===mvp?70:p.team==="A"?50:10));
+        check("mérito individual "+p.nick,total===(p.id===left.id?0:p.id===mvp?35:p.team==="A"?25:0));
       }
     }
     console.log(`\n[test] ${passed} passaram, ${failed} falharam.`);
