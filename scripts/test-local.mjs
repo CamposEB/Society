@@ -902,13 +902,13 @@ async function main() {
     check("seed: loja SEM catálogo fictício de exemplo", !(r.data?.items || []).some((i) => ["frame-dourada", "frame-rubi", "frame-sombria", "banner-campeao", "titulo-lenda"].includes(i.slug)), JSON.stringify((r.data?.items || []).map((i) => i.slug)).slice(0, 200));
     const itensReais = (r.data?.items || []).filter((i) => i.item_type === "game");
     check("seed: itens reais do jogo com preços significativos", ["membro-estrela", "passe-semanal", "passe-mensal", "skin-epica", "diamantes-86"].every((s) => itensReais.some((i) => i.slug === s && i.price_coins >= 300)), JSON.stringify(itensReais.map((i) => [i.slug, i.price_coins])).slice(0, 240));
-    check("seed: imagens de itens da loja apontam para o R2 próprio", ["membro-estrela", "passe-semanal", "passe-mensal", "skin-epica", "diamantes-86"].every((slug) => {
+    check("seed: imagens de itens da loja apontam para /img/assets/shop", ["membro-estrela", "passe-semanal", "passe-mensal", "skin-epica", "diamantes-86"].every((slug) => {
       const item = itensReais.find((i) => i.slug === slug);
-      return item?.image_url?.startsWith("/api/media/shop%2F");
+      return item?.image_url?.startsWith("/img/assets/shop/");
     }), JSON.stringify(itensReais.map((i) => [i.slug, i.image_url])));
     const { serializeShopItem } = await import("../functions/_lib/profile.js");
     const legacyShopImage = serializeShopItem({ id: "legacy", slug: "diamantes-86", item_type: "game", image_url: "/img/assets/shop/diamonds.webp", stock: null, active: 1 });
-    check("serializador encaminha URL antiga da loja para o R2", legacyShopImage.image_url === "/api/media/shop%2Fdiamonds.webp", legacyShopImage.image_url);
+    check("serializador preserva URL da loja servida por /img/assets", legacyShopImage.image_url === "/img/assets/shop/diamonds.webp", legacyShopImage.image_url);
     check("seed: passe semanal tem estoque limitado e membro ilimitado", itensReais.find((i) => i.slug === "passe-semanal")?.stock === 20 && itensReais.find((i) => i.slug === "membro-estrela")?.stock === null);
     r = await api("GET", "/api/meta?lane=EXP");
     check("seed: meta inicial de conteudo/meta.json (Barats EXP) com votos zerados", (r.data?.entries || []).some((e) => e.hero === "Barats" && e.author === null && e.useful_count === 0 && e.disagree_count === 0), JSON.stringify(r.data?.entries || []).slice(0, 200));

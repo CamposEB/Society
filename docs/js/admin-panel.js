@@ -546,7 +546,7 @@
   const canManageShop = () => canSetRole();
   function shopItemVisual(item) {
     const box = el("span", null, "adm-shop-item-visual");
-    const imageUrl = item.image_url || (GAME_SHOP_IMAGES[item.slug] ? "/api/media/shop%2F" + GAME_SHOP_IMAGES[item.slug] + ".webp" : "");
+    const imageUrl = item.image_url || (GAME_SHOP_IMAGES[item.slug] ? "/img/assets/shop/" + GAME_SHOP_IMAGES[item.slug] + ".webp" : "");
     if (imageUrl) {
       const img = document.createElement("img");
       img.src = imageUrl; img.alt = item.name || ""; img.title = item.name || ""; img.loading = "lazy";
