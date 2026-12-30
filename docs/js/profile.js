@@ -1259,16 +1259,21 @@
     btn.textContent = live ? "⏹ Encerrar live" : "🔴 Entrei ao vivo";
     btn.disabled = false;
   }
-  function handleGoLive() {
+  async function handleGoLive() {
     const d = selfProfile;
     const ch = d ? parseStreamUrl(d.stream_url) : null;
     if (!ch || !isStreamerProfile(d)) return;
     const next = !d.stream_live;
-    const ok = context?.send?.({ t:"stream_live_set", live:next, url: next ? liveUrlFor(ch) : "" });
-    if (!ok) { context?.toast?.("A conexão caiu. Reconecte-se e tente de novo."); return; }
     const btn = safe("profileGoLiveBtn"); if (btn) btn.disabled = true;
-    setTimeout(renderGoLive, 3000);
-    context?.toast?.(next ? "Live anunciada na comunidade! 🔴" : "Live encerrada.");
+    try {
+      const res = await window.SocietyApi.api("/api/me/stream-live", { method: "POST", body: { live: next } });
+      d.stream_live = Boolean(res.live);
+      d.stream_live_url = res.live_url || null;
+      context?.toast?.(next ? "Live anunciada na comunidade! 🔴" : "Live encerrada.");
+    } catch (err) {
+      context?.toast?.(err.message || "Não foi possível atualizar a live.");
+    }
+    renderGoLive();
   }
   function refreshStreamHint() {
     const input = safe("pStreamUrl"), hint = safe("pStreamHint");

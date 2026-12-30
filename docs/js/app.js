@@ -48,7 +48,7 @@ async function loadStreamers(){
     if (empty) empty.hidden = items.length > 0;
     items.forEach((s) => {
       const card = document.createElement('article');
-      card.className = 'streamer-card panel';
+      card.className = 'streamer-card panel' + (s.live ? ' is-live' : '');
       const top = document.createElement('div'); top.className = 'streamer-card-top';
       const avWrap = document.createElement('span'); avWrap.className = 'streamer-avatar-wrap';
       const av = document.createElement('img'); av.className = 'streamer-avatar';
@@ -62,13 +62,15 @@ async function loadStreamers(){
       const meta = document.createElement('div'); meta.className = 'streamer-meta';
       const name = document.createElement('div'); name.className = 'streamer-name';
       name.textContent = s.display_name || s.nick || 'Streamer';
-      const badge = document.createElement('span'); badge.className = 'streamer-badge'; badge.textContent = 'PARCEIRO';
+      const badge = document.createElement('span'); badge.className = 'streamer-badge' + (s.live ? ' is-live' : ''); badge.textContent = s.live ? 'AO VIVO' : 'PARCEIRO';
       name.append(' ', badge);
       const sub = document.createElement('div'); sub.className = 'streamer-sub';
       const bits = [];
       if (s.nick) bits.push('@' + s.nick);
       if (s.lane) bits.push(s.lane);
       if (s.main_hero) bits.push('Main: ' + s.main_hero);
+      if (s.live && s.live_title) bits.push(s.live_title);
+      if (s.live && s.live_viewers != null) bits.push(Number(s.live_viewers).toLocaleString('pt-BR') + ' assistindo');
       sub.textContent = bits.join(' · ');
       meta.append(name, sub);
       top.append(avWrap, meta);
@@ -80,12 +82,20 @@ async function loadStreamers(){
       sched.textContent = s.schedule || 'Horário não informado';
       info.append(plat, sched);
 
+      if (s.live_thumbnail) {
+        const th = document.createElement('img');
+        th.className = 'streamer-thumb';
+        th.src = s.live_thumbnail;
+        th.alt = '';
+        th.loading = 'lazy';
+        card.appendChild(th);
+      }
       const btn = document.createElement('a');
-      btn.className = 'primary-btn streamer-watch';
-      btn.href = s.channel_url;
+      btn.className = 'primary-btn streamer-watch' + (s.live ? ' is-live' : '');
+      btn.href = s.live ? (s.live_url || s.channel_url) : s.channel_url;
       btn.target = '_blank';
       btn.rel = 'noopener noreferrer nofollow';
-      btn.textContent = 'Assistir';
+      btn.textContent = s.live ? 'Assistir live' : 'Assistir';
 
       card.append(top, info, btn);
       list.append(card);
@@ -172,6 +182,11 @@ function setupStreamersUI(){
   if (form && !form._bound) { form._bound = true; form.addEventListener('submit', submitStreamerApplication); }
   const reload = document.getElementById("streamersReload");
   if (reload && !reload._bound) { reload._bound = true; reload.addEventListener('click', () => { loadStreamers(); loadMyStreamerApplications(); }); }
+  if (!setupStreamersUI._poll) {
+    setupStreamersUI._poll = setInterval(() => {
+      if (document.getElementById('tab-streamers')?.classList.contains('on')) loadStreamers();
+    }, 30000);
+  }
 }
 
 function initializeApp() {
