@@ -1,7 +1,6 @@
 // POST /api/mod/action — aprovar/rejeitar/ocultar builds e meta, silenciar/
 // banir/desbanir usuários, resolver denúncias, mudar papel (só admin/dev) e
 // conceder/estornar moedas (dev/mod/adm, com motivo — registrado no ledger).
-// Aprovar build/meta NÃO paga moedas; moedas só vêm de torneio e daqui.
 // Body: { action, target_type, target_id, note?, hours?|minutes?, role? }
 // Toda ação é registrada em moderation_actions.
 import { json, errorResponse, parseJsonBody, assertSameOrigin, ApiError } from "../../_lib/respond.js";
@@ -9,7 +8,7 @@ import { text, optionalText } from "../../_lib/validate.js";
 import { requireUser, isModOrAbove } from "../../_lib/session.js";
 import { requireDb, getUserById, getUserByNick, nowSec, uuid } from "../../_lib/db.js";
 import { requireBuild } from "../../_lib/builds.js";
-import { creditCoins, debitCoins, clawbackCoins } from "../../_lib/coins.js";
+import { reward, creditCoins, debitCoins, clawbackCoins } from "../../_lib/coins.js";
 import { getMetaEntry, validateMetaEdit } from "../../_lib/meta.js";
 
 const ROLE_RANK = { user: 0, mod: 1, admin: 2, dev: 3 };
@@ -24,7 +23,7 @@ function assertCanTargetUser(actor, target) {
   if (actor.id === target.id) {
     throw new ApiError("Você não pode aplicar esta ação em si mesmo.");
   }
-  if (actor.role === "dev") return;
+
   const actorRank = ROLE_RANK[actor.role] ?? 0;
   const targetRank = ROLE_RANK[target.role] ?? 0;
   if (actorRank <= targetRank) {
@@ -84,6 +83,10 @@ export async function onRequestPost(context) {
       const status = BUILD_ACTIONS[action];
       statements.push(db.prepare("UPDATE builds SET status = ?, updated_at = ? WHERE id = ?")
         .bind(status, now, build.id));
+      if (status === "approved" && build.status !== "approved") {
+        statements.push(...reward(db, build.author_id, "build_approved", build.id, now,
+          "NOT EXISTS(SELECT 1 FROM moderation_actions WHERE target_type='build' AND target_id=? AND action='approve')", [build.id]));
+      }
       resolveReportsFor("build", build.id, "resolved");
       logAction("build", build.id);
       result = { ...result, target_type: "build", target_id: build.id, status };
@@ -131,7 +134,7 @@ export async function onRequestPost(context) {
       const target = (await getUserById(db, targetId)) || (await getUserByNick(db, targetId));
       if (!target) throw new ApiError("Usuário não encontrado.", 404);
       assertCanTargetUser(actor, target);
-      const idempotencyKey = body.idempotency_key ? String(body.idempotency_key) : null;
+      const idempotencyKey = body.idempotency_key ? `manual:${actor.id}:${body.idempotency_key}` : null;
 
       let coinResult;
       if (action === "adjust_coins") {
@@ -144,6 +147,7 @@ export async function onRequestPost(context) {
             reason: "admin_adjust", actorId: actor.id, note,
             applyDailyCap: false, idempotencyKey,
           });
+          if (coinResult.reason === "new_account") throw new ApiError("A conta precisa ter sete dias para receber moedas.");
           if (!coinResult.applied && coinResult.reason === "banned") {
             throw new ApiError("Conta suspensa não pode receber moedas.");
           }

@@ -3,6 +3,7 @@ import { json, errorResponse, parseJsonBody, assertSameOrigin, ApiError } from "
 import { requireUser, requireNickDefined, requireNotMuted } from "../../../_lib/session.js";
 import { rateLimitHit } from "../../../_lib/ratelimit.js";
 import { requireDb, nowSec } from "../../../_lib/db.js";
+import { charge } from "../../../_lib/coins.js";
 import { getTournament, entriesWithUsers } from "../../../_lib/tournaments.js";
 
 export async function onRequestPost(context) {
@@ -54,15 +55,22 @@ export async function onRequestPost(context) {
       throw new ApiError("Este torneio já está cheio.", 400);
     }
 
-    if (existing) {
-      await db.prepare(
-        "UPDATE tournament_entries SET status = 'registered', created_at = ? WHERE tournament_id = ? AND user_id = ?",
-      ).bind(nowSec(), tournament.id, user.id).run();
-    } else {
-      await db.prepare(
-        "INSERT INTO tournament_entries (tournament_id, user_id, seed, status, created_at) VALUES (?, ?, NULL, 'registered', ?)",
-      ).bind(tournament.id, user.id, nowSec()).run();
-    }
+    // Uma inscrição paga dá direito a voltar até o encerramento das inscrições.
+    const key = `entry:${tournament.id}:${user.id}`;
+    const now = nowSec();
+    const available = `EXISTS(SELECT 1 FROM tournaments t WHERE id=? AND status='open'
+      AND (registration_deadline IS NULL OR registration_deadline>=?)
+      AND (SELECT COUNT(*) FROM tournament_entries WHERE tournament_id=t.id AND status='registered')<max_entries)`;
+    const fee = charge(db,user.id,100,"entry",tournament.id,key,tournament.title,now,available,[tournament.id,now]);
+    const [, , registration] = await db.batch([...fee.statements,
+      db.prepare(`INSERT INTO tournament_entries(tournament_id,user_id,status,created_at)
+        SELECT ?,?,'registered',? WHERE ${available}
+          AND EXISTS(SELECT 1 FROM coin_ledger WHERE idempotency_key=? AND user_id=? AND reason='entry')
+        ON CONFLICT(tournament_id,user_id) DO UPDATE SET status='registered',created_at=excluded.created_at
+        WHERE tournament_entries.status='withdrawn'`)
+        .bind(tournament.id,user.id,now,tournament.id,now,key,user.id)
+    ]);
+    if (!registration.meta.changes) throw new ApiError("Verifique a vaga e o saldo de 100 moedas.",409);
     return json({ joined: true, entries: await entriesWithUsers(db, tournament.id) }, 201);
   } catch (e) {
     return errorResponse(e);

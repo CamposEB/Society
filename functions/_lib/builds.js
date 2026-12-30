@@ -27,6 +27,7 @@ export function serializeBuild(row, { vote = 0, voteSupport = true } = {}) {
     patch: row.patch ?? null,
     notes: row.notes ?? null,
     status: row.status,
+    featured_until: row.featured_until || null,
     likes_count: Number(row.likes_count || 0),
     dislikes_count: Number(row.dislikes_count || 0),
     my_vote: Number(vote || 0),
@@ -57,7 +58,9 @@ export function serializeBuild(row, { vote = 0, voteSupport = true } = {}) {
 }
 
 export const BUILD_SELECT = `
-  SELECT b.*, u.nick AS author_nick, u.display_name AS author_display_name,
+  SELECT b.*, (SELECT MAX(cl.created_at)+604800 FROM coin_ledger cl
+      WHERE cl.user_id=b.author_id AND cl.reason='boost' AND cl.source_id=b.id
+        AND cl.created_at>unixepoch()-604800) AS featured_until, u.nick AS author_nick, u.display_name AS author_display_name,
          u.avatar_url AS author_avatar_url, u.avatar_r2_key AS author_avatar_r2_key,
         u.avatar_focal_x AS author_avatar_focal_x, u.avatar_focal_y AS author_avatar_focal_y,
          u.avatar_zoom AS author_avatar_zoom, u.role AS author_role,

@@ -46,6 +46,11 @@ export async function onRequestPost(context) {
     }
 
     const profileFields = validateProfileFields(body);
+    if (profileFields.profile_title && profileFields.profile_title !== user.profile_title) {
+      const unlocked = await db.prepare("SELECT 1 FROM coin_ledger WHERE user_id=? AND reason='title' AND amount=-500")
+        .bind(user.id).first();
+      if (!unlocked) throw new ApiError("Desbloqueie o título personalizado no extrato do perfil por 500 moedas.",403);
+    }
     for (const [key, value] of Object.entries(profileFields)) {
       sets.push(`${key} = ?`);
       values.push(value);

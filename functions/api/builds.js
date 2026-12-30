@@ -1,6 +1,7 @@
 // GET  /api/builds?hero=&lane=&sort=likes|recent&page= — só aprovadas
 // POST /api/builds — cria build (pending para autor novo; ver _lib/builds.js)
 import { json, fail, errorResponse, parseJsonBody, assertSameOrigin, ApiError } from "../_lib/respond.js";
+import { reward } from "../_lib/coins.js";
 import { text, validateLane, validateBuildFields, pageParam } from "../_lib/validate.js";
 import { canonicalHeroName } from "../_lib/catalog.js";
 import { getSessionUser, requireUser, requireNickDefined, requireNotMuted } from "../_lib/session.js";
@@ -45,7 +46,7 @@ export async function onRequestGet(context) {
     }
     const order = sort === "recent"
       ? "b.created_at DESC, b.likes_count DESC"
-      : "b.likes_count DESC, b.created_at DESC";
+      : "featured_until DESC, b.likes_count DESC, b.created_at DESC";
     const offset = (page - 1) * PAGE_SIZE;
 
     const { results } = await db.prepare(
@@ -79,19 +80,18 @@ export async function onRequestPost(context) {
     const id = uuid();
     const status = (await shouldAutoApprove(db, user)) ? "approved" : "pending";
 
-    await db.prepare(
+    await db.batch([db.prepare(
       `INSERT INTO builds (id, author_id, hero, lane, items_json, emblem, spell, patch, notes,
                            status, likes_count, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
     ).bind(
       id, user.id, fields.hero, fields.lane, JSON.stringify(fields.items),
       fields.emblem, fields.spell, fields.patch, fields.notes, status, now, now,
-    ).run();
+    ), ...(status === "approved" ? reward(db, user.id, "build_approved", id, now) : [])]);
 
     const row = await db.prepare(
       `${BUILD_SELECT} WHERE b.id = ?`,
     ).bind(id).first();
-    // Publicar build NÃO credita moedas (só torneio e moderação creditam).
     return json({ build: serializeBuild(row) }, 201);
   } catch (e) {
     return errorResponse(e);
