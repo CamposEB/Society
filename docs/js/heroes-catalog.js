@@ -63,7 +63,10 @@
         if (age && d.hero_stats_updated) {
           var date = new Date(d.hero_stats_updated + 'T00:00:00Z');
           var label = isNaN(date.getTime()) ? d.hero_stats_updated : String(date.getUTCDate()).padStart(2, '0') + '/' + String(date.getUTCMonth() + 1).padStart(2, '0') + '/' + date.getUTCFullYear();
-          age.textContent = 'Dados oficiais de stats e habilidades: ' + label + '. Dori: patch 2.2.38.';
+          var sheet = d.hero_data_snapshot || d.updated || 'data não informada';
+          var sheetDate = new Date(sheet + 'T00:00:00Z');
+          var sheetLabel = isNaN(sheetDate.getTime()) ? sheet : String(sheetDate.getUTCDate()).padStart(2, '0') + '/' + String(sheetDate.getUTCMonth() + 1).padStart(2, '0') + '/' + sheetDate.getUTCFullYear();
+          age.textContent = 'Win/pick/ban do servidor oficial: ' + label + ' · fichas e habilidades: ' + sheetLabel + ' · patch vigente: ' + (d.current_patch || '—') + '.';
         }
         return _all;
       });

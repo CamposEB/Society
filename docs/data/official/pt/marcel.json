@@ -53,5 +53,29 @@
       "Sua mãe escolheu a liberdade, mesmo que isso significasse deixá-lo. Ele entendeu as limitações dela e aprendeu a aceitar sua meia-irmã, Melissa. Eles tinham suas próprias vidas, e como poderia o fotógrafo que melhor entendia de arte meditar sobre a incompletude da vida?",
       "Agora, ele está com Clemar, olhando pelo visor, pronto para avançar em direção ao futuro."
     ]
+  },
+  "patch_adjustments": {
+    "patch": "2.2.38a",
+    "updated": "2026-12-24",
+    "source_url": "https://mlbbhub.com/patch-notes/original/2.2.38a",
+    "base_patch_source_url": "https://www.mobilelegends.com/news/articleldetail?newsid=3774759",
+    "changes": [
+      {
+        "ability": "Passive",
+        "text": "Duração de Momento Congelado: 0,4s → 0,2s."
+      }
+    ]
+  },
+  "patch_adjustments": {
+    "patch": "2.2.38a",
+    "updated": "2026-12-24",
+    "source_url": "https://mlbbhub.com/patch-notes/original/2.2.38a",
+    "base_patch_source_url": "https://www.mobilelegends.com/news/articleldetail?newsid=3774759",
+    "changes": [
+      {
+        "ability": "Passive",
+        "text": "Duração de Momento Congelado: 0,4s → 0,2s."
+      }
+    ]
   }
 }

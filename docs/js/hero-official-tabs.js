@@ -98,7 +98,14 @@
   }
 
   Hub.hooks.tab_skills = Hub.hooks.tab_skills || [];
-  Hub.hooks.tab_skills.push(makeHook('Skills direto do servidor oficial', HO.renderSkills));
+  Hub.hooks.tab_skills.push(makeHook('Skills e ajustes do patch atual', function (d) {
+    var wrap = U.el('div', null, 'ho-skills-current');
+    var skills = HO.renderSkills(d);
+    var adjustments = HO.renderPatchAdjustments(d);
+    if (skills) wrap.appendChild(skills);
+    if (adjustments) wrap.appendChild(adjustments);
+    return wrap.childElementCount ? wrap : null;
+  }));
 
   Hub.hooks.tab_matchups = Hub.hooks.tab_matchups || [];
   Hub.hooks.tab_matchups.push(makeHook('Matchups por rank alto', HO.renderCounters));

@@ -42,5 +42,29 @@
       "Com a cauda, ​​ela saltou sobre as ondas, cavalgando o vento e quebrando as ondas. Kalea viu seu reflexo tremeluzindo nas águas que se separavam; seu rabo, balançando com propósito, e suas mãos, segurando firmemente os pescadores. Essa era quem ela era. Ela não estava mais decidida a se tornar a Grande Serpente. Quanto ao poder que ela uma vez procurou conter, ela finalmente percebeu que já havia encontrado o seu propósito.",
       "Com as ondas turbulentas atrás dela, a costa apareceu. Uma criança abraçada a um brinquedo da Grande Serpente apontou animadamente para o mar e gritou:"
     ]
+  },
+  "patch_adjustments": {
+    "patch": "2.2.38a",
+    "updated": "2026-12-24",
+    "source_url": "https://mlbbhub.com/patch-notes/original/2.2.38a",
+    "base_patch_source_url": "https://www.mobilelegends.com/news/articleldetail?newsid=3774759",
+    "changes": [
+      {
+        "ability": "Skill 2",
+        "text": "Recarga: 16–13s → 20–16s."
+      }
+    ]
+  },
+  "patch_adjustments": {
+    "patch": "2.2.38a",
+    "updated": "2026-12-24",
+    "source_url": "https://mlbbhub.com/patch-notes/original/2.2.38a",
+    "base_patch_source_url": "https://www.mobilelegends.com/news/articleldetail?newsid=3774759",
+    "changes": [
+      {
+        "ability": "Skill 2",
+        "text": "Recarga: 16–13s → 20–16s."
+      }
+    ]
   }
 }

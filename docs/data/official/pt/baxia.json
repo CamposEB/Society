@@ -46,5 +46,29 @@
       "Naquele momento, o rugido de um dragão soou no Altar do Dragão, como se ecoasse as palavras de Zilong.",
       "Baxia passou por Zilong com um aceno e um leve sorriso enquanto descia a montanha."
     ]
+  },
+  "patch_adjustments": {
+    "patch": "2.2.38a",
+    "updated": "2026-12-24",
+    "source_url": "https://mlbbhub.com/patch-notes/original/2.2.38a",
+    "base_patch_source_url": "https://www.mobilelegends.com/news/articleldetail?newsid=3774759",
+    "changes": [
+      {
+        "ability": "Skill 2",
+        "text": "Dano base: 120–220 → 140–240."
+      }
+    ]
+  },
+  "patch_adjustments": {
+    "patch": "2.2.38a",
+    "updated": "2026-12-24",
+    "source_url": "https://mlbbhub.com/patch-notes/original/2.2.38a",
+    "base_patch_source_url": "https://www.mobilelegends.com/news/articleldetail?newsid=3774759",
+    "changes": [
+      {
+        "ability": "Skill 2",
+        "text": "Dano base: 120–220 → 140–240."
+      }
+    ]
   }
 }
