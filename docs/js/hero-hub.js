@@ -589,10 +589,6 @@
     retry.classList.add('hh-build-retry');
     panel.appendChild(retry);
     var bs = sortBuilds(cur.builds);
-    if (!bs.length) {
-      list.appendChild(emptyBlock(cur.state === 'loading' ? 'Carregando builds...' : 'Nenhuma build publicada para ' + cur.name + '.',
-        cur.state === 'loading' ? null : 'Publicar build', function () { S().startBuild(cur.name); }));
-    }
     bs.forEach(function (b) { list.appendChild(buildItemCard(b)); });
     HOOKS.builds.forEach(function (fn) {
       var n = null;
@@ -605,8 +601,6 @@
   function renderMetaTab(panel) {
     var ml = el('div', null, 'hh-list');
     var ms = heroMeta().sort(function (a, b) { return tierRank(a.tier) - tierRank(b.tier) || score(b) - score(a); });
-    if (!ms.length) ml.appendChild(emptyBlock('Nenhuma indicação de meta para ' + cur.name + '.', 'Indicar no meta',
-      function () { S().startMeta(cur.name); }));
     ms.forEach(function (e) { ml.appendChild(metaItemCard(e)); });
     panel.appendChild(ml);
   }

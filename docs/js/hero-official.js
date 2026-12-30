@@ -616,7 +616,7 @@
   // ─── render tudo junto (aba "Oficial") ───
   function renderSections(d) {
     var frag = document.createDocumentFragment();
-    var s1 = renderStats(d);    if (s1) frag.appendChild(section('Stats', s1));
+    var s1 = renderStats(d);    if (s1 && s1.childElementCount) frag.appendChild(section('Stats', s1));
     var s2 = renderSkills(d);   if (s2) frag.appendChild(section('Skills', s2));
     var adjustments = renderPatchAdjustments(d);
     if (adjustments) frag.appendChild(section('Ajustes do patch atual', adjustments));
@@ -626,10 +626,14 @@
       var officialDate = new Date(d.updated + 'T00:00:00Z');
       var officialDateLabel = isNaN(officialDate.getTime()) ? d.updated : String(officialDate.getUTCDate()).padStart(2, '0') + '/' + String(officialDate.getUTCMonth() + 1).padStart(2, '0') + '/' + officialDate.getUTCFullYear();
       var freshness = d._dataFreshness || {};
-      var statsDate = freshness.hero_stats_updated || 'data não informada';
-      var statsDateObj = new Date(statsDate + 'T00:00:00Z');
-      var statsLabel = isNaN(statsDateObj.getTime()) ? statsDate : String(statsDateObj.getUTCDate()).padStart(2, '0') + '/' + String(statsDateObj.getUTCMonth() + 1).padStart(2, '0') + '/' + statsDateObj.getUTCFullYear();
-      var age = el('p', 'Ficha e habilidades: ' + officialDateLabel + ' · win/pick/ban: ' + statsLabel + ' · patch vigente: ' + (freshness.current_patch || '—'), 'ho-data-age');
+      var parts = ['Ficha e habilidades: ' + officialDateLabel];
+      if (freshness.hero_stats_updated) {
+        var statsDateObj = new Date(freshness.hero_stats_updated + 'T00:00:00Z');
+        var statsLabel = isNaN(statsDateObj.getTime()) ? freshness.hero_stats_updated : String(statsDateObj.getUTCDate()).padStart(2, '0') + '/' + String(statsDateObj.getUTCMonth() + 1).padStart(2, '0') + '/' + statsDateObj.getUTCFullYear();
+        parts.push('win/pick/ban: ' + statsLabel);
+      }
+      if (freshness.current_patch) parts.push('patch vigente: ' + freshness.current_patch);
+      var age = el('p', parts.join(' · '), 'ho-data-age');
       frag.appendChild(age);
     }
     var s5 = renderSkins(d);    if (s5) frag.appendChild(section('Skins (' + d.skins.length + ')', s5));
