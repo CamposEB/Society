@@ -749,7 +749,7 @@ function applyInit(m, fromCache) {
   if (!fromCache) HOME_COMMUNITY_REQUESTED = false;
   try {
     const aba = new URLSearchParams(location.search).get("aba");
-    tab(["home","meta","builds","heroes","guide","quiz","tools","customs","ranking","tournaments","shop","profile","settings","admin"].includes(aba) ? aba : "home");
+    tab(["home","meta","builds","heroes","guide","quiz","tools","ranking","tournaments","shop","profile","settings","admin"].includes(aba) ? aba : "home");
   } catch (e) {}
   try { window.SocietyQuiz && window.SocietyQuiz.setState(QZ, { cached: fromCache }); } catch (e) { console.error("[quiz]", e); }
   try { fillProfile(); } catch (e) {}
