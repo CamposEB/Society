@@ -75,12 +75,18 @@
     var copaPhase = (window.SocietyCopa && window.SocietyCopa.phase) ? window.SocietyCopa.phase()
       : (Date.now() <= Date.parse('2027-01-06T02:59:59Z') ? 'open' : 'closed');
     if (copaPhase === 'open') decisionItems.unshift(["Copa do Infinito", "copa", "Inscreva sua equipe"]);
-    var DECISION_ICONS = { copa: "#i-trophy", heroes: "#i-swords", builds: "#i-build", ranking: "#i-flame", tierlist: "#i-chart" };
+    var DECISION_ICONS = {
+      copa: '<use href="#i-trophy"/>',
+      heroes: '<path d="M3 3l4 1 11 12-2 2L4 7zM14 19l5-5m-2 3 4 4M14 8l3-4 4-1-1 4-4 4M9 14l-4 4m0-4 5 5m-3-2-4 4"/>',
+      builds: '<path d="M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5"/><path fill="currentColor" stroke="none" d="m12 5 4 2-4 2-4-2z"/>',
+      ranking: '<use href="#i-flame"/>',
+      tierlist: '<use href="#i-chart"/>'
+    };
     decisionItems.forEach(function (item) {
       var b = document.createElement("button");
       b.type = "button";
       b.className = "hub-decision-card" + (item[1] === "copa" ? " is-copa" : "");
-      b.innerHTML = '<span class="hub-decision-icon" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="' + (DECISION_ICONS[item[1]] || "#i-chart") + '"/></svg></span>'
+      b.innerHTML = '<span class="hub-decision-icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true" focusable="false">' + DECISION_ICONS[item[1]] + '</svg></span>'
         + '<span class="hub-decision-copy"><b></b><small></small></span>'
         + '<span class="hub-decision-arrow" aria-hidden="true">›</span>'
         + (item[1] === "copa" ? '<span class="hub-decision-badge">Últimas vagas</span>' : "");

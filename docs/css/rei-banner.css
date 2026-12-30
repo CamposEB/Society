@@ -12,7 +12,12 @@
 .rei-banner:is(:hover,:focus-visible) .rei-banner-cta{filter:brightness(1.12)}
 .rei-banner.is-compact{padding:18px 24px;gap:10px}
 .is-compact .rei-banner-copy b{font-size:23px}
-.site-footer .footer-partner{color:#aaa297;font-size:.85rem;margin:0}
+.site-footer .footer-partner{color:#aaa297;font-size:.85rem;margin:0;text-align:center;padding:16px 0 24px}
+body.is-guest .site-footer{padding-bottom:90px}
+@media(max-width:899px){
+ .site-footer{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+ body.is-guest .site-footer{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+}
 .site-footer .footer-partner a:any-link{color:#dfbd73;font-weight:600;text-decoration:none}
 .site-footer .footer-partner a:any-link:hover{color:#ffe4a0;text-decoration:underline}
 @container(max-width:640px){
