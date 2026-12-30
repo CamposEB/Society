@@ -1768,6 +1768,44 @@
     applyCropPreview("profilePreviewBanner", draftBannerFocalX, draftBannerFocalY, draftBannerZoom);
   }
 
+  // Título e cosméticos comprados na Loja: libera o título e equipa aqui, na edição.
+  async function syncCosmeticsFromRewards() {
+    const titleInput = safe("profileTitleInput");
+    try {
+      const data = await window.SocietyApi?.api?.("/api/rewards");
+      if (!data) return;
+      const byKey = Object.fromEntries((data.items || []).map(i => [i.key, i]));
+      const title = byKey.title;
+      if (titleInput && title && title.quantity > 0) {
+        titleInput.readOnly = false;
+        titleInput.placeholder = "Seu título";
+      }
+      const wire = (btnId, key) => {
+        const btn = safe(btnId);
+        if (!btn) return;
+        const item = byKey[key];
+        const owned = Boolean(item && item.quantity > 0);
+        btn.disabled = !owned;
+        btn.textContent = !owned ? "Comprar na Loja" : item.equipped ? "Remover" : "Equipar";
+        if (!owned) return;
+        btn.onclick = async () => {
+          btn.disabled = true;
+          try {
+            await window.SocietyApi.api("/api/rewards", { method: "POST", body: { key, equip: !item.equipped } });
+            item.equipped = !item.equipped;
+            btn.textContent = item.equipped ? "Remover" : "Equipar";
+            window.ProfileUI?.updateCosmetic?.(key === "frame" ? "eclipse" : "aurora", item.equipped);
+            const me = window.SocietyApi.me?.();
+            if (me) me["equipped_" + key] = item.equipped ? "society-" + key : null;
+          } catch (err) { showImageError(err.message); }
+          btn.disabled = false;
+        };
+      };
+      wire("profileEquipFrame", "frame");
+      wire("profileEquipBanner", "banner");
+    } catch { /* sem recompensas: título segue bloqueado */ }
+  }
+
   function openEditor() {
     if (currentMode !== "self") return;
     const form = safe("profileForm"); if (!form) return;
@@ -1786,6 +1824,7 @@
     setVal("pGid", profile.gid || "");
     setVal("pBio", profile.bio || "");
     setVal("profileTitleInput", profile.title || "");
+    syncCosmeticsFromRewards();
     setVal("profileAccentInput", profile.accent || defaultAccent());
 
     const savedFrame = isFrameAllowed(profile.frame) ? (profile.frame || "default") : "default";

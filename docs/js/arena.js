@@ -5,7 +5,9 @@ window.SocietyArena = (() => {
   const date = n => new Date(n*1000).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
   const names = {custom_win:"Vitória 5v5",custom_loss:"Partida completa",custom_mvp:"MVP",
     build_approved:"Build aprovada",quiz:"Quiz perfeito",entry:"Inscrição de torneio",
-    tournament:"Prêmio de torneio",shop_buy:"Compra na loja",admin_adjust:"Ajuste da equipe",clawback:"Estorno"};
+    tournament:"Prêmio de torneio",shop_buy:"Compra na loja",admin_adjust:"Ajuste da equipe",clawback:"Estorno",
+    frame:"Moldura Eclipse",banner:"Banner Aurora",title:"Título personalizado",
+    boost:"Build em destaque por 7 dias",ticket:"Ticket de sorteio"};
   let page=1, sort="rating", version=0;
 
   function node(tag,content,cls) {
@@ -99,7 +101,7 @@ window.SocietyArena = (() => {
       box.append(node("p","Lista cheia (10/10)."));
     } else {
       const me=window.SocietyApi.me();
-      if (me?.rank && me?.lane && me?.alt_lane) {
+      if (me?.rank && ["EXP","Jungle","Mid","Gold","Roam","Gold lane","EXP lane"].includes(me.lane) && ["EXP","Jungle","Mid","Gold","Roam"].includes(me.alt_lane)) {
         box.append(group("arena-actions",
           node("small",me.rank+" · "+me.lane+" / "+me.alt_lane),
           button("Entrar na lista",()=>play("join"),"arena-gold")));
@@ -258,69 +260,20 @@ window.SocietyArena = (() => {
     if (!ownProfile()) { root.hidden=true; root.replaceChildren(); return; }
     root.hidden=false;
     try {
-      const [ledger,rewards,mine]=await Promise.all([
-        api("/api/coins?page="+n),api("/api/rewards"),api("/api/me/builds")
-      ]);
+      const ledger=await api("/api/coins?page="+n);
       if (current!==walletVersion || !ownProfile()) return;
       window.Society.balance(ledger.balance);
-      const list=panel("Extrato de moedas",node("strong",ledger.balance+" moedas disponíveis","positive"));
+      const list=panel("Moedas",node("strong",ledger.balance+" moedas disponíveis","positive"));
       if (!ledger.entries.length) list.append(node("p","Nenhuma movimentação nesta página."));
       for (const e of ledger.entries) {
-        const item=rewards.items.find(i=>i.key===e.reason);
-        const info=[date(e.created_at),e.actor_nick && "@"+e.actor_nick,e.note!==item?.label && e.note,
+        const info=[date(e.created_at),e.actor_nick && "@"+e.actor_nick,e.note!==names[e.reason] && e.note,
           e.reason==="ticket" && e.source_id,["boost","build_approved","custom_win","custom_loss","custom_mvp"].includes(e.reason) && "#"+e.source_id?.slice(0,8)];
-        list.append(group("arena-row",group("",node("b",names[e.reason]||item?.label||e.reason),
+        list.append(group("arena-row",group("",node("b",names[e.reason]||e.reason),
           node("small",info.filter(Boolean).join(" · "))),node("strong",(e.amount>0?"+":"")+e.amount,e.amount>0?"positive":"")));
       }
       if (n>1) list.append(button("Anterior",()=>wallet(n-1)));
       if (ledger.entries.length===ledger.page_size) list.append(button("Próxima",()=>wallet(n+1)));
-      const shop=panel("Usar moedas",node("p","Após 7 dias de conta, ganhe por resultados validados, quiz perfeito e builds aprovadas. Tetos semanais por fonte, de segunda a domingo, no horário de Brasília."),
-        node("p","Vitórias 100 · derrotas 0 · MVPs 40 · builds 45 · quiz 10 · prêmios de torneio 1.000 · concessões da equipe 1.000."));
-      for (const item of rewards.items) {
-        const {key,price,quantity,equipped}=item;
-        const owned=quantity>0 && ["frame","banner","title"].includes(key);
-        const row=group("arena-row",node("b",item.label+(key==="ticket"?" · "+quantity:"")));
-        if (key==="title") {
-          const input=$("profileTitleInput");
-          input.readOnly=!owned;
-          input.placeholder=owned?"Seu título":"Desbloqueie no perfil por 500 moedas";
-        }
-        if (key==="title" && owned) {
-          row.append(node("small","Liberado em Editar perfil"));
-          shop.append(row);
-          continue;
-        }
-        const build=key==="boost" && field("build","Minha build",mine.builds.filter(b=>b.status==="approved"&&!b.featured_until)
-          .map(b=>[b.id,b.hero+" · "+date(b.created_at)]));
-        if (build && build.querySelector("select").options.length===1) {
-          row.append(node("small",price+" moedas · Requer uma build aprovada sem destaque ativo."));
-          shop.append(row);
-          continue;
-        }
-        if (build) row.append(build);
-        const label=owned?(equipped?"Remover":"Equipar"):price+" moedas";
-        const buy=button(label,async()=>{
-          const body={key,requestId:crypto.randomUUID()};
-          if (owned) body.equip=!equipped;
-          if (build) {
-            body.build=build.querySelector("select").value;
-            if (!body.build) return window.Society.toast("Selecione uma build aprovada sem destaque ativo.");
-          }
-          if (!owned && !confirm(item.label+" por "+price+" moedas?")) return;
-          await api("/api/rewards",{method:"POST",body});
-          if (key==="frame" || key==="banner") {
-            const flag=key==="frame"?"eclipse":"aurora";
-            window.ProfileUI.updateCosmetic(flag,!equipped);
-            window.SocietyApi.me()["equipped_"+key]=equipped?null:"society-"+key;
-          }
-          if (key==="boost") window.Society.send({t:"community_build_list",sort:"popular",period:"all"});
-          window.Society.toast(owned?"Perfil atualizado.":"Compra registrada no extrato.");
-          await wallet();
-        });
-        row.append(buy);
-        shop.append(row);
-      }
-      root.replaceChildren(list,shop);
+      root.replaceChildren(list);
     } catch(err) {
       if (current===walletVersion) root.replaceChildren(node("p",err.message),button("Atualizar extrato",()=>wallet()));
     }

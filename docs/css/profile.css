@@ -1335,6 +1335,7 @@ html[data-perf="lite"] :is(.profile-card,.profile-preview-card):is(
 /* ═══ CLIQUE NA FOTO/BANNER PARA TROCAR (sem input de arquivo visível) ═══ */
 .pf-hidden-input { display: none !important; }
 .profile-photo-hint { margin: 0; color: var(--pf-mute); font-size: .82rem; line-height: 1.45; }
+.profile-cosmetic-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .profile-photo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .profile-photo-actions .profile-subtle-button { min-height: 36px; padding: 7px 12px; font-size: .82rem; }
 #profilePreviewAvatar, #profilePreviewBanner { cursor: pointer; }
