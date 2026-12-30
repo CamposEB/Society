@@ -63,22 +63,20 @@
     var card = el('article', null, 'build-card');
     var cab = el('header');
     cab.appendChild(iconeHeroi(build.hero));
-    if (build.author?.equipped?.frame) {
-      var moldura = el('span', null, 'avatar sm ' + (build.author.equipped.frame.css_class || ''));
-      if (build.author.avatar_url) {
-        var av = el('img');
-        av.src = build.author.avatar_url;
-        av.alt = '';
-        av.referrerPolicy = 'no-referrer';
-        moldura.appendChild(av);
-        if (window.ProfileUI && window.ProfileUI.registerImageFraming) {
-          window.ProfileUI.registerImageFraming(av, moldura, build.author.avatar_focal_x, build.author.avatar_focal_y, build.author.avatar_zoom);
-        }
-      } else {
-        moldura.textContent = (build.author.nick || '?').slice(0, 2).toUpperCase();
+    if (build.author) {
+      var avatar = window.ProfileUI?.createAvatar
+        ? window.ProfileUI.createAvatar({
+            nick: build.author.nick, display_name: build.author.display_name,
+            avatar: build.author.avatar_url, avatar_focal_x: build.author.avatar_focal_x,
+            avatar_focal_y: build.author.avatar_focal_y, avatar_zoom: build.author.avatar_zoom,
+          }, 'avatar sm')
+        : el('span', (build.author.nick || '?').slice(0, 1).toUpperCase(), 'avatar sm');
+      if (build.author.equipped?.frame) {
+        if (build.author.equipped.frame.id) avatar.dataset.frame = build.author.equipped.frame.id;
+        if (build.author.equipped.frame.css_class) avatar.classList.add(build.author.equipped.frame.css_class);
+        avatar.title = build.author.equipped.frame.name || 'Moldura equipada';
       }
-      moldura.title = build.author.equipped.frame.name;
-      cab.appendChild(moldura);
+      cab.appendChild(avatar);
     }
     var textos = el('div');
     textos.appendChild(el('h3', build.hero));
@@ -92,6 +90,9 @@
       by.appendChild(document.createTextNode('jogador(a)'));
     }
     by.appendChild(document.createTextNode(' · ' + S.dataCurta(build.created_at)));
+    const authorBadge = window.ProfileUI?.createVerifiedBadge
+      ? window.ProfileUI.createVerifiedBadge({ role: build.author?.role, is_streamer: build.author?.is_streamer }) : null;
+    if (authorBadge) by.appendChild(authorBadge);
     textos.appendChild(by);
     var metas = el('div', null, 'profile-meta');
     if (build.lane) metas.appendChild(el('span', build.lane, 'chip'));

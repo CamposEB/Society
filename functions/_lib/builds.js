@@ -37,6 +37,7 @@ export function serializeBuild(row, { liked = false } = {}) {
       display_name: row.author_display_name ?? row.author_nick,
       // Cargo do banco (user|mod|admin|dev): sustenta o badge DEV/ADM/MOD nas builds.
       role: row.author_role ?? null,
+      is_streamer: Boolean(Number(row.author_is_streamer || 0)),
       name_color: row.author_name_color ?? "default",
       avatar_url: row.author_avatar_url || mediaUrlForKey(row.author_avatar_r2_key),
       avatar_focal_x: row.author_avatar_focal_x == null ? null : Number(row.author_avatar_focal_x),
@@ -56,7 +57,8 @@ export const BUILD_SELECT = `
   SELECT b.*, u.nick AS author_nick, u.display_name AS author_display_name,
          u.avatar_url AS author_avatar_url, u.avatar_r2_key AS author_avatar_r2_key,
         u.avatar_focal_x AS author_avatar_focal_x, u.avatar_focal_y AS author_avatar_focal_y,
-        u.avatar_zoom AS author_avatar_zoom, u.role AS author_role,
+         u.avatar_zoom AS author_avatar_zoom, u.role AS author_role,
+         CASE WHEN EXISTS (SELECT 1 FROM streamer_applications sa WHERE sa.user_id = u.id AND sa.status = 'approved') THEN 1 ELSE 0 END AS author_is_streamer,
          u.name_color AS author_name_color,
          u.equipped_frame AS author_frame_id, u.equipped_banner AS author_banner_id,
          u.equipped_title AS author_title_id, u.equipped_badge AS author_badge_id,

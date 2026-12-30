@@ -75,6 +75,10 @@
     }
     return el("span", profileInitials(p), cls);
   }
+  function verifiedBadge(profile) {
+    return window.ProfileUI?.createVerifiedBadge
+      ? window.ProfileUI.createVerifiedBadge(profile, "profile-verified-badge-inline") : null;
+  }
   function joinedLabel(value) {
     if (!value) return "";
     const date = new Date(value);
@@ -98,8 +102,6 @@
     const close = btn("✕", () => { const d = $("admProfileDialog"); if (d) d.close(); }, "adm-profile-close");
     close.setAttribute("aria-label", "Fechar prévia");
     banner.append(close);
-    const roleKey = window.RoleColors ? window.RoleColors.keyFor(p) : "";
-    if (roleKey && window.RoleColors) banner.append(el("span", window.RoleColors.label(p), "role-badge " + (ROLE[roleKey] || ROLE.user)[1]));
     card.append(banner);
 
     const head = el("div", null, "adm-profile-head");
@@ -108,13 +110,18 @@
     const name = el("h3", p.display_name || p.username || nick, "adm-profile-name");
     name.id = "admProfileDialogTitle";
     if (window.RoleColors) window.RoleColors.apply(name, p);
-    identity.append(name, el("p", "@" + (p.username || nick), "adm-profile-handle"));
+    const nameRow = el("div", null, "adm-profile-name-row");
+    nameRow.append(name);
+    const primaryBadge = verifiedBadge(p);
+    if (primaryBadge) nameRow.append(primaryBadge);
+    identity.append(nameRow, el("p", "@" + (p.username || nick), "adm-profile-handle"));
     const roles = el("div", null, "adm-profile-roles");
-    (Array.isArray(p.community_roles) ? p.community_roles : []).forEach((role) => {
-      const chip = el("span", role, "profile-community-role");
-      chip.dataset.role = String(role).toLowerCase();
-      roles.append(chip);
-    });
+    const primaryRole = window.ProfileUI?.roleFromProfile ? window.ProfileUI.roleFromProfile(p) : "";
+    (window.ProfileUI?.rolesFromProfile ? window.ProfileUI.rolesFromProfile(p) : [])
+      .filter((role) => role !== primaryRole).forEach((role) => {
+        const badge = verifiedBadge(role);
+        if (badge) roles.append(badge);
+      });
     if (roles.childElementCount) identity.append(roles);
     head.append(identity);
     card.append(head);
@@ -191,9 +198,11 @@
       const copyBox = el("span", null, "adm-profile-result-copy");
       const name = el("b", user.name || user.nick);
       if (window.RoleColors) window.RoleColors.apply(name, user);
-      copyBox.append(name, el("small", "@" + user.nick, "adm-profile-result-nick"));
-      const key = window.RoleColors ? window.RoleColors.keyFor(user) : "";
-      if (key) copyBox.append(el("span", window.RoleColors.label(user), "adm-profile-result-role role-" + key));
+      const nameRow = el("span", null, "adm-profile-name-row");
+      nameRow.append(name);
+      const badge = verifiedBadge(user);
+      if (badge) nameRow.append(badge);
+      copyBox.append(nameRow, el("small", "@" + user.nick, "adm-profile-result-nick"));
       card.append(profileAvatar(user, "adm-profile-result-avatar"), copyBox);
       card.addEventListener("click", () => previewProfile(user.nick));
       box.append(card);
@@ -461,9 +470,13 @@
       const copyBox = el("div", null, "adm-account-copy");
       const accName = el("b", acc.display_name || acc.nick, "adm-account-name");
       if (window.RoleColors) window.RoleColors.apply(accName, acc);
-      copyBox.append(accName, userLink(acc.nick));
+      const accNameRow = el("span", null, "adm-profile-name-row");
+      accNameRow.append(accName);
+      const accBadge = verifiedBadge(acc);
+      if (accBadge) accNameRow.append(accBadge);
+      copyBox.append(accNameRow, userLink(acc.nick));
       const meta = el("div", null, "role-meta adm-account-meta");
-      meta.append(el("span", (ROLE[acc.role] || ROLE.user)[0], "role-badge " + (ROLE[acc.role] || ROLE.user)[1]), statusChip(acc), coinChip(acc));
+      meta.append(statusChip(acc), coinChip(acc));
       if (acc.created_at) meta.append(el("small", "desde " + joinedLabel(Number(acc.created_at) * 1000)));
       meta.append(el("small", acc.google_linked ? "Google vinculado" : "Senha"));
       if (isSelf) meta.append(el("small", "Você"));
@@ -533,7 +546,7 @@
   const canManageShop = () => canSetRole();
   function shopItemVisual(item) {
     const box = el("span", null, "adm-shop-item-visual");
-    const imageUrl = item.image_url || (GAME_SHOP_IMAGES[item.slug] ? "/img/assets/shop/" + GAME_SHOP_IMAGES[item.slug] + ".webp" : "");
+    const imageUrl = item.image_url || (GAME_SHOP_IMAGES[item.slug] ? "/api/media/shop%2F" + GAME_SHOP_IMAGES[item.slug] + ".webp" : "");
     if (imageUrl) {
       const img = document.createElement("img");
       img.src = imageUrl; img.alt = item.name || ""; img.title = item.name || ""; img.loading = "lazy";

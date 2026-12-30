@@ -8,6 +8,16 @@ export const GAME_SLOTS = ["membership", "pass", "skin", "diamonds"];
 export const SHOP_SLOTS = [...COSMETIC_SLOTS, ...GAME_SLOTS];
 export const SHOP_ITEM_TYPES = ["cosmetic", "game"];
 
+const GAME_SHOP_IMAGE_KEYS = new Set(["diamonds.webp", "weekly-pass.webp", "monthly-pass.webp", "skin.webp", "starlight.webp"]);
+function shopImageUrl(row) {
+  const original = row.image_url ?? null;
+  const match = typeof original === "string" && original.match(/^\/img\/assets\/shop\/([a-z0-9-]+\.webp)$/i);
+  if (match && row.item_type === "game" && GAME_SHOP_IMAGE_KEYS.has(match[1].toLowerCase())) {
+    return mediaUrlForKey(`shop/${match[1].toLowerCase()}`);
+  }
+  return original;
+}
+
 export function serializeShopItem(row, { owned = false, equipped = false } = {}) {
   if (!row) return null;
   const stock = row.stock == null ? null : Number(row.stock);
@@ -20,7 +30,7 @@ export function serializeShopItem(row, { owned = false, equipped = false } = {})
     item_type: SHOP_ITEM_TYPES.includes(row.item_type) ? row.item_type : "cosmetic",
     price_coins: Number(row.price_coins || 0),
     css_class: row.css_class ?? null,
-    image_url: row.image_url ?? null,
+    image_url: shopImageUrl(row),
     icon: row.icon ?? null,
     stock,
     sold_out: stock !== null && stock <= 0,
@@ -136,6 +146,10 @@ export function publicProfile(user, stats, cosmetics, viewer = null) {
     banner_focal_y: canSeeDetails ? (user.banner_focal_y == null ? null : Number(user.banner_focal_y)) : null,
     banner_zoom: canSeeDetails ? (user.banner_zoom == null ? null : Number(user.banner_zoom)) : null,
     role: user.role,
+    community_roles: [
+      ...(user.role && user.role !== "user" ? [user.role] : []),
+      ...(isStreamer ? ["streamer"] : []),
+    ],
     is_streamer: isStreamer,
     rank: canSeeDetails ? (user.rank ?? null) : null,
     lane: canSeeDetails ? (user.lane ?? null) : null,

@@ -1147,6 +1147,8 @@ function homeCommunityRow(title, details, metric, destination, hero, buildId, bu
       avatar_focal_x: buildEntry.author_avatar_focal_x, avatar_focal_y: buildEntry.author_avatar_focal_y, avatar_zoom: buildEntry.author_avatar_zoom
     }, "home-preview-author-avatar"));
     author.append(el("small", (buildEntry.author_display_name || buildEntry.author || "equipe") + " · " + communityDate(buildEntry.created_at) + " · ▲ " + Number(buildEntry.helpful || 0)));
+    const roleSeal = authorRoleBadge(buildEntry);
+    if (roleSeal) author.append(roleSeal);
     summary.append(items, gear, author);
     copy.append(summary);
   }
@@ -2144,12 +2146,11 @@ function createBuildVoteSummary(entry, period){
 
 /* Selo do cargo do autor da build (vem de users.role no D1 via API). */
 function authorRoleBadge(entry){
-  const roles = { dev: "DEV", admin: "ADM", mod: "MOD" };
-  const role = entry && entry.author_role;
-  if (!role || !roles[role]) return null;
-  const badge = el("span", roles[role], "role-badge is-" + role + " build-author-role");
-  badge.setAttribute("aria-label", "Autor da build: membro da equipe (" + roles[role] + ")");
-  return badge;
+  if (!entry || !window.ProfileUI?.createVerifiedBadge) return null;
+  return window.ProfileUI.createVerifiedBadge({
+    role: entry.author_role,
+    is_streamer: Boolean(entry.author_is_streamer),
+  }, "profile-verified-badge-inline build-author-role");
 }
 
 function createBuildRow(entry, period){
