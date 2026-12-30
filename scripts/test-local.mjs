@@ -1447,6 +1447,15 @@ async function main() {
     check("times com avatar resolvido",game && game.roster.every(p=>"avatar_url" in p) && game.roster.find(p=>p.id===comFoto.id)?.avatar_url?.startsWith("/api/media/"));
     const shopJs=await fetch(BASE+"/js/shop.js").then(x=>x.text());
     check("loja sem seção de compras com moedas",!shopJs.includes("Moldura, banner, título e mais") && !shopJs.includes("renderRewards"));
+    const tierData=await fetch(BASE+"/data/tierlist.json").then(x=>x.json());
+    check("tier list gerada dos dados oficiais",tierData.heroes?.length>=130 && ["S","A","B","C","D"].every(t=>tierData.tiers?.[t]?.count>0),`heroes=${tierData.heroes?.length}`);
+    check("tier list soma todos os heróis",Object.values(tierData.tiers||{}).reduce((s,t)=>s+t.count,0)===tierData.heroes.length);
+    check("tier list documenta a fórmula",String(tierData.formula||"").includes("score =") && !!tierData.generated?.source);
+    const streamersHtml=await fetch(BASE+"/views/streamers.html").then(x=>x.text());
+    check("streamers: formulário recolhido por padrão",streamersHtml.includes('id="streamerApplyDetails"') && !/<details[^>]*\sopen[\s>]/.test(streamersHtml));
+    check("streamers: botão Quero ser parceiro",streamersHtml.includes("Quero ser parceiro"));
+    const appJsText=await fetch(BASE+"/js/app.js").then(x=>x.text());
+    check("streamers: card ao vivo com assistir live",appJsText.includes("Assistir live") && appJsText.includes("streamersLiveBanner"));
     check("duas equipes, cinco rotas, capitães, sem MMR bruto",game && ["A","B"].every(team=>{
       const side=game.roster.filter(p=>p.team===team);
       return new Set(side.map(p=>p.lane)).size===5 && side.filter(p=>p.captain).length===1 &&
