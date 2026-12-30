@@ -66,12 +66,16 @@
     var bar = document.createElement("nav");
     bar.className = "hub-decision";
     bar.setAttribute("aria-label", "Decisão rápida");
-    [
+    var decisionItems = [
       ["Escolher herói / counter", "heroes", "Catálogo completo de heróis"],
       ["Montar build", "builds", "Builds testadas pela comunidade"],
       ["Ranking", "ranking", "Faixas, vitórias e MVPs"],
       ["Tier List", "tierlist", "Meta S43 pelos números"]
-    ].forEach(function (item) {
+    ];
+    var copaPhase = (window.SocietyCopa && window.SocietyCopa.phase) ? window.SocietyCopa.phase()
+      : (Date.now() <= Date.parse('2027-01-06T02:59:59Z') ? 'open' : 'closed');
+    if (copaPhase === 'open') decisionItems.unshift(["Copa do Infinito", "copa", "Últimas 5 vagas — inscreva sua equipe"]);
+    decisionItems.forEach(function (item) {
       var b = document.createElement("button");
       b.type = "button";
       b.innerHTML = "<b></b><small></small>";
