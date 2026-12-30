@@ -8,7 +8,7 @@ import { getSessionUser, requireUser, requireNickDefined, requireNotMuted } from
 import { rateLimitHit } from "../_lib/ratelimit.js";
 import { requireDb, nowSec, uuid } from "../_lib/db.js";
 import {
-  BUILD_SELECT, serializeBuild, votesFor, shouldAutoApprove,
+  BUILD_SELECT, serializeBuild, votesFor, shouldAutoApprove, attachTitleLabels,
 } from "../_lib/builds.js";
 
 const PAGE_SIZE = 20;
@@ -55,6 +55,7 @@ export async function onRequestGet(context) {
 
     const session = await getSessionUser(db, context.request);
     const { votes, supportsNegative } = await votesFor(db, session?.user?.id, (results || []).map((r) => r.id));
+    await attachTitleLabels(db, results || [], (r) => r.author_id, (r, l) => { r.author_achievement_label = l; });
     const builds = (results || []).map((row) => serializeBuild(row, { vote: votes.get(row.id), voteSupport: supportsNegative }));
     return json({ builds, page, page_size: PAGE_SIZE, sort, lane });
   } catch (e) {
@@ -92,6 +93,7 @@ export async function onRequestPost(context) {
     const row = await db.prepare(
       `${BUILD_SELECT} WHERE b.id = ?`,
     ).bind(id).first();
+    if (row) await attachTitleLabels(db, [row], (r) => r.author_id, (r, l) => { r.author_achievement_label = l; });
     return json({ build: serializeBuild(row) }, 201);
   } catch (e) {
     return errorResponse(e);

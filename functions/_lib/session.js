@@ -189,6 +189,7 @@ export function publicUser(user) {
     profile_theme: user.profile_theme ?? null,
     profile_accent: user.profile_accent ?? null,
     profile_title: user.profile_title ?? null,
+    equipped_achievement: user.equipped_achievement ?? null,
     banner_url: user.banner_url || mediaUrlForKey(user.banner_r2_key),
     avatar_r2_key: user.avatar_r2_key ?? null,
     banner_r2_key: user.banner_r2_key ?? null,

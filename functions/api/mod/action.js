@@ -17,7 +17,7 @@ const BUILD_ACTIONS = {
   reject: "rejected",
   hide: "hidden",
 };
-const ALL_ACTIONS = [...Object.keys(BUILD_ACTIONS), "mute", "ban", "unban", "set_role", "resolve_report", "dismiss_report", "adjust_coins", "clawback_coins", "approve_meta", "hide_meta", "edit_meta", "approve_streamer", "reject_streamer"];
+const ALL_ACTIONS = [...Object.keys(BUILD_ACTIONS), "mute", "ban", "unban", "set_role", "resolve_report", "dismiss_report", "adjust_coins", "clawback_coins", "approve_meta", "hide_meta", "edit_meta", "approve_streamer", "reject_streamer", "grant_title"];
 
 function assertCanTargetUser(actor, target) {
   if (actor.id === target.id) {
@@ -222,6 +222,17 @@ export async function onRequestPost(context) {
         statements.push(db.prepare("UPDATE users SET stream_url=? WHERE id=? AND (stream_url IS NULL OR stream_url='')").bind(app.channel_url, app.user_id));
       logAction("streamer", app.id);
       result = { ...result, target_type: "streamer", target_id: app.id, status, featured_priority: featuredPriority, user_id: app.user_id };
+    } else if (action === "grant_title") {
+      // Título manual Fundador: só DEV/ADM concede (nunca via moeda/compra).
+      if (!["dev", "admin"].includes(actor.role)) throw new ApiError("Apenas DEV/ADM concedem o título Fundador.", 403);
+      if (targetType !== "user") throw new ApiError("Esta ação vale para usuários (target_type = user).");
+      if (body.title_key !== "fundador") throw new ApiError("Título manual inválido.", 400);
+      const target = (await getUserById(db, targetId)) || (await getUserByNick(db, targetId));
+      if (!target) throw new ApiError("Usuário não encontrado.", 404);
+      statements.push(db.prepare("INSERT OR IGNORE INTO user_titles(user_id,title_key,granted_at) VALUES(?,?,?)")
+        .bind(target.id, "fundador", now));
+      logAction("user", target.id);
+      result = { ...result, target_type: "user", target_id: target.id, title_key: "fundador", user_id: target.id };
     } else if (["resolve_report", "dismiss_report"].includes(action)) {
       if (targetType !== "report") throw new ApiError("Esta ação vale para denúncias (target_type = report).");
       const report = await db.prepare("SELECT * FROM reports WHERE id = ?").bind(targetId).first();
