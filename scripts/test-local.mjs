@@ -1478,6 +1478,17 @@ async function main() {
     check("página da Copa com parceiro e inscrição oficial",copaHtml.includes("Parceiro Society") && copaHtml.includes("https://copadoinfinito.com.br/mlbb"));
     check("atalho da home da Copa com inscrições abertas",(await fetch(BASE+"/js/home-hub.js").then(x=>x.text())).includes("Copa do Infinito"));
     check("cards de decisão da home com ícone e destaque da Copa",(await fetch(BASE+"/js/home-hub.js").then(x=>x.text())).includes("hub-decision-card") && (await fetch(BASE+"/css/home-hub.css").then(x=>x.text())).includes("is-copa"));
+    check("regulamentos PT/ES/EN hospedados e ligados",(await fetch(BASE+"/assets/copa/regulamento-pt.pdf").then(x=>x.status))===200 && (await fetch(BASE+"/assets/copa/regulamento-es.pdf").then(x=>x.status))===200 && (await fetch(BASE+"/assets/copa/regulamento-en.pdf").then(x=>x.status))===200 && copaHtml.includes("regulamento-pt.pdf") && copaHtml.includes("regulamento-es.pdf") && copaHtml.includes("regulamento-en.pdf"));
+    r = await api("GET", "/api/copa");
+    check("config pública de vagas da Copa", r.status === 200 && r.data?.total === 32 && Number.isInteger(r.data?.inscritas), `cfg=${JSON.stringify(r.data)}`);
+    r = await api("POST", "/api/admin/copa-settings", { cookie: modCookie, body: { inscritas: 28, total: 32 } });
+    check("MOD não edita vagas da Copa (só DEV/ADM)", r.status === 403, `status=${r.status}`);
+    r = await api("POST", "/api/admin/copa-settings", { cookie: adminCookie, body: { inscritas: 32, total: 32 } });
+    check("ADM atualiza vagas e esgota", r.status === 200 && r.data?.sold_out === true, `status=${r.status} ${r.text.slice(0, 120)}`);
+    r = await api("POST", "/api/admin/copa-settings", { cookie: adminCookie, body: { inscritas: 40, total: 32 } });
+    check("inscritas maior que total é recusado", r.status === 400, `status=${r.status}`);
+    r = await api("POST", "/api/admin/copa-settings", { cookie: adminCookie, body: { inscritas: 27, total: 32 } });
+    check("restaura vagas da Copa", r.status === 200 && r.data?.remaining === 5);
     check("duas equipes, cinco rotas, capitães, sem MMR bruto",game && ["A","B"].every(team=>{
       const side=game.roster.filter(p=>p.team===team);
       return new Set(side.map(p=>p.lane)).size===5 && side.filter(p=>p.captain).length===1 &&

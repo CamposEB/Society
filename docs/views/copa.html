@@ -13,12 +13,13 @@
       <h3>Informações</h3>
       <dl>
         <div><dt>Data</dt><dd>18/01/2027 · 20:00 (ao vivo)</dd></div>
-        <div><dt>Equipes</dt><dd>32 equipes · 27/32 já inscritas</dd></div>
+        <div><dt>Equipes</dt><dd>32 equipes · <span data-copa-spots>27/32 equipes</span> já inscritas</dd></div>
         <div><dt>Inscrição</dt><dd>R$ 45 por equipe, até 05/01</dd></div>
         <div><dt>Organização</dt><dd>Álvaro</dd></div>
       </dl>
-      <div class="copa-progress" aria-hidden="true"><span style="width:84%"></span></div>
-      <p class="copa-note">Últimas 5 vagas (27/32 equipes).</p>
+      <div class="copa-progress" aria-hidden="true"><span data-copa-progress style="width:84%"></span></div>
+      <p class="copa-note" data-copa-remaining>Últimas 5 vagas (27/32 equipes).</p>
+      <p class="copa-soldout" data-copa-soldout style="display:none">Vagas esgotadas</p>
     </section>
 
     <section class="panel copa-prize">
@@ -45,17 +46,12 @@
   </section>
 
   <details class="panel copa-rules">
-    <summary>Regulamento (PT/ES)</summary>
-    <p class="section-sub">Regulamento completo no site oficial da Copa do Infinito, em português e espanhol.</p>
-    <div class="copa-rules-imgs">
-      <a href="https://copadoinfinito.com.br/mlbb" target="_blank" rel="noopener noreferrer">
-        <img src="/assets/copa/regulamento-pt.jpg" alt="Regulamento da Copa do Infinito em português" loading="lazy">
-        <span>Regulamento em português</span>
-      </a>
-      <a href="https://copadoinfinito.com.br/mlbb" target="_blank" rel="noopener noreferrer">
-        <img src="/assets/copa/regulamento-es.jpg" alt="Reglamento de la Copa del Infinito en español" loading="lazy">
-        <span>Reglamento en español</span>
-      </a>
+    <summary>Regulamento (PT/ES/EN)</summary>
+    <p class="section-sub">Regulamento oficial completo da Copa do Infinito, nos três idiomas:</p>
+    <div class="copa-rules-btns">
+      <a class="primary-btn" href="/assets/copa/regulamento-pt.pdf" target="_blank" rel="noopener noreferrer">Português (PDF)</a>
+      <a class="primary-btn" href="/assets/copa/regulamento-es.pdf" target="_blank" rel="noopener noreferrer">Español (PDF)</a>
+      <a class="primary-btn" href="/assets/copa/regulamento-en.pdf" target="_blank" rel="noopener noreferrer">English (PDF)</a>
     </div>
   </details>
 
