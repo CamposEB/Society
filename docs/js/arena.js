@@ -153,11 +153,12 @@ window.SocietyArena = (() => {
     const box=panel(title,node("p",date(m.created)+" · "+({playing:"Draft concluído",reported:"Em revisão",validated:"Resultado validado"})[m.state]));
     box.append(group("arena-grid",...["A","B"].map(team=>{
       const side=group("arena-team",node("h4","Equipe "+team));
-      m.roster.forEach((p,i)=>{
+      let n=0;
+      m.roster.forEach(p=>{
         if (p.team!==team) return;
         const tags=[p.captain?"Capitão":"",p.guest?"Convidado":"",p.band,result?.left.includes(p.id)?"Abandono":""].filter(Boolean);
         const lane=p.lane+(![p.main,p.alt].includes(p.lane)?" · ajuste":"");
-        side.append(group("arena-row",group("",node("b",(i+1)+". "+p.nick),node("small",tags.join(" · "))),node("strong",lane)));
+        side.append(group("arena-row",group("",node("b",(++n)+". "+p.nick),node("small",tags.join(" · "))),node("strong",lane)));
       });
       return side;
     })));
