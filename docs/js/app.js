@@ -2035,7 +2035,7 @@ function createCommunityVoteActions(scope, entry){
   const kind = scope === "meta" ? "community_meta_vote" : "community_build_vote";
   const choices = scope === "meta"
     ? [[1, "👍 Relevante", entry.helpful], [-1, "👎 Não concordo", entry.not_helpful]]
-    : [[1, "▲ " + entry.helpful, entry.helpful], [-1, "▼ " + entry.not_helpful, entry.not_helpful]];
+    : [[1, "👍 " + entry.helpful, entry.helpful], [-1, "👎 " + entry.not_helpful, entry.not_helpful]];
   choices.forEach(([value, label]) => {
     const button = el("button", label);
     button.type = "button";

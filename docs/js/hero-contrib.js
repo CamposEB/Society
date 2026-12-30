@@ -101,8 +101,8 @@
 
   function voteBox(entry) {
     var box = el('div', null, 'hc-votes');
-    var up = el('button', '▲ ' + Number(entry.helpful || 0), 'hc-vote' + (entry.my_vote === 1 ? ' is-on' : ''));
-    var down = el('button', '▼ ' + Number(entry.not_helpful || 0), 'hc-vote is-down' + (entry.my_vote === -1 ? ' is-on' : ''));
+    var up = el('button', '👍 ' + Number(entry.helpful || 0), 'hc-vote' + (entry.my_vote === 1 ? ' is-on' : ''));
+    var down = el('button', '👎 ' + Number(entry.not_helpful || 0), 'hc-vote is-down' + (entry.my_vote === -1 ? ' is-on' : ''));
     up.type = down.type = 'button';
     up.title = 'Útil'; down.title = 'Não ajudou';
     up.setAttribute('aria-pressed', String(entry.my_vote === 1));
