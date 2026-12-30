@@ -102,7 +102,7 @@
   .profile-page .profile-hero { margin: 0 -16px; }
   .profile-page .profile-banner { min-height: 160px; }
   .profile-page .profile-toolbar { justify-content: center; margin: 12px 16px 0; }
-  .profile-page .profile-identity { margin-top: -48px; }
+  .profile-page .profile-identity { margin-top: 0; }
   .profile-page .profile-avatar { width: 96px; height: 96px; font-size: 1.7rem; }
   .profile-page .profile-name-block { margin-top: 9px; }
   .profile-page .profile-name-row { flex-direction: row; align-items: center; }
