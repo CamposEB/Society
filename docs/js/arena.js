@@ -75,6 +75,16 @@ window.SocietyArena = (() => {
     }
     return tile;
   }
+  function miniAvatar(person) {
+    const av=node("span",(person.nick||"?").trim().charAt(0).toUpperCase()||"?","customs-avatar-sm");
+    if (person.avatar_url) {
+      const img=document.createElement("img");
+      img.src=person.avatar_url; img.alt=""; img.loading="lazy";
+      img.onerror=()=>img.remove();
+      av.prepend(img);
+    }
+    return av;
+  }
   function openPanel(d) {
     const mine=d.queue.find(p=>p.id===d.me);
     const total=d.queue.length+stagedGuests.length;
@@ -158,7 +168,7 @@ window.SocietyArena = (() => {
         if (p.team!==team) return;
         const tags=[p.captain?"Capitão":"",p.guest?"Convidado":"",p.band,result?.left.includes(p.id)?"Abandono":""].filter(Boolean);
         const lane=p.lane+(![p.main,p.alt].includes(p.lane)?" · ajuste":"");
-        side.append(group("arena-row",group("",node("b",(++n)+". "+p.nick),node("small",tags.join(" · "))),node("strong",lane)));
+        side.append(group("arena-row",group("",miniAvatar(p),node("b",(++n)+". "+p.nick),node("small",tags.join(" · "))),node("strong",lane)));
       });
       return side;
     })));
