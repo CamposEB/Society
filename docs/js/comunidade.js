@@ -93,6 +93,7 @@
     const authorBadge = window.ProfileUI?.createVerifiedRole
       ? window.ProfileUI.createVerifiedRole({ role: build.author?.role, is_streamer: build.author?.is_streamer }) : null;
     if (authorBadge) by.appendChild(authorBadge);
+    if (build.author?.achievement_title) by.appendChild(el('span', ' · ' + build.author.achievement_title, 'achievement-title-label'));
     textos.appendChild(by);
     var metas = el('div', null, 'profile-meta');
     if (build.lane) metas.appendChild(el('span', build.lane, 'chip'));

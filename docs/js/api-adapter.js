@@ -60,6 +60,14 @@
   var LANE_TO_ROLE = { EXP: "EXP lane", Gold: "Gold lane", Jungle: "Jungle", Mid: "Mid", Roam: "Roam" };
   var ROLE_TO_LANE = { "EXP lane": "EXP", "Gold lane": "Gold", Jungle: "Jungle", Mid: "Mid", Roam: "Roam" };
 
+  var ACHIEVEMENT_LABELS = { primeira_vitoria: "Primeira vitória", veterano: "Veterano da Society", imparavel: "Imparável", mvp_casa: "MVP da casa", mestre_builds: "Mestre das builds", cerebro_quiz: "Cérebro do quiz", elite: "Elite", fundador: "Fundador" };
+  function achievementDisplayTitle(user, cosmeticName) {
+    var eq = user && user.equipped_achievement;
+    if (eq === "none") return "";
+    if (eq && ACHIEVEMENT_LABELS[eq]) return ACHIEVEMENT_LABELS[eq];
+    return (user && user.profile_title) || cosmeticName || "";
+  }
+
   function profileShape(user, stats, cosmetics) {
     var extras = loadExtras(user.nick);
     var st = stats || {};
@@ -93,7 +101,9 @@
       favorite_heroes: Array.isArray(user.favorite_heroes) ? user.favorite_heroes : [],
       gid: user.game_id || "",
       bio: user.bio || "",
-      title: user.profile_title || (cosmetics?.title?.name || ""),
+      title: achievementDisplayTitle(user, cosmetics?.title?.name || ""),
+      equipped_achievement: user.equipped_achievement || null,
+      titles: Array.isArray(user.titles) ? user.titles : null,
       accent: pick(user.profile_accent, extras.accent, ""),
       frame: pick(user.profile_frame, extras.frame, "default"),
       theme: pick(user.profile_theme, extras.theme, "classic"),
@@ -195,6 +205,11 @@
   function buildInit(emit) {
     return api("/api/me").then(function (data) {
       ME = data.user; GUEST = false;
+      ME.titles = data.titles || null;
+      if (Array.isArray(data.new_titles) && data.new_titles.length) {
+        var labels = data.new_titles.slice(0, 3);
+        setTimeout(function () { labels.forEach(function (l) { window.Society?.toast?.("🏆 Título desbloqueado: " + l); }); }, 600);
+      }
       return api("/api/users/" + encodeURIComponent(ME.nick)).catch(function () { return null; })
         .then(function (pub) {
           PROFILE_STATS = pub && pub.profile ? pub.profile.stats : null;
@@ -251,6 +266,7 @@
       author_is_streamer: Boolean(b.author && b.author.is_streamer),
       author_name_color: b.author ? (b.author.name_color || "default") : "default",
       author_avatar_url: b.author ? (b.author.avatar_url || null) : null,
+    author_achievement_title: b.author ? (b.author.achievement_title || null) : null,
       author_avatar_focal_x: b.author && b.author.avatar_focal_x != null ? b.author.avatar_focal_x : null,
       author_avatar_focal_y: b.author && b.author.avatar_focal_y != null ? b.author.avatar_focal_y : null,
       author_avatar_zoom: b.author && b.author.avatar_zoom != null ? b.author.avatar_zoom : null,

@@ -2,6 +2,7 @@ import { ApiError, assertSameOrigin, errorResponse, json, parseJsonBody } from "
 import { requireDb, nowSec, uuid } from "../_lib/db.js";
 import { getSessionUser, requireUser, requireNickDefined, requireNotMuted, isModOrAbove, mediaUrlForKey } from "../_lib/session.js";
 import { LANES, RANKS, draft, band } from "../_lib/draft.js";
+import { displayTitleLabel, attachTitleLabels } from "../_lib/titles.js";
 import { reward } from "../_lib/coins.js";
 
 const ACTIVE = "SELECT * FROM custom_matches WHERE state IN ('playing','reported')";
@@ -41,11 +42,20 @@ async function withAvatars(db,matches) {
   for (const m of matches) for (const p of m?.roster || [])
     if (!p.guest && p.id && !String(p.id).startsWith("guest-")) ids.add(p.id);
   if (!ids.size) return;
-  const found = await db.prepare(`SELECT id,avatar_url,avatar_r2_key FROM users
-    WHERE id IN (${[...ids].map(() => "?").join(",")})`).bind(...ids).all();
-  const byId = new Map(found.results.map(u => [u.id,avatarOf(u)]));
-  for (const m of matches) for (const p of m?.roster || [])
-    if (!p.guest) p.avatar_url = byId.get(p.id) || null;
+  const marks = [...ids].map(() => "?").join(",");
+  let found;
+  try {
+    found = await db.prepare(`SELECT id,avatar_url,avatar_r2_key,equipped_achievement,profile_title FROM users WHERE id IN (${marks})`).bind(...ids).all();
+  } catch {
+    found = await db.prepare(`SELECT id,avatar_url,avatar_r2_key FROM users WHERE id IN (${marks})`).bind(...ids).all();
+  }
+  const byId = new Map(found.results.map(u => [u.id, { avatar: avatarOf(u), title: displayTitleLabel(u) }]));
+  for (const m of matches) for (const p of m?.roster || []) {
+    if (p.guest) { p.title_label = null; continue; }
+    const info = byId.get(p.id);
+    p.avatar_url = info?.avatar || null;
+    p.title_label = info?.title || null;
+  }
 }
 
 export async function onRequestGet({request,env}) {
@@ -60,12 +70,14 @@ export async function onRequestGet({request,env}) {
       db.prepare(QUEUE+" ORDER BY q.joined_at,q.rowid"),
       db.prepare(ACTIVE),
       db.prepare("SELECT * FROM custom_matches WHERE state='validated' ORDER BY reviewed_at DESC LIMIT 11 OFFSET ?").bind((page-1)*10),
-      db.prepare(`SELECT nick,rating,games,wins,mvps FROM custom_standings JOIN users ON users.id=user_id
+      db.prepare(`SELECT users.id AS user_id,nick,rating,games,wins,mvps FROM custom_standings JOIN users ON users.id=user_id
         WHERE users.status!='banned' ORDER BY ${order},nick LIMIT 100`)
     ]);
     const match = showMatch(current.results[0],viewer);
     const shown = history.results.slice(0,10).map(m=>showMatch(m,viewer));
     await withAvatars(db,[match,...shown]);
+    await attachTitleLabels(db, queue.results, p => p.id);
+    await attachTitleLabels(db, ranking.results, p => p.user_id);
     return json({
       ranks:RANKS, lanes:LANES, me:viewer?.id||null, staff:isModOrAbove(viewer||{}), open:await isOpen(db),
       queue:queue.results.map(({rating,avatar_r2_key,...p})=>({...p,avatar_url:mediaUrlForKey(avatar_r2_key)||p.avatar_url||null,band:band(rating)})),

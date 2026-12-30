@@ -89,6 +89,7 @@
     <p id="profileJoined" class="profile-joined"></p>
 
     <section id="coinWallet" class="arena profile-section" hidden aria-label="Moedas e extrato"></section>
+    <section id="profileTitles" class="profile-section titles-section" hidden aria-label="Títulos de conquista"></section>
     <section id="profileStatsSection" class="profile-section" aria-labelledby="profileStatsTitle">
       <div class="profile-section-heading">
         <div><p class="profile-eyebrow">SEU PROGRESSO</p><h2 id="profileStatsTitle">Estatísticas</h2></div>
@@ -159,6 +160,10 @@
             </label>
             <label>Título
               <input id="profileTitleInput" readonly maxlength="30" placeholder="Sem título">
+            </label>
+            <label>Título de conquista
+              <select id="profileAchievementTitle"></select>
+              <small>Um por vez, entre os desbloqueados. Sem moedas.</small>
             </label>
             <div class="is-wide profile-cosmetic-row">
               <span>Moldura Eclipse</span>

@@ -2,6 +2,7 @@
 import { effectiveStatus } from "./db.js";
 import { parseFavoriteHeroes } from "./validate.js";
 import { isModOrAbove, mediaUrlForKey } from "./session.js";
+import { displayTitleLabel } from "./titles.js";
 
 export const COSMETIC_SLOTS = ["frame", "banner", "title", "badge"];
 export const GAME_SLOTS = ["membership", "pass", "skin", "diamonds"];
@@ -113,7 +114,7 @@ export async function userStats(db, userId) {
 // Perfil público: nunca inclui email nem saldo de moedas.
 // Privacidade: visibility=private esconde os detalhes de quem não é o dono
 // nem mod+; show_stats=0 oculta as estatísticas do público.
-export function publicProfile(user, stats, cosmetics, viewer = null) {
+export function publicProfile(user, stats, cosmetics, viewer = null, titlesInfo = null) {
   const isSelf = Boolean(viewer && viewer.id === user.id);
   const canSeeDetails = isSelf || isModOrAbove(viewer || {}) ||
     (user.visibility ?? "public") !== "private";
@@ -154,6 +155,9 @@ export function publicProfile(user, stats, cosmetics, viewer = null) {
     profile_theme: user.profile_theme ?? null,
     profile_accent: user.profile_accent ?? null,
     profile_title: canSeeDetails ? (user.profile_title ?? null) : null,
+    title: canSeeDetails ? displayTitleLabel(user, cosmetics?.title?.name || null) : null,
+    equipped_achievement: canSeeDetails ? (user.equipped_achievement ?? null) : null,
+    titles: titlesInfo?.titles || null,
     avatar_shape: user.avatar_shape ?? "round",
     name_color: user.name_color ?? "default",
     visibility: user.visibility ?? "public",

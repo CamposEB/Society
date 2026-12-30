@@ -6,7 +6,7 @@ import {
 } from "../../_lib/session.js";
 import { requireDb, nowSec } from "../../_lib/db.js";
 import {
-  serializeBuild, requireBuild, canViewBuild, votesFor, parseItems, itemsEqual,
+  serializeBuild, requireBuild, canViewBuild, votesFor, parseItems, itemsEqual, attachTitleLabels,
 } from "../../_lib/builds.js";
 
 function assertCanEdit(user, row) {
@@ -23,6 +23,7 @@ export async function onRequestGet(context) {
     const viewer = session?.user || null;
     if (!canViewBuild(viewer, row)) throw new ApiError("Build não encontrada.", 404);
     const { votes, supportsNegative } = await votesFor(db, viewer?.id, [row.id]);
+    await attachTitleLabels(db, [row], (r) => r.author_id, (r, l) => { r.author_achievement_label = l; });
     return json({ build: serializeBuild(row, { vote: votes.get(row.id), voteSupport: supportsNegative }) });
   } catch (e) {
     return errorResponse(e);
@@ -73,6 +74,7 @@ export async function onRequestPatch(context) {
     await db.prepare(`UPDATE builds SET ${sets.join(", ")} WHERE id = ?`).bind(...values).run();
 
     const updated = await requireBuild(db, row.id);
+    if (updated) await attachTitleLabels(db, [updated], (r) => r.author_id, (r, l) => { r.author_achievement_label = l; });
     return json({ build: serializeBuild(updated) });
   } catch (e) {
     return errorResponse(e);

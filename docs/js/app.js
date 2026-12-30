@@ -2299,6 +2299,7 @@ function createBuildRow(entry, period){
   author.append(el("b", entry.author), el("small", communityRelativeDate(entry.created_at)));
   const roleBadge = authorRoleBadge(entry);
   if (roleBadge) author.append(roleBadge);
+  if (entry.author_achievement_title) author.append(el("small", entry.author_achievement_title, "achievement-title-label"));
   open.append(hero, itemIcons, auxiliaryIcons, author);
   open.addEventListener("click", () => openBuildDetail(entry));
   const voteArea = el("span", null, "build-row-voting");
@@ -2334,6 +2335,7 @@ function openBuildDetail(entry){
   }, "build-detail-author-avatar"));
   const detailRoleBadge = authorRoleBadge(entry);
   if (detailRoleBadge) metadata.append(" ", detailRoleBadge);
+  if (entry.author_achievement_title) metadata.append(el("span", " · " + entry.author_achievement_title, "achievement-title-label"));
   const itemsSection = el("section", null, "build-detail-section");
   itemsSection.append(el("h3", "Itens em ordem"));
   const itemList = el("div", null, "build-detail-items");

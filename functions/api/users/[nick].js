@@ -6,6 +6,7 @@ import { requireDb, getUserByNick } from "../../_lib/db.js";
 import { BUILD_SELECT, serializeBuild, votesFor } from "../../_lib/builds.js";
 import { userStats, cosmeticsForUser, publicProfile } from "../../_lib/profile.js";
 import { isApprovedStreamer } from "../../_lib/streamers.js";
+import { evaluateTitles, attachTitleLabels } from "../../_lib/titles.js";
 
 export async function onRequestGet(context) {
   try {
@@ -25,13 +26,15 @@ export async function onRequestGet(context) {
 
     const session = await getSessionUser(db, context.request);
     const { votes, supportsNegative } = await votesFor(db, session?.user?.id, (results || []).map((r) => r.id));
-    const [stats, cosmetics] = await Promise.all([
+    const [stats, cosmetics, titlesInfo] = await Promise.all([
       userStats(db, user.id),
       cosmeticsForUser(db, user),
+      evaluateTitles(db, user.id, { grant: false }).catch(() => null),
     ]);
+    await attachTitleLabels(db, results || [], (r) => r.author_id, (r, l) => { r.author_achievement_label = l; });
 
     return json({
-      profile: publicProfile(user, stats, cosmetics, session?.user || null),
+      profile: publicProfile(user, stats, cosmetics, session?.user || null, titlesInfo),
       builds: (results || []).map((row) => serializeBuild(row, { vote: votes.get(row.id), voteSupport: supportsNegative })),
     });
   } catch (e) {

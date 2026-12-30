@@ -130,6 +130,7 @@ canvas{border:1px solid var(--border);box-shadow:none}
 .streamer-thumb{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#1a1f2e}
 .streamer-watch.is-live{background:#e03131;color:#fff}
 .streamer-watch.is-live:hover{background:#c92a2a}
+.achievement-title-label{font-size:.72rem;font-weight:600;opacity:.75}
 .streamers-head{align-items:flex-start}
 .streamer-partner-btn{flex:0 0 auto}
 .streamers-live-banner{margin:0 0 16px;padding:12px 16px;border-radius:12px;border:1px solid rgba(235,199,108,.35);border-left:4px solid #ebc76c;background:rgba(235,199,108,.07);font-weight:600}
