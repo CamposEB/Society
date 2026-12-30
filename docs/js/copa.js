@@ -48,8 +48,8 @@
     document.querySelectorAll('.hub-decision button').forEach(function (b) {
       if (!b.textContent.includes('Copa do Infinito')) return;
       b.style.display = so ? 'none' : '';
-      var small = b.querySelector('small');
-      if (small) small.textContent = remaining() === 1 ? 'Última vaga — inscreva sua equipe' : 'Últimas ' + remaining() + ' vagas — inscreva sua equipe';
+      var badge = b.querySelector('.hub-decision-badge');
+      if (badge) badge.textContent = remaining() === 1 ? 'Última vaga' : 'Últimas ' + remaining() + ' vagas';
     });
     return phase();
   }

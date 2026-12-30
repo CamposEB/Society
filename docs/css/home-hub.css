@@ -3,19 +3,34 @@
 .hub-hero-search{display:flex;gap:8px;margin-top:18px;max-width:520px}
 .hub-hero-search input{flex:1;min-width:0;padding:12px 14px;border-radius:10px;border:1px solid rgba(212,175,55,.45);background:rgba(0,0,0,.55);color:#fff;font-size:1rem}
 .hub-hero-search button,.hub-timer-form button{padding:12px 18px;border:0;border-radius:10px;background:#d4af37;color:#17120a;font-weight:800;cursor:pointer}
-.hub-decision{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:16px 0}
-.hub-decision button.hub-decision-card{position:relative;display:flex;align-items:center;gap:12px;height:100%;text-align:left;padding:16px;border-radius:16px;border:1px solid rgba(212,175,55,.35);background:linear-gradient(160deg,rgba(212,175,55,.14),rgba(255,255,255,.03));color:inherit;cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
-.hub-decision button.hub-decision-card:hover{transform:translateY(-3px);border-color:#ebc76c;box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 18px rgba(235,199,108,.22)}
-.hub-decision-icon{flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:rgba(235,199,108,.14);color:#ebc76c}
-.hub-decision-icon svg{width:24px;height:24px}
-.hub-decision-copy{display:grid;gap:2px;min-width:0;flex:1}
-.hub-decision-copy b{font-size:1.02rem;line-height:1.2}
-.hub-decision-copy small{opacity:.78;line-height:1.35;font-size:.82rem}
-.hub-decision-arrow{flex:0 0 auto;font-size:1.4rem;line-height:1;color:#ebc76c;font-weight:700}
-.hub-decision button.is-copa{background:linear-gradient(90deg,rgba(8,4,20,.88) 30%,rgba(8,4,20,.55)),url(/assets/copa/arte-copa.jpg) center/cover no-repeat;border-color:rgba(235,199,108,.55);min-height:118px}
-.hub-decision button.is-copa .hub-decision-copy{padding-top:20px}
-.hub-decision button.is-copa:hover{border-color:#ebc76c;box-shadow:0 12px 30px rgba(0,0,0,.5),0 0 22px rgba(212,37,226,.28)}
-.hub-decision-badge{position:absolute;top:10px;right:10px;padding:3px 9px;border-radius:999px;background:#e03131;color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.04em}
+.hub-decision{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:16px 0}
+.hub-decision button.hub-decision-card{
+ position:relative;display:grid;justify-items:start;align-content:center;gap:12px;min-width:0;
+ text-align:left;padding:17px;border-radius:15px;border:1px solid #72582f;
+ background:radial-gradient(ellipse at 12% 0,#ffc95227,transparent 70%),linear-gradient(130deg,#1e1c1a,#101116 80%);
+ box-shadow:inset 0 1px #ffdf951c,0 5px 14px #0004;color:#fff8e9;cursor:pointer;
+ transition:transform .18s,border-color .18s,box-shadow .18s
+}
+.hub-decision button.hub-decision-card:is(:hover,:focus-visible){transform:translateY(-4px);border-color:#ffdb81;box-shadow:0 9px 20px #0007,0 0 18px #ffbc4033,inset 0 0 18px #ffc04214}
+.hub-decision-icon .ico{display:block;width:43px;height:43px;color:#ffda82;stroke-width:1.8;filter:drop-shadow(0 2px 7px #ffc34355)}
+.hub-decision-copy{display:grid;gap:4px;word-break:normal;overflow-wrap:normal}
+.hub-decision-copy b{font:700 21px/1.12 Rajdhani,sans-serif}
+.hub-decision-copy small{font:400 13px/1.3 Outfit,sans-serif;color:#d5cfc2;white-space:nowrap}
+.hub-decision-arrow{position:absolute;right:16px;top:15px;font:24px/1 sans-serif;color:#edcd8d}
+.hub-decision button.is-copa{background:linear-gradient(0deg,#090515fa,#13082355 88%),url(/assets/copa/arte-copa.jpg) center/cover;border-color:#d6ad56}
+.hub-decision-badge{position:absolute;right:9px;top:12px;background:#761e31;border:1px solid #ff9d88aa;padding:4px 7px;border-radius:7px;font:700 11px/1.2 Outfit,sans-serif;color:white}
+.is-copa .hub-decision-arrow{display:none}
+@media(max-width:1024px){
+ .hub-decision:has(.is-copa){grid-template-columns:repeat(4,minmax(0,1fr))}
+ .hub-decision button.is-copa{grid-column:1/-1;grid-template-columns:auto 1fr;align-items:center;min-height:106px;background-position:center 42%}
+}
+@media(max-width:740px){
+ .home-page .hub-decision{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .hub-decision button.hub-decision-card{padding:14px;gap:9px}
+ .hub-decision button.hub-decision-card.is-copa{min-height:106px}
+ .hub-decision-copy small{font-size:clamp(11px,3.3vw,13px)}
+ .hub-decision-badge{top:7px;right:7px}
+}
 .hub-timer-form{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0}
 .hub-timer-form label{display:grid;gap:6px;font-weight:700}
 .hub-timer-form input{padding:12px 14px;border-radius:10px;border:1px solid rgba(212,175,55,.45);background:rgba(0,0,0,.45);color:#fff;font-size:1.05rem;width:130px}
