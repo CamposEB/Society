@@ -1,6 +1,7 @@
 import { ApiError } from "./respond.js";
 import { text, optionalText, validateLane } from "./validate.js";
 import { canonicalHeroName } from "./catalog.js";
+import { mediaUrlForKey } from "./session.js";
 
 export const STREAMER_PLATFORMS = ["twitch", "youtube", "tiktok"];
 
@@ -50,7 +51,7 @@ export function serializeStreamer(row) {
     user_id: row.user_id,
     nick: row.nick ?? null,
     display_name: row.display_name ?? row.nick ?? null,
-    avatar_url: row.avatar_url ?? null,
+    avatar_url: mediaUrlForKey(row.avatar_r2_key) || row.avatar_url || null,
     avatar_r2_key: row.avatar_r2_key ?? null,
     avatar_focal_x: row.avatar_focal_x == null ? null : Number(row.avatar_focal_x),
     avatar_focal_y: row.avatar_focal_y == null ? null : Number(row.avatar_focal_y),

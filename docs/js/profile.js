@@ -592,7 +592,7 @@
   // ─────────────────────────────────────────────────────────
   const BADGE_DEFS = {
     dev: { color:"#ff5d6c", label:{dev:"Desenvolvedor (DEV)"}, defaultLabel:"Desenvolvedor verificado",
-      svg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 1.5l2.3 6.1 6.4.3-5 4 1.7 6.2-5.4-3.5-5.4 3.5 1.7-6.2-5-4 6.4-.3L12 1.5z"/></svg>' },
+      svg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.7-4-4 1.5-1.5 2.5 2.5 5.1-5.1 1.5 1.5-6.6 6.6z"/></svg>' },
     admin: { color:"#f5b942", label:{admin:"Administrador (ADM)"}, defaultLabel:"Administrador verificado",
       svg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2 20 5v6c0 5.2-3.3 9.1-8 11-4.7-1.9-8-5.8-8-11V5l8-3zm-1.1 13.7 5.4-5.4-1.5-1.5-3.9 3.9-1.8-1.8-1.5 1.5 3.3 3.3z"/></svg>' },
     mod: { color:"#3ddc84", label:{mod:"Moderador (MOD)"}, defaultLabel:"Moderador verificado",
@@ -600,8 +600,9 @@
     vip: { color:"#4c8dff", label:{vip:"VIP verificado"}, defaultLabel:"Conta verificada",
       svg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 1.5l2.85 2.28 3.57-.33 1.07 3.43 3.18 1.62-1.13 3.4 1.13 3.4-3.18 1.62-1.07 3.43-3.57-.33L12 22.5l-2.85-2.28-3.57.33-1.07-3.43-3.18-1.62 1.13-3.4-1.13-3.4 3.18-1.62 1.07-3.43 3.57.33L12 1.5zm-1.4 14.3l6.1-6.1-1.5-1.5-4.6 4.6-2.1-2.1-1.5 1.5 3.6 3.6z"/></svg>' },
     streamer: { color:"#ff5b65", label:{streamer:"Streamer"}, defaultLabel:"Streamer verificado",
-      svg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-5.8 31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6z"/></svg>' },
-    beta: { color:"#ff9d2e", label:{beta:"Beta Tester"}, defaultLabel:"Beta Tester", emoji:"🚧" },
+      svg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.7-4-4 1.5-1.5 2.5 2.5 5.1-5.1 1.5 1.5-6.6 6.6z"/></svg>' },
+    beta: { color:"#ff9d2e", label:{beta:"Beta Tester"}, defaultLabel:"Beta Tester",
+      svg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.7-4-4 1.5-1.5 2.5 2.5 5.1-5.1 1.5 1.5-6.6 6.6z"/></svg>' },
   };
   const ROLE_TO_BADGE = { dev:"dev", admin:"admin", mod:"mod", vip:"vip", streamer:"streamer", beta:"beta" };
 

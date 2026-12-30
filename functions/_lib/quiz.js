@@ -4,6 +4,7 @@ import { ApiError } from "./respond.js";
 import { nowSec, uuid } from "./db.js";
 import { todaySp, spDateDaysAgo } from "./coins.js";
 import { sha256Hex } from "./password.js";
+import { mediaUrlForKey } from "./session.js";
 
 export const QUIZ_QUESTIONS_PER_DAY = 5;
 export const QUIZ_CATEGORIES = ["herois", "itens", "rotas", "geral"];
@@ -197,7 +198,7 @@ export async function quizRanking(db, period) {
   }
   const whereClause = where ? `WHERE ${where} AND` : "WHERE";
   const { results } = await db.prepare(
-    `SELECT u.nick AS nick, u.display_name AS display_name, u.avatar_url AS avatar_url,
+    `SELECT u.nick AS nick, u.display_name AS display_name, u.avatar_url AS avatar_url, u.avatar_r2_key AS avatar_r2_key,
             SUM(qa.score) AS total, MAX(qa.score) AS best,
             COUNT(*) AS days, SUM(qa.coins_awarded) AS coins
        FROM quiz_attempts qa JOIN users u ON u.id = qa.user_id
@@ -210,7 +211,7 @@ export async function quizRanking(db, period) {
   return (results || []).map((r) => ({
     nick: r.nick,
     display_name: r.display_name,
-    avatar_url: r.avatar_url ?? null,
+    avatar_url: mediaUrlForKey(r.avatar_r2_key) || r.avatar_url || null,
     total: Number(r.total || 0),
     best: Number(r.best || 0),
     days: Number(r.days || 0),

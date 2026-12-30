@@ -82,7 +82,7 @@ export async function onRequestGet(context) {
           status: eff,
           muted_until: eff === "muted" ? Number(r.muted_until) : null,
           coins: Number(r.coins || 0),
-          avatar_url: r.avatar_url || mediaUrlForKey(r.avatar_r2_key),
+          avatar_url: mediaUrlForKey(r.avatar_r2_key) || r.avatar_url || null,
           avatar_focal_x: r.avatar_focal_x == null ? null : Number(r.avatar_focal_x),
           avatar_focal_y: r.avatar_focal_y == null ? null : Number(r.avatar_focal_y),
           avatar_zoom: r.avatar_zoom == null ? null : Number(r.avatar_zoom),

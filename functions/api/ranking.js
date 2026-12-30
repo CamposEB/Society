@@ -3,6 +3,7 @@
 import { json, errorResponse, ApiError } from "../_lib/respond.js";
 import { requireDb } from "../_lib/db.js";
 import { quizRanking } from "../_lib/quiz.js";
+import { mediaUrlForKey } from "../_lib/session.js";
 
 export async function onRequestGet(context) {
   try {
@@ -24,7 +25,7 @@ export async function onRequestGet(context) {
     if (type === "builds") {
       const { results } = await db.prepare(
         `SELECT b.id AS build_id, b.hero, b.lane, b.patch, b.likes_count,
-                u.nick AS nick, u.display_name AS display_name, u.avatar_url AS avatar_url
+                u.nick AS nick, u.display_name AS display_name, u.avatar_url AS avatar_url, u.avatar_r2_key AS avatar_r2_key
            FROM builds b JOIN users u ON u.id = b.author_id
           WHERE b.status = 'approved'
           ORDER BY b.likes_count DESC, b.created_at DESC LIMIT 20`,
@@ -37,13 +38,13 @@ export async function onRequestGet(context) {
           lane: r.lane ?? null,
           patch: r.patch ?? null,
           likes_count: Number(r.likes_count || 0),
-          author: { nick: r.nick, display_name: r.display_name, avatar_url: r.avatar_url ?? null },
+          author: { nick: r.nick, display_name: r.display_name, avatar_url: mediaUrlForKey(r.avatar_r2_key) || r.avatar_url || null },
         })),
       });
     }
 
     const { results } = await db.prepare(
-      `SELECT u.nick AS nick, u.display_name AS display_name, u.avatar_url AS avatar_url,
+      `SELECT u.nick AS nick, u.display_name AS display_name, u.avatar_url AS avatar_url, u.avatar_r2_key AS avatar_r2_key,
               COUNT(*) AS titles
          FROM tournaments t JOIN users u ON u.id = t.champion_id
         WHERE t.status = 'finished' AND t.champion_id IS NOT NULL
@@ -55,7 +56,7 @@ export async function onRequestGet(context) {
       ranking: (results || []).map((r) => ({
         nick: r.nick,
         display_name: r.display_name,
-        avatar_url: r.avatar_url ?? null,
+        avatar_url: mediaUrlForKey(r.avatar_r2_key) || r.avatar_url || null,
         titles: Number(r.titles || 0),
       })),
     });

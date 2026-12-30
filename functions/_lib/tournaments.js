@@ -3,6 +3,7 @@
 import { ApiError } from "./respond.js";
 import { nowSec, uuid } from "./db.js";
 import { creditCoins } from "./coins.js";
+import { mediaUrlForKey } from "./session.js";
 
 export function serializeTournament(row, { entriesCount = 0, champion = null } = {}) {
   if (!row) return null;
@@ -32,7 +33,7 @@ export async function getTournament(db, id) {
 
 export async function entriesWithUsers(db, tournamentId) {
   const { results } = await db.prepare(
-    `SELECT e.*, u.nick AS nick, u.display_name AS display_name, u.avatar_url AS avatar_url
+    `SELECT e.*, u.nick AS nick, u.display_name AS display_name, u.avatar_url AS avatar_url, u.avatar_r2_key AS avatar_r2_key
        FROM tournament_entries e JOIN users u ON u.id = e.user_id
       WHERE e.tournament_id = ?
       ORDER BY CASE WHEN e.seed IS NULL THEN 1 ELSE 0 END, e.seed ASC, e.created_at ASC, e.rowid ASC`,
@@ -41,7 +42,7 @@ export async function entriesWithUsers(db, tournamentId) {
     user_id: r.user_id,
     nick: r.nick,
     display_name: r.display_name,
-    avatar_url: r.avatar_url ?? null,
+    avatar_url: mediaUrlForKey(r.avatar_r2_key) || r.avatar_url || null,
     seed: r.seed == null ? null : Number(r.seed),
     status: r.status,
     created_at: Number(r.created_at),
@@ -54,16 +55,16 @@ function playerOf(row, idKey, nickPrefix) {
     id: row[idKey],
     nick: row[`${nickPrefix}_nick`] ?? null,
     display_name: row[`${nickPrefix}_display_name`] ?? null,
-    avatar_url: row[`${nickPrefix}_avatar_url`] ?? null,
+    avatar_url: mediaUrlForKey(row[`${nickPrefix}_avatar_r2_key`]) || row[`${nickPrefix}_avatar_url`] || null,
   };
 }
 
 export async function matchesWithUsers(db, tournamentId) {
   const { results } = await db.prepare(
     `SELECT m.*,
-            p1.nick AS p1_nick, p1.display_name AS p1_display_name, p1.avatar_url AS p1_avatar_url,
-            p2.nick AS p2_nick, p2.display_name AS p2_display_name, p2.avatar_url AS p2_avatar_url,
-            w.nick AS w_nick, w.display_name AS w_display_name, w.avatar_url AS w_avatar_url
+            p1.nick AS p1_nick, p1.display_name AS p1_display_name, p1.avatar_url AS p1_avatar_url, p1.avatar_r2_key AS p1_avatar_r2_key,
+            p2.nick AS p2_nick, p2.display_name AS p2_display_name, p2.avatar_url AS p2_avatar_url, p2.avatar_r2_key AS p2_avatar_r2_key,
+            w.nick AS w_nick, w.display_name AS w_display_name, w.avatar_url AS w_avatar_url, w.avatar_r2_key AS w_avatar_r2_key
        FROM tournament_matches m
        LEFT JOIN users p1 ON p1.id = m.player1_id
        LEFT JOIN users p2 ON p2.id = m.player2_id

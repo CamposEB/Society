@@ -823,6 +823,19 @@ function getIcon(tipo, nome){
       return false;
     });
     if (knownItem && knownItem.file) imageUrl = ITEM_IMAGE_DIR + knownItem.file + ".png";
+  } else if (tipo === "emblemas") {
+    const emblemSets = {
+      common: "common", comum: "common", "common emblem": "common", "emblema comum": "common",
+      tank: "tank", tanque: "tank", "custom tank": "tank",
+      assassin: "assassin", assassino: "assassin", assassina: "assassin",
+      mage: "mage", mago: "mage", maga: "mage",
+      fighter: "fighter", lutador: "fighter", lutadora: "fighter",
+      support: "support", suporte: "support", suporteador: "support",
+      marksman: "marksman", atirador: "marksman", atiradora: "marksman"
+    };
+    const first = nameLower.split(/[·|,/]/, 1)[0].trim();
+    const set = emblemSets[nameLower] || emblemSets[first] || emblemSets[nameSlug];
+    if (set) imageUrl = "/img/assets/emblems/" + set + ".webp";
   } else if (tipo === "feiticos") {
     const spellFiles = {
       "aegis": "aegis", "escudo": "aegis", "arrival": "arrival", "chegada": "arrival",

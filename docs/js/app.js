@@ -1124,8 +1124,8 @@ function communityPatchLabel(patch){
 function communityRating(entry){ return Number(entry.helpful || 0); }
 
 function homeCommunityRow(title, details, metric, destination, hero, buildId, buildEntry){
-  const button = el("button", null, "home-preview-row" + (hero ? " has-hero-icon" : ""));
-  button.type = "button";
+  const button = el(buildEntry ? "article" : "button", null, "home-preview-row" + (hero ? " has-hero-icon" : ""));
+  if (!buildEntry) button.type = "button";
   if (hero) button.append(getIcon("herois", hero));
   const copy = el("span", null, "home-preview-copy");
   copy.append(el("b", title), el("small", details));
@@ -1154,6 +1154,23 @@ function homeCommunityRow(title, details, metric, destination, hero, buildId, bu
   }
   const summary = el("span", null, "home-preview-summary");
   summary.append(el("small", metric), el("span", "→", "home-preview-arrow"));
+  if (buildEntry) {
+    const open = el("button", null, "home-preview-open");
+    open.type = "button";
+    open.append(copy, summary);
+    open.addEventListener("click", () => {
+      if (buildId && typeof window.openBuildDetailById === "function") window.openBuildDetailById(buildId);
+      else if (typeof window.openBuildDetail === "function") window.openBuildDetail(buildEntry);
+    });
+    const votes = { ...buildEntry,
+      helpful: Number(buildEntry.likes_count ?? buildEntry.helpful ?? 0),
+      not_helpful: Number(buildEntry.dislikes_count ?? buildEntry.not_helpful ?? 0),
+      my_vote: Number(buildEntry.my_vote ?? 0),
+      own: Boolean(buildEntry.own || buildEntry.author === SELF),
+      vote_supports_negative: buildEntry.vote_supports_negative !== false };
+    button.append(open, createCommunityVoteActions("builds", votes));
+    return button;
+  }
   button.append(copy, summary);
   button.setAttribute("aria-label", title + ". " + details + ". Abrir " +
     (destination === "builds" ? "builds" : "meta por rota"));
@@ -2107,6 +2124,19 @@ function getIcon(tipo, nome){
       return false;
     });
     if (knownItem && knownItem.file) imageUrl = ITEM_IMAGE_DIR + knownItem.file + ".png";
+  } else if (tipo === "emblemas") {
+    const emblemSets = {
+      common: "common", comum: "common", "common emblem": "common", "emblema comum": "common",
+      tank: "tank", tanque: "tank", "custom tank": "tank",
+      assassin: "assassin", assassino: "assassin", assassina: "assassin",
+      mage: "mage", mago: "mage", maga: "mage",
+      fighter: "fighter", lutador: "fighter", lutadora: "fighter",
+      support: "support", suporte: "support", suporteador: "support",
+      marksman: "marksman", atirador: "marksman", atiradora: "marksman"
+    };
+    const first = nameLower.split(/[·|,/]/, 1)[0].trim();
+    const set = emblemSets[nameLower] || emblemSets[first] || emblemSets[nameSlug];
+    if (set) imageUrl = "/img/assets/emblems/" + set + ".webp";
   } else if (tipo === "feiticos") {
     const spellFiles = {
       "bloody retribution": "bloody_retribution", "flame retribution": "flame_retribution",
@@ -2922,8 +2952,12 @@ function renderModSelf(){
 
   if (titleEl) titleEl.textContent = info.title;
   if (badgeEl) {
-    badgeEl.textContent = info.badge;
+    badgeEl.replaceChildren();
     badgeEl.className = "role-badge " + info.cls;
+    const verified = window.ProfileUI?.createVerifiedBadge?.(role, "profile-verified-badge-inline moderation-role-check");
+    if (verified) badgeEl.append(verified, document.createTextNode(info.badge));
+    else badgeEl.textContent = info.badge;
+    badgeEl.title = window.ProfileUI?.badgeLabelForRole?.(role) || info.title;
   }
   if (permsEl) {
     permsEl.textContent = "";

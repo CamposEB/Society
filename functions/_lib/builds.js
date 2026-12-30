@@ -42,7 +42,7 @@ export function serializeBuild(row, { vote = 0, voteSupport = true } = {}) {
       role: row.author_role ?? null,
       is_streamer: Boolean(Number(row.author_is_streamer || 0)),
       name_color: row.author_name_color ?? "default",
-      avatar_url: row.author_avatar_url || mediaUrlForKey(row.author_avatar_r2_key),
+      avatar_url: mediaUrlForKey(row.author_avatar_r2_key) || row.author_avatar_url || null,
       avatar_focal_x: row.author_avatar_focal_x == null ? null : Number(row.author_avatar_focal_x),
       avatar_focal_y: row.author_avatar_focal_y == null ? null : Number(row.author_avatar_focal_y),
       avatar_zoom: row.author_avatar_zoom == null ? null : Number(row.author_avatar_zoom),

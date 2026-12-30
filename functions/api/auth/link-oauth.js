@@ -47,7 +47,7 @@ export async function onRequestPost(context) {
       await db.prepare(
         "INSERT INTO auth_identities (provider, provider_uid, user_id, email, created_at) VALUES (?, ?, ?, ?, ?)",
       ).bind(pending.provider, pending.provider_uid, user.id, pending.email, now).run();
-      if (!user.avatar_url && pending.avatar_url) {
+      if (!user.avatar_url && !user.avatar_r2_key && pending.avatar_url) {
         await db.prepare("UPDATE users SET avatar_url = ? WHERE id = ?")
           .bind(pending.avatar_url, user.id).run();
         user.avatar_url = pending.avatar_url;

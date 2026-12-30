@@ -6,6 +6,7 @@ function validKey(path) {
   if (parts.some((part) => !part || part === "." || part === ".." || /[^a-z0-9.-]/i.test(part))) return false;
   const key = parts.join("/");
   return /^dori\/(?:hero|skills|skins)\/[a-z0-9-]+\.webp$/.test(key)
+    || /^emblems\/(?:common|tank|assassin|mage|fighter|support|marksman)\.webp$/.test(key)
     || /^spells\/[a-z0-9-]+\.webp$/.test(key)
     || /^shop\/(?:diamonds|weekly-pass|monthly-pass|skin|starlight)\.webp$/.test(key);
 }

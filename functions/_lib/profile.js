@@ -125,7 +125,7 @@ export function publicProfile(user, stats, cosmetics, viewer = null) {
     id: user.id,
     nick: user.nick,
     display_name: user.display_name,
-    avatar_url: user.avatar_url || mediaUrlForKey(user.avatar_r2_key),
+    avatar_url: mediaUrlForKey(user.avatar_r2_key) || user.avatar_url || null,
     banner_url: canSeeDetails ? (user.banner_url || mediaUrlForKey(user.banner_r2_key)) : null,
     avatar_r2_key: user.avatar_r2_key ?? null,
     banner_r2_key: canSeeDetails ? (user.banner_r2_key ?? null) : null,
