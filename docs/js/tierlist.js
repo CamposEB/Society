@@ -57,8 +57,8 @@
       side.className = 'tier-side';
       const letter = document.createElement('span'); letter.className = 'tier-letter'; letter.textContent = tier;
       const tname = document.createElement('span'); tname.className = 'tier-name'; tname.textContent = def.label;
-      const tdesc = document.createElement('small'); tdesc.className = 'tier-desc'; tdesc.textContent = def.desc + ' · ' + list.length + ' heróis';
-      side.append(letter, tname, tdesc);
+      const tcount = document.createElement('small'); tcount.className = 'tier-count-line'; tcount.textContent = list.length + ' heróis';
+      side.append(letter, tname, tcount);
       const grid = document.createElement('div');
       grid.className = 'tier-grid';
       if (!list.length) {

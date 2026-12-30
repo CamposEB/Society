@@ -246,7 +246,7 @@ const send = o => {
 window.appSend = send;
 window.send = send;
 
-const TITLES = {home:"", meta:"", builds:"", guide:"Guia do jogo", shop:"Loja", quiz:"Quiz do dia", tools:"", tournaments:"", streamers:"Streamers", tierlist:"Tier List", profile:"", settings:"", admin:"", heroes:"", hero:""};
+const TITLES = {home:"", meta:"", builds:"", guide:"Guia do jogo", shop:"Loja", quiz:"Quiz do dia", tools:"", tournaments:"", streamers:"Streamers", tierlist:"", profile:"", settings:"", admin:"", heroes:"", hero:""};
 
 let ws, SHOP = {}, ME = {coins:0, owned:[], equip:{}}, SELF = null, LFG = [];
 let PROFILE = {}, DM = {with:null}, DM_PROFILE_TARGET = null, UNREAD = 0, QZ = null;
