@@ -69,7 +69,8 @@
     [
       ["Escolher herói / counter", "heroes", "Catálogo completo de heróis"],
       ["Montar build", "builds", "Builds testadas pela comunidade"],
-      ["Ranking", "ranking", "Faixas, vitórias e MVPs"]
+      ["Ranking", "ranking", "Faixas, vitórias e MVPs"],
+      ["Tier List", "tierlist", "Meta S43 pelos números"]
     ].forEach(function (item) {
       var b = document.createElement("button");
       b.type = "button";

@@ -1,0 +1,2248 @@
+{
+  "generated": {
+    "source": "https://www.mobilelegends.com/rank/newsdetail/1287",
+    "patch": "2.2.38a",
+    "statsUpdated": "2026-12-29",
+    "heroes": 133
+  },
+  "formula": "score = (win - 50) * 2 + pick * 1.2 + ban * 0.35; S >= 13, A >= 5.5, B >= 0, C >= -3.5, D abaixo.",
+  "summary": {
+    "strongest": [
+      "Hirara",
+      "Marcel",
+      "Belerick",
+      "Sun"
+    ],
+    "topBans": [
+      {
+        "name": "Hirara",
+        "ban": 63.54
+      },
+      {
+        "name": "Belerick",
+        "ban": 50.14
+      },
+      {
+        "name": "Estes",
+        "ban": 46.22
+      }
+    ]
+  },
+  "tiers": {
+    "S": {
+      "label": "Ban/Pick Obrigatório",
+      "desc": "Ban ou pick obrigatório",
+      "count": 15
+    },
+    "A": {
+      "label": "Picks Fortes",
+      "desc": "Picks fortes e confiáveis",
+      "count": 25
+    },
+    "B": {
+      "label": "Escolhas Sólidas",
+      "desc": "Escolhas sólidas",
+      "count": 47
+    },
+    "C": {
+      "label": "Situacional",
+      "desc": "Situacional, depende do matchup",
+      "count": 25
+    },
+    "D": {
+      "label": "Fora do Meta",
+      "desc": "Fora do meta no momento",
+      "count": 21
+    }
+  },
+  "heroes": [
+    {
+      "slug": "hirara",
+      "name": "Hirara",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_38_1258_1/100_71224844b111f09367df00e4f9b97753.png",
+      "win": 52.33,
+      "pick": 0.68,
+      "ban": 63.54,
+      "score": 27.71,
+      "tier": "S",
+      "roles": [
+        "Assassin"
+      ],
+      "lanes": [
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "marcel",
+      "name": "Marcel",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_38_1258_1/100_df7603c292198bf4aa7b551d401ea5c1.png",
+      "win": 55.56,
+      "pick": 0.23,
+      "ban": 40.88,
+      "score": 25.7,
+      "tier": "S",
+      "roles": [
+        "Support"
+      ],
+      "lanes": [
+        "Roam"
+      ]
+    },
+    {
+      "slug": "belerick",
+      "name": "Belerick",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_8f60380e0242bd89dc298037d8b50dd4.jpg",
+      "win": 51.93,
+      "pick": 1.58,
+      "ban": 50.14,
+      "score": 23.31,
+      "tier": "S",
+      "roles": [
+        "Tank"
+      ],
+      "lanes": [
+        "Roam"
+      ]
+    },
+    {
+      "slug": "sun",
+      "name": "Sun",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_52b71c17a0458bf33a91ac52dff6a71d.jpg",
+      "win": 52.01,
+      "pick": 1.51,
+      "ban": 44.71,
+      "score": 21.48,
+      "tier": "S",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "EXP",
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "estes",
+      "name": "Estes",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_fc01c4db086cacb598108433aeaa1237.jpg",
+      "win": 52.17,
+      "pick": 0.59,
+      "ban": 46.22,
+      "score": 21.23,
+      "tier": "S",
+      "roles": [
+        "Support"
+      ],
+      "lanes": [
+        "Roam"
+      ]
+    },
+    {
+      "slug": "argus",
+      "name": "Argus",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_6cbdd961024b54a89c8496d1c0920017.jpg",
+      "win": 58.28,
+      "pick": 0.86,
+      "ban": 6.71,
+      "score": 19.94,
+      "tier": "S",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "EXP"
+      ]
+    },
+    {
+      "slug": "floryn",
+      "name": "Floryn",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_0f62ea30587c34b8855af43a801da156.jpg",
+      "win": 55.77,
+      "pick": 1,
+      "ban": 17.92,
+      "score": 19.01,
+      "tier": "S",
+      "roles": [
+        "Support"
+      ],
+      "lanes": [
+        "Roam"
+      ]
+    },
+    {
+      "slug": "obsidia",
+      "name": "Obsidia",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_38_1258_1/100_9c3daef5625bfade5c4cb8a219845dd3.png",
+      "win": 50.76,
+      "pick": 1.7,
+      "ban": 37.62,
+      "score": 16.73,
+      "tier": "S",
+      "roles": [
+        "Marksman"
+      ],
+      "lanes": [
+        "Gold"
+      ]
+    },
+    {
+      "slug": "saber",
+      "name": "Saber",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_a34d4efbc83556361b484f5d3d6cd463.jpg",
+      "win": 50.66,
+      "pick": 1.26,
+      "ban": 35.75,
+      "score": 15.34,
+      "tier": "S",
+      "roles": [
+        "Assassin"
+      ],
+      "lanes": [
+        "Jungle",
+        "Roam"
+      ]
+    },
+    {
+      "slug": "khufra",
+      "name": "Khufra",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_571398f137ae470543b88b51beabb5b6.jpg",
+      "win": 56.32,
+      "pick": 0.51,
+      "ban": 4.72,
+      "score": 14.9,
+      "tier": "S",
+      "roles": [
+        "Tank"
+      ],
+      "lanes": [
+        "Roam"
+      ]
+    },
+    {
+      "slug": "minotaur",
+      "name": "Minotaur",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_7368c6c9a42821e902a96d9071d8a0e4.jpg",
+      "win": 55.31,
+      "pick": 0.88,
+      "ban": 8.24,
+      "score": 14.56,
+      "tier": "S",
+      "roles": [
+        "Tank",
+        "Support"
+      ],
+      "lanes": [
+        "Roam"
+      ]
+    },
+    {
+      "slug": "bruno",
+      "name": "Bruno",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_a58a8659284c9b852c5fa025638ab888.jpg",
+      "win": 55.99,
+      "pick": 0.95,
+      "ban": 3.06,
+      "score": 14.19,
+      "tier": "S",
+      "roles": [
+        "Marksman"
+      ],
+      "lanes": [
+        "Gold"
+      ]
+    },
+    {
+      "slug": "carmilla",
+      "name": "Carmilla",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_e14d40da9b16a9c748844c25e4ac3668.jpg",
+      "win": 52.79,
+      "pick": 1.2,
+      "ban": 20.31,
+      "score": 14.13,
+      "tier": "S",
+      "roles": [
+        "Support",
+        "Tank"
+      ],
+      "lanes": [
+        "Roam"
+      ]
+    },
+    {
+      "slug": "diggie",
+      "name": "Diggie",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_ceff756a410df7945a46a50a359bc428.jpg",
+      "win": 55.74,
+      "pick": 0.2,
+      "ban": 6.74,
+      "score": 14.08,
+      "tier": "S",
+      "roles": [
+        "Support"
+      ],
+      "lanes": [
+        "Roam"
+      ]
+    },
+    {
+      "slug": "rafaela",
+      "name": "Rafaela",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_f5298620e2902c1c15fb11d5962486f2.jpg",
+      "win": 55.24,
+      "pick": 0.71,
+      "ban": 5.77,
+      "score": 13.35,
+      "tier": "S",
+      "roles": [
+        "Support"
+      ],
+      "lanes": [
+        "Roam"
+      ]
+    },
+    {
+      "slug": "popol-and-kupa",
+      "name": "Popol and Kupa",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_4e209cd7493f719891e723627e91628b.jpg",
+      "win": 55.65,
+      "pick": 0.46,
+      "ban": 0.54,
+      "score": 12.04,
+      "tier": "A",
+      "roles": [
+        "Marksman"
+      ],
+      "lanes": [
+        "Jungle",
+        "Gold"
+      ]
+    },
+    {
+      "slug": "lolita",
+      "name": "Lolita",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_c5c2d90810a4130242ae2aa5b5eb6257.jpg",
+      "win": 55.86,
+      "pick": 0.07,
+      "ban": 0.18,
+      "score": 11.87,
+      "tier": "A",
+      "roles": [
+        "Support",
+        "Tank"
+      ],
+      "lanes": [
+        "Roam"
+      ]
+    },
+    {
+      "slug": "gloo",
+      "name": "Gloo",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_973cc7ce68b9e7b2a90a78e8ba7069b8.jpg",
+      "win": 51.53,
+      "pick": 0.55,
+      "ban": 21.88,
+      "score": 11.38,
+      "tier": "A",
+      "roles": [
+        "Tank"
+      ],
+      "lanes": [
+        "Roam",
+        "EXP"
+      ]
+    },
+    {
+      "slug": "eudora",
+      "name": "Eudora",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_00844bbb210fe0884826629fb2ad5f27.jpg",
+      "win": 49.96,
+      "pick": 1.66,
+      "ban": 25.1,
+      "score": 10.7,
+      "tier": "A",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "kaja",
+      "name": "Kaja",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_10e88c83ee50f042543e6bf497285028.jpg",
+      "win": 51.76,
+      "pick": 0.72,
+      "ban": 17.98,
+      "score": 10.68,
+      "tier": "A",
+      "roles": [
+        "Support"
+      ],
+      "lanes": [
+        "Roam"
+      ]
+    },
+    {
+      "slug": "lukas",
+      "name": "Lukas",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_38_1258_1/100_63040edd0cf15b815fcbbb8b2d08d7f7.png",
+      "win": 51.98,
+      "pick": 0.77,
+      "ban": 15.11,
+      "score": 10.17,
+      "tier": "A",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "EXP",
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "valir",
+      "name": "Valir",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_4128d471ee828dad8fe9cf20bfe6a32e.jpg",
+      "win": 53.43,
+      "pick": 1.19,
+      "ban": 5.12,
+      "score": 10.08,
+      "tier": "A",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "guinevere",
+      "name": "Guinevere",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_a79d26deb05231749de96de6b5794e61.jpg",
+      "win": 52.81,
+      "pick": 1.42,
+      "ban": 6.66,
+      "score": 9.66,
+      "tier": "A",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "EXP"
+      ]
+    },
+    {
+      "slug": "minsitthar",
+      "name": "Minsitthar",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_f05d35785d6a3f4ad0b93c3723e84de3.jpg",
+      "win": 53.73,
+      "pick": 0.67,
+      "ban": 3.5,
+      "score": 9.49,
+      "tier": "A",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "EXP",
+        "Roam"
+      ]
+    },
+    {
+      "slug": "masha",
+      "name": "Masha",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_cb32a0d6ed6e8fa174aab72e61d9e6da.jpg",
+      "win": 53.84,
+      "pick": 0.16,
+      "ban": 4.2,
+      "score": 9.34,
+      "tier": "A",
+      "roles": [
+        "Fighter",
+        "Tank"
+      ],
+      "lanes": [
+        "EXP"
+      ]
+    },
+    {
+      "slug": "hanabi",
+      "name": "Hanabi",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_85db6d25e366e6b97f1e37a6d5e96ea9.jpg",
+      "win": 52.22,
+      "pick": 2.41,
+      "ban": 2.88,
+      "score": 8.34,
+      "tier": "A",
+      "roles": [
+        "Marksman"
+      ],
+      "lanes": [
+        "Gold"
+      ]
+    },
+    {
+      "slug": "xavier",
+      "name": "Xavier",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_08ccab74114f009b1f5993aedd1dd7a1.jpg",
+      "win": 52.23,
+      "pick": 1.99,
+      "ban": 4.03,
+      "score": 8.26,
+      "tier": "A",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "ling",
+      "name": "Ling",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_d83c16e9dc3f3b5bf619250518a34d81.jpg",
+      "win": 53.3,
+      "pick": 0.74,
+      "ban": 0.81,
+      "score": 7.77,
+      "tier": "A",
+      "roles": [
+        "Assassin"
+      ],
+      "lanes": [
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "bane",
+      "name": "Bane",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_95b0637731ea94edbc6c4da5ed20d75c.jpg",
+      "win": 53.56,
+      "pick": 0.34,
+      "ban": 0.26,
+      "score": 7.62,
+      "tier": "A",
+      "roles": [
+        "Fighter",
+        "Mage"
+      ],
+      "lanes": [
+        "Jungle",
+        "EXP"
+      ]
+    },
+    {
+      "slug": "edith",
+      "name": "Edith",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_3bd6f7e58da50b63652d18cf083ac256.jpg",
+      "win": 53.52,
+      "pick": 0.25,
+      "ban": 0.14,
+      "score": 7.39,
+      "tier": "A",
+      "roles": [
+        "Tank",
+        "Marksman"
+      ],
+      "lanes": [
+        "EXP",
+        "Roam"
+      ]
+    },
+    {
+      "slug": "aulus",
+      "name": "Aulus",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_4beb05b58c46e8c88d06e88a50cf67e2.jpg",
+      "win": 53.1,
+      "pick": 0.36,
+      "ban": 2.16,
+      "score": 7.39,
+      "tier": "A",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "Jungle",
+        "EXP"
+      ]
+    },
+    {
+      "slug": "alice",
+      "name": "Alice",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_7135bd847a78dca0147e79c38666ba5b.jpg",
+      "win": 51.05,
+      "pick": 0.73,
+      "ban": 12.33,
+      "score": 7.29,
+      "tier": "A",
+      "roles": [
+        "Tank",
+        "Mage"
+      ],
+      "lanes": [
+        "EXP",
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "aldous",
+      "name": "Aldous",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_24b9d1fdef5ed3b9a569c408df850233.jpg",
+      "win": 53.07,
+      "pick": 0.61,
+      "ban": 0.96,
+      "score": 7.21,
+      "tier": "A",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "EXP"
+      ]
+    },
+    {
+      "slug": "angela",
+      "name": "Angela",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_de614a9c4390c722d08ff6c8902025d2.jpg",
+      "win": 49.97,
+      "pick": 1.79,
+      "ban": 14.2,
+      "score": 7.06,
+      "tier": "A",
+      "roles": [
+        "Support"
+      ],
+      "lanes": [
+        "Roam"
+      ]
+    },
+    {
+      "slug": "melissa",
+      "name": "Melissa",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_c1a541876dc0c0434e645592a402ff35.jpg",
+      "win": 53.07,
+      "pick": 0.52,
+      "ban": 0.79,
+      "score": 7.04,
+      "tier": "A",
+      "roles": [
+        "Marksman"
+      ],
+      "lanes": [
+        "Gold"
+      ]
+    },
+    {
+      "slug": "silvanna",
+      "name": "Silvanna",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_c996b205b5d35cab1a1e8bdb993a7606.jpg",
+      "win": 52.65,
+      "pick": 0.9,
+      "ban": 1.56,
+      "score": 6.93,
+      "tier": "A",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "EXP"
+      ]
+    },
+    {
+      "slug": "irithel",
+      "name": "Irithel",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_8bdf0e2f05d6e7849c06ca9386c15349.jpg",
+      "win": 52.98,
+      "pick": 0.4,
+      "ban": 0.23,
+      "score": 6.52,
+      "tier": "A",
+      "roles": [
+        "Marksman"
+      ],
+      "lanes": [
+        "Gold"
+      ]
+    },
+    {
+      "slug": "natan",
+      "name": "Natan",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_41f7572b10bc5aeb16fe39482f95b018.jpg",
+      "win": 52.61,
+      "pick": 0.56,
+      "ban": 0.45,
+      "score": 6.05,
+      "tier": "A",
+      "roles": [
+        "Marksman"
+      ],
+      "lanes": [
+        "Gold"
+      ]
+    },
+    {
+      "slug": "lunox",
+      "name": "Lunox",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_7b6102875702371070406f9bd0feb3f6.jpg",
+      "win": 52.16,
+      "pick": 0.7,
+      "ban": 1.98,
+      "score": 5.85,
+      "tier": "A",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "suyou",
+      "name": "Suyou",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_38_1258_1/100_5e4ca70172332dde18bb1dc158ccc5c8.png",
+      "win": 51.25,
+      "pick": 1.49,
+      "ban": 4.44,
+      "score": 5.84,
+      "tier": "A",
+      "roles": [
+        "Assassin",
+        "Fighter"
+      ],
+      "lanes": [
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "gord",
+      "name": "Gord",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_014baf6366c6c635dca89c4b5878f1e0.jpg",
+      "win": 52.29,
+      "pick": 0.51,
+      "ban": 0.38,
+      "score": 5.32,
+      "tier": "B",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "zhask",
+      "name": "Zhask",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_a9f6679fb8953d89ea1b53f6ad7ec4ba.jpg",
+      "win": 52.36,
+      "pick": 0.32,
+      "ban": 0.32,
+      "score": 5.22,
+      "tier": "B",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "benedetta",
+      "name": "Benedetta",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_299a32ea6c9287501faff530532617b5.jpg",
+      "win": 52.02,
+      "pick": 0.43,
+      "ban": 0.49,
+      "score": 4.73,
+      "tier": "B",
+      "roles": [
+        "Assassin",
+        "Fighter"
+      ],
+      "lanes": [
+        "EXP"
+      ]
+    },
+    {
+      "slug": "hilda",
+      "name": "Hilda",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_566622b6b977fc85490d983169a83788.jpg",
+      "win": 50.12,
+      "pick": 0.58,
+      "ban": 10.51,
+      "score": 4.61,
+      "tier": "B",
+      "roles": [
+        "Fighter",
+        "Tank"
+      ],
+      "lanes": [
+        "Roam",
+        "EXP"
+      ]
+    },
+    {
+      "slug": "zetian",
+      "name": "Zetian",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_38_1258_1/100_8d965f05f84621a51f799aeb8fb5f4c4.png",
+      "win": 50.85,
+      "pick": 1.49,
+      "ban": 2.92,
+      "score": 4.51,
+      "tier": "B",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "cyclops",
+      "name": "Cyclops",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_6675619c7a532f918d9f567834690d55.jpg",
+      "win": 51.72,
+      "pick": 0.63,
+      "ban": 0.33,
+      "score": 4.31,
+      "tier": "B",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "kagura",
+      "name": "Kagura",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_1c0c51d1f28332cb1705ef28c49c90a9.jpg",
+      "win": 51.54,
+      "pick": 0.64,
+      "ban": 0.97,
+      "score": 4.19,
+      "tier": "B",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "kadita",
+      "name": "Kadita",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_b5bcc58bc3bd0462691c85c45a6c1cb1.jpg",
+      "win": 51.16,
+      "pick": 0.9,
+      "ban": 2.04,
+      "score": 4.11,
+      "tier": "B",
+      "roles": [
+        "Mage",
+        "Assassin"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "fredrinn",
+      "name": "Fredrinn",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_8fb05a9ade9e12e696c9e6b15991c0f3.jpg",
+      "win": 51.37,
+      "pick": 0.46,
+      "ban": 1.46,
+      "score": 3.8,
+      "tier": "B",
+      "roles": [
+        "Fighter",
+        "Tank"
+      ],
+      "lanes": [
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "natalia",
+      "name": "Natalia",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_2ad70b1e8501f7f7ef08e4e8951e19ec.jpg",
+      "win": 51.27,
+      "pick": 0.33,
+      "ban": 2.14,
+      "score": 3.69,
+      "tier": "B",
+      "roles": [
+        "Assassin"
+      ],
+      "lanes": [
+        "Jungle",
+        "Roam"
+      ]
+    },
+    {
+      "slug": "paquito",
+      "name": "Paquito",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_02466a857c46760a78265713eab7e39c.jpg",
+      "win": 50.33,
+      "pick": 1.02,
+      "ban": 5.06,
+      "score": 3.65,
+      "tier": "B",
+      "roles": [
+        "Fighter",
+        "Assassin"
+      ],
+      "lanes": [
+        "EXP"
+      ]
+    },
+    {
+      "slug": "atlas",
+      "name": "Atlas",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_92f134bd7485a1596b2e8d1c5d28da9e.jpg",
+      "win": 50.79,
+      "pick": 0.63,
+      "ban": 3.7,
+      "score": 3.63,
+      "tier": "B",
+      "roles": [
+        "Tank"
+      ],
+      "lanes": [
+        "Roam"
+      ]
+    },
+    {
+      "slug": "lesley",
+      "name": "Lesley",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_5bbcf52dc317a3f64f8baabb577c00d0.jpg",
+      "win": 48.63,
+      "pick": 2.28,
+      "ban": 10.25,
+      "score": 3.58,
+      "tier": "B",
+      "roles": [
+        "Marksman",
+        "Assassin"
+      ],
+      "lanes": [
+        "Gold"
+      ]
+    },
+    {
+      "slug": "kalea",
+      "name": "Kalea",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_38_1258_1/100_4f3d4649e301c76daf20bd8811f3095c.png",
+      "win": 50.14,
+      "pick": 0.46,
+      "ban": 7.09,
+      "score": 3.31,
+      "tier": "B",
+      "roles": [
+        "Support",
+        "Fighter"
+      ],
+      "lanes": [
+        "Roam"
+      ]
+    },
+    {
+      "slug": "yi-sun-shin",
+      "name": "Yi Sun-shin",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_891fc37964908684f554ca6a552c82e0.jpg",
+      "win": 50.61,
+      "pick": 1.12,
+      "ban": 2.1,
+      "score": 3.3,
+      "tier": "B",
+      "roles": [
+        "Assassin",
+        "Marksman"
+      ],
+      "lanes": [
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "badang",
+      "name": "Badang",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_8e686dc295c2659b63909e87b54e966e.jpg",
+      "win": 50.06,
+      "pick": 1.28,
+      "ban": 4.37,
+      "score": 3.19,
+      "tier": "B",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "Roam",
+        "EXP"
+      ]
+    },
+    {
+      "slug": "yve",
+      "name": "Yve",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_58b166125e207a31bd2c8e57b3dc34d7.jpg",
+      "win": 51.39,
+      "pick": 0.04,
+      "ban": 0.04,
+      "score": 2.84,
+      "tier": "B",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "karrie",
+      "name": "Karrie",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_f1814a99af8c860a5755b4b0ad911f80.jpg",
+      "win": 50.65,
+      "pick": 0.81,
+      "ban": 1.32,
+      "score": 2.73,
+      "tier": "B",
+      "roles": [
+        "Marksman"
+      ],
+      "lanes": [
+        "Gold"
+      ]
+    },
+    {
+      "slug": "freya",
+      "name": "Freya",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_0059b3d4c9f5db098fa053074d27e7ec.jpg",
+      "win": 49.4,
+      "pick": 0.8,
+      "ban": 8.43,
+      "score": 2.71,
+      "tier": "B",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "EXP",
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "nolan",
+      "name": "Nolan",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_77ac5c8f1a48a10e7c1beb78ac862c2e.jpg",
+      "win": 46.61,
+      "pick": 1.2,
+      "ban": 22.93,
+      "score": 2.69,
+      "tier": "B",
+      "roles": [
+        "Assassin"
+      ],
+      "lanes": [
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "uranus",
+      "name": "Uranus",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_5304cfee29d52b0623adcce7062c6f9a.jpg",
+      "win": 50.81,
+      "pick": 0.44,
+      "ban": 0.72,
+      "score": 2.4,
+      "tier": "B",
+      "roles": [
+        "Tank"
+      ],
+      "lanes": [
+        "EXP"
+      ]
+    },
+    {
+      "slug": "selena",
+      "name": "Selena",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_c1eed4818def633691e406d12d51650c.jpg",
+      "win": 50.21,
+      "pick": 1.02,
+      "ban": 1.92,
+      "score": 2.32,
+      "tier": "B",
+      "roles": [
+        "Assassin",
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "terizla",
+      "name": "Terizla",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_dabb8e730ac419d0c20cfe866797a610.jpg",
+      "win": 50.81,
+      "pick": 0.36,
+      "ban": 0.2,
+      "score": 2.12,
+      "tier": "B",
+      "roles": [
+        "Fighter",
+        "Tank"
+      ],
+      "lanes": [
+        "EXP"
+      ]
+    },
+    {
+      "slug": "ruby",
+      "name": "Ruby",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_48351f7507f74f98c8d2299b410fe2ff.jpg",
+      "win": 50.77,
+      "pick": 0.37,
+      "ban": 0.4,
+      "score": 2.12,
+      "tier": "B",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "EXP"
+      ]
+    },
+    {
+      "slug": "x-borg",
+      "name": "X.Borg",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_3c95c664318bd2e9c61d8d7e15578ff5.jpg",
+      "win": 50.52,
+      "pick": 0.5,
+      "ban": 1.38,
+      "score": 2.12,
+      "tier": "B",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "EXP"
+      ]
+    },
+    {
+      "slug": "khaleed",
+      "name": "Khaleed",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_2c011296c9c9a46013034896c2898d52.jpg",
+      "win": 50.9,
+      "pick": 0.11,
+      "ban": 0.11,
+      "score": 1.97,
+      "tier": "B",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "Roam",
+        "EXP"
+      ]
+    },
+    {
+      "slug": "joy",
+      "name": "Joy",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_574083a409728dd6b47f89f9059932ac.jpg",
+      "win": 50.6,
+      "pick": 0.26,
+      "ban": 0.95,
+      "score": 1.84,
+      "tier": "B",
+      "roles": [
+        "Assassin"
+      ],
+      "lanes": [
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "sora",
+      "name": "Sora",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_38_1258_1/100_8143d7bbd4318d7c699908e808de885e.png",
+      "win": 49.65,
+      "pick": 0.74,
+      "ban": 4.7,
+      "score": 1.83,
+      "tier": "B",
+      "roles": [
+        "Fighter",
+        "Assassin"
+      ],
+      "lanes": [
+        "EXP"
+      ]
+    },
+    {
+      "slug": "karina",
+      "name": "Karina",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_e0e319c392191e1c089270ce257b9af8.jpg",
+      "win": 48.36,
+      "pick": 0.96,
+      "ban": 11.27,
+      "score": 1.82,
+      "tier": "B",
+      "roles": [
+        "Assassin"
+      ],
+      "lanes": [
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "brody",
+      "name": "Brody",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_59bbe13e82041e67c6b1797b8776a461.jpg",
+      "win": 50.22,
+      "pick": 0.69,
+      "ban": 0.94,
+      "score": 1.6,
+      "tier": "B",
+      "roles": [
+        "Marksman"
+      ],
+      "lanes": [
+        "Gold"
+      ]
+    },
+    {
+      "slug": "clint",
+      "name": "Clint",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_f7716a349ae9c5119841031df22210ed.jpg",
+      "win": 50.2,
+      "pick": 0.71,
+      "ban": 0.57,
+      "score": 1.45,
+      "tier": "B",
+      "roles": [
+        "Marksman"
+      ],
+      "lanes": [
+        "Gold"
+      ]
+    },
+    {
+      "slug": "novaria",
+      "name": "Novaria",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_616ae60984f5efeb204c00dadf5930cc.jpg",
+      "win": 49.48,
+      "pick": 1.2,
+      "ban": 2.53,
+      "score": 1.29,
+      "tier": "B",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "miya",
+      "name": "Miya",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_7c5b221cf1f95a1f06da1b7b644adfec.jpg",
+      "win": 48.96,
+      "pick": 2.1,
+      "ban": 2.4,
+      "score": 1.28,
+      "tier": "B",
+      "roles": [
+        "Marksman"
+      ],
+      "lanes": [
+        "Gold"
+      ]
+    },
+    {
+      "slug": "moskov",
+      "name": "Moskov",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_4c2ea289662fc611c3e6838033b0048e.jpg",
+      "win": 50.1,
+      "pick": 0.8,
+      "ban": 0.24,
+      "score": 1.24,
+      "tier": "B",
+      "roles": [
+        "Marksman"
+      ],
+      "lanes": [
+        "Gold"
+      ]
+    },
+    {
+      "slug": "phoveus",
+      "name": "Phoveus",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_250c4be7ee7b3d5d17248d9e7050fb15.jpg",
+      "win": 50.09,
+      "pick": 0.31,
+      "ban": 1.05,
+      "score": 0.92,
+      "tier": "B",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "EXP"
+      ]
+    },
+    {
+      "slug": "vale",
+      "name": "Vale",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_a87514553259e474440f23055c229295.jpg",
+      "win": 50.1,
+      "pick": 0.46,
+      "ban": 0.15,
+      "score": 0.8,
+      "tier": "B",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "hanzo",
+      "name": "Hanzo",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_79f053a70517e5544b93b0070bc7807d.jpg",
+      "win": 49.63,
+      "pick": 0.34,
+      "ban": 3.1,
+      "score": 0.75,
+      "tier": "B",
+      "roles": [
+        "Assassin"
+      ],
+      "lanes": [
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "beatrix",
+      "name": "Beatrix",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_3ae0e1386765b20b92fce0757fda6083.jpg",
+      "win": 49.88,
+      "pick": 0.65,
+      "ban": 0.51,
+      "score": 0.72,
+      "tier": "B",
+      "roles": [
+        "Marksman"
+      ],
+      "lanes": [
+        "Gold"
+      ]
+    },
+    {
+      "slug": "akai",
+      "name": "Akai",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_97d987784b17e25683dd6c914eb7be7f.jpg",
+      "win": 50.04,
+      "pick": 0.29,
+      "ban": 0.75,
+      "score": 0.69,
+      "tier": "B",
+      "roles": [
+        "Tank"
+      ],
+      "lanes": [
+        "Roam"
+      ]
+    },
+    {
+      "slug": "cecilion",
+      "name": "Cecilion",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_fe2bed368a4a7419ac558327b07d1b2b.jpg",
+      "win": 50,
+      "pick": 0.53,
+      "ban": 0.12,
+      "score": 0.68,
+      "tier": "B",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "roger",
+      "name": "Roger",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_ef34009d11ca660530b70a55cb3af71b.jpg",
+      "win": 50.16,
+      "pick": 0.23,
+      "ban": 0.07,
+      "score": 0.62,
+      "tier": "B",
+      "roles": [
+        "Fighter",
+        "Marksman"
+      ],
+      "lanes": [
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "barats",
+      "name": "Barats",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_adbd4f14b53db6513f0481705ed8ee48.jpg",
+      "win": 49.97,
+      "pick": 0.31,
+      "ban": 0.59,
+      "score": 0.52,
+      "tier": "B",
+      "roles": [
+        "Tank",
+        "Fighter"
+      ],
+      "lanes": [
+        "EXP",
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "lapu-lapu",
+      "name": "Lapu-Lapu",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_4c693b541abb917905cc6ca4c0bcb845.jpg",
+      "win": 49.9,
+      "pick": 0.48,
+      "ban": 0.41,
+      "score": 0.52,
+      "tier": "B",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "EXP"
+      ]
+    },
+    {
+      "slug": "jawhead",
+      "name": "Jawhead",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_fb3df6d1b46ff9329745dab3bc2cd45b.jpg",
+      "win": 49.79,
+      "pick": 0.54,
+      "ban": 0.68,
+      "score": 0.47,
+      "tier": "B",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "EXP",
+        "Roam"
+      ]
+    },
+    {
+      "slug": "wanwan",
+      "name": "Wanwan",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_4ef161612790082db12838fc04c86643.jpg",
+      "win": 49.93,
+      "pick": 0.25,
+      "ban": 0.43,
+      "score": 0.31,
+      "tier": "B",
+      "roles": [
+        "Marksman"
+      ],
+      "lanes": [
+        "Gold"
+      ]
+    },
+    {
+      "slug": "leomord",
+      "name": "Leomord",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_ad98bd699e43dda5b217ef39cd1ef260.jpg",
+      "win": 49.83,
+      "pick": 0.22,
+      "ban": 0.4,
+      "score": 0.06,
+      "tier": "B",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "faramis",
+      "name": "Faramis",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_061a2f01346a777593c66b0f80fede0d.jpg",
+      "win": 49.92,
+      "pick": 0.07,
+      "ban": 0.28,
+      "score": 0.02,
+      "tier": "B",
+      "roles": [
+        "Support",
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "ixia",
+      "name": "Ixia",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_edfaa19ee9ec75545eb74e675886059c.jpg",
+      "win": 49.39,
+      "pick": 0.8,
+      "ban": 0.7,
+      "score": -0.01,
+      "tier": "C",
+      "roles": [
+        "Marksman"
+      ],
+      "lanes": [
+        "Gold"
+      ]
+    },
+    {
+      "slug": "johnson",
+      "name": "Johnson",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_0d351f0e1d4dbda112b53818afadadb8.jpg",
+      "win": 49.16,
+      "pick": 0.83,
+      "ban": 1.92,
+      "score": -0.01,
+      "tier": "C",
+      "roles": [
+        "Tank",
+        "Support"
+      ],
+      "lanes": [
+        "Roam"
+      ]
+    },
+    {
+      "slug": "zhuxin",
+      "name": "Zhuxin",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_8b6a9cadd1c781a56ae68b2a1ebe8d8f.jpg",
+      "win": 49.81,
+      "pick": 0.14,
+      "ban": 0.23,
+      "score": -0.13,
+      "tier": "C",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "vexana",
+      "name": "Vexana",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_68354f4ee2a8dfb79801cf122f1046d8.jpg",
+      "win": 48.98,
+      "pick": 1.23,
+      "ban": 0.68,
+      "score": -0.33,
+      "tier": "C",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "yu-zhong",
+      "name": "Yu Zhong",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_c751a6b50bf2c583747097430c575fc9.jpg",
+      "win": 49.14,
+      "pick": 0.68,
+      "ban": 0.98,
+      "score": -0.56,
+      "tier": "C",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "EXP"
+      ]
+    },
+    {
+      "slug": "aamon",
+      "name": "Aamon",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_51ae6eb2b9d766791b1c60acb30d550f.jpg",
+      "win": 48.89,
+      "pick": 0.67,
+      "ban": 2.22,
+      "score": -0.64,
+      "tier": "C",
+      "roles": [
+        "Assassin"
+      ],
+      "lanes": [
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "hylos",
+      "name": "Hylos",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_ce0d49d4803ed6c58a893d245a900c66.jpg",
+      "win": 49.43,
+      "pick": 0.25,
+      "ban": 0.18,
+      "score": -0.78,
+      "tier": "C",
+      "roles": [
+        "Tank"
+      ],
+      "lanes": [
+        "Roam"
+      ]
+    },
+    {
+      "slug": "alucard",
+      "name": "Alucard",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_723ce331bc58554e6f92079c9a54aea5.jpg",
+      "win": 49.29,
+      "pick": 0.44,
+      "ban": 0.25,
+      "score": -0.8,
+      "tier": "C",
+      "roles": [
+        "Fighter",
+        "Assassin"
+      ],
+      "lanes": [
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "layla",
+      "name": "Layla",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_995227993612d04468f763d6c66dcd1a.jpg",
+      "win": 48.72,
+      "pick": 1.19,
+      "ban": 0.93,
+      "score": -0.81,
+      "tier": "C",
+      "roles": [
+        "Marksman"
+      ],
+      "lanes": [
+        "Gold"
+      ]
+    },
+    {
+      "slug": "odette",
+      "name": "Odette",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_dfa2e7ae3f270b7641b43f9a9079c41b.jpg",
+      "win": 49.17,
+      "pick": 0.56,
+      "ban": 0.21,
+      "score": -0.91,
+      "tier": "C",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "esmeralda",
+      "name": "Esmeralda",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_d0d6c9e217dcb7a191bc81bbcdd08ce2.jpg",
+      "win": 48.45,
+      "pick": 0.89,
+      "ban": 2.88,
+      "score": -1.02,
+      "tier": "C",
+      "roles": [
+        "Tank",
+        "Mage"
+      ],
+      "lanes": [
+        "EXP"
+      ]
+    },
+    {
+      "slug": "gusion",
+      "name": "Gusion",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_7bbbe61245a37a818b24e95d097a02f0.jpg",
+      "win": 48.16,
+      "pick": 1.26,
+      "ban": 2.79,
+      "score": -1.19,
+      "tier": "C",
+      "roles": [
+        "Assassin"
+      ],
+      "lanes": [
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "julian",
+      "name": "Julian",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_8359a497952c5215b70b47373e168cfe.jpg",
+      "win": 48.92,
+      "pick": 0.6,
+      "ban": 0.58,
+      "score": -1.24,
+      "tier": "C",
+      "roles": [
+        "Assassin",
+        "Fighter"
+      ],
+      "lanes": [
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "yin",
+      "name": "Yin",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_a33bb8889533a8104dd3b84f5e89f5a5.jpg",
+      "win": 48.41,
+      "pick": 0.81,
+      "ban": 2.23,
+      "score": -1.43,
+      "tier": "C",
+      "roles": [
+        "Fighter",
+        "Assassin"
+      ],
+      "lanes": [
+        "Jungle",
+        "EXP"
+      ]
+    },
+    {
+      "slug": "hayabusa",
+      "name": "Hayabusa",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_41f3b77867e66780da9b5890dfb9964a.jpg",
+      "win": 48.54,
+      "pick": 0.75,
+      "ban": 1.3,
+      "score": -1.57,
+      "tier": "C",
+      "roles": [
+        "Assassin"
+      ],
+      "lanes": [
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "lylia",
+      "name": "Lylia",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_781a08aa6bdfd386c6aab8261163217e.jpg",
+      "win": 48.77,
+      "pick": 0.49,
+      "ban": 0.33,
+      "score": -1.76,
+      "tier": "C",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "claude",
+      "name": "Claude",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_2321faee1f32b66b4bfa82f1cd7ce129.jpg",
+      "win": 48.64,
+      "pick": 0.7,
+      "ban": 0.19,
+      "score": -1.81,
+      "tier": "C",
+      "roles": [
+        "Marksman"
+      ],
+      "lanes": [
+        "Gold"
+      ]
+    },
+    {
+      "slug": "arlott",
+      "name": "Arlott",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_c860ff197fcb694b90c0b7b7beb8ddc0.jpg",
+      "win": 48.62,
+      "pick": 0.5,
+      "ban": 0.84,
+      "score": -1.87,
+      "tier": "C",
+      "roles": [
+        "Fighter",
+        "Assassin"
+      ],
+      "lanes": [
+        "EXP"
+      ]
+    },
+    {
+      "slug": "harith",
+      "name": "Harith",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_c0492b8461a173c5e22f141589716604.jpg",
+      "win": 48.95,
+      "pick": 0.15,
+      "ban": 0.06,
+      "score": -1.9,
+      "tier": "C",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Gold"
+      ]
+    },
+    {
+      "slug": "aurora",
+      "name": "Aurora",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_4760ac03ef7df2f0a3f39c9a4b3a033b.jpg",
+      "win": 48.49,
+      "pick": 0.75,
+      "ban": 0.37,
+      "score": -1.99,
+      "tier": "C",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "zilong",
+      "name": "Zilong",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_754c164566eda94a8086593d9af23f46.jpg",
+      "win": 47.72,
+      "pick": 1.53,
+      "ban": 1.57,
+      "score": -2.17,
+      "tier": "C",
+      "roles": [
+        "Fighter",
+        "Assassin"
+      ],
+      "lanes": [
+        "EXP"
+      ]
+    },
+    {
+      "slug": "thamuz",
+      "name": "Thamuz",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_0451a9cbf5db0669ca787a7102fd7499.jpg",
+      "win": 47.94,
+      "pick": 0.88,
+      "ban": 1.75,
+      "score": -2.45,
+      "tier": "C",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "EXP"
+      ]
+    },
+    {
+      "slug": "cici",
+      "name": "Cici",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_d83b2e9d43ebc7247cba68643a411bd3.jpg",
+      "win": 48.31,
+      "pick": 0.42,
+      "ban": 0.79,
+      "score": -2.6,
+      "tier": "C",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "EXP"
+      ]
+    },
+    {
+      "slug": "harley",
+      "name": "Harley",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_262404fbd4d857939d88ef144f35aa27.jpg",
+      "win": 47.82,
+      "pick": 0.76,
+      "ban": 1.83,
+      "score": -2.81,
+      "tier": "C",
+      "roles": [
+        "Assassin",
+        "Mage"
+      ],
+      "lanes": [
+        "Jungle",
+        "Mid"
+      ]
+    },
+    {
+      "slug": "alpha",
+      "name": "Alpha",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_cd0dfb56d9e1b111f5f8d6a2c80a7e46.jpg",
+      "win": 47.78,
+      "pick": 1.11,
+      "ban": 0.54,
+      "score": -2.92,
+      "tier": "C",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "Jungle",
+        "EXP"
+      ]
+    },
+    {
+      "slug": "helcurt",
+      "name": "Helcurt",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_65be14656935f49b259fdeaee092307a.jpg",
+      "win": 47.05,
+      "pick": 0.65,
+      "ban": 3.98,
+      "score": -3.73,
+      "tier": "D",
+      "roles": [
+        "Assassin"
+      ],
+      "lanes": [
+        "Jungle",
+        "Roam"
+      ]
+    },
+    {
+      "slug": "chang-e",
+      "name": "Chang'e",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_1a83b36d153da3b8ff250a33df0abf6c.jpg",
+      "win": 47.73,
+      "pick": 0.54,
+      "ban": 0.21,
+      "score": -3.82,
+      "tier": "D",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "nana",
+      "name": "Nana",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_4d1034219db5d3da420b941b4bb94ecc.jpg",
+      "win": 46.81,
+      "pick": 1.42,
+      "ban": 2.27,
+      "score": -3.88,
+      "tier": "D",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "dyrroth",
+      "name": "Dyrroth",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_7c963e904af6713c39623870a1fc7e71.jpg",
+      "win": 46.84,
+      "pick": 1.53,
+      "ban": 1.3,
+      "score": -4.03,
+      "tier": "D",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "EXP",
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "kimmy",
+      "name": "Kimmy",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_b0488bd296b732c713092abb9feb427c.jpg",
+      "win": 47.39,
+      "pick": 0.61,
+      "ban": 0.37,
+      "score": -4.36,
+      "tier": "D",
+      "roles": [
+        "Marksman",
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "mathilda",
+      "name": "Mathilda",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_1592c36a17a9b513d8b12ddb16e33d8c.jpg",
+      "win": 47.31,
+      "pick": 0.21,
+      "ban": 0.92,
+      "score": -4.81,
+      "tier": "D",
+      "roles": [
+        "Support",
+        "Assassin"
+      ],
+      "lanes": [
+        "Roam"
+      ]
+    },
+    {
+      "slug": "chip",
+      "name": "Chip",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_2d61834632c94c00344b2ae0e08354e2.jpg",
+      "win": 47.42,
+      "pick": 0.04,
+      "ban": 0.29,
+      "score": -5.01,
+      "tier": "D",
+      "roles": [
+        "Support",
+        "Tank"
+      ],
+      "lanes": [
+        "Roam"
+      ]
+    },
+    {
+      "slug": "baxia",
+      "name": "Baxia",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_2fee69d1c7794406d68ad208bde45b95.jpg",
+      "win": 47.38,
+      "pick": 0.08,
+      "ban": 0.14,
+      "score": -5.09,
+      "tier": "D",
+      "roles": [
+        "Tank"
+      ],
+      "lanes": [
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "martis",
+      "name": "Martis",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_024f6f2bf8e25d31120c28ded1fe98db.jpg",
+      "win": 46.83,
+      "pick": 0.64,
+      "ban": 0.48,
+      "score": -5.4,
+      "tier": "D",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "Jungle",
+        "EXP"
+      ]
+    },
+    {
+      "slug": "tigreal",
+      "name": "Tigreal",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_a9d93ed3dd0d1385f25372eda0aa10e7.jpg",
+      "win": 44.96,
+      "pick": 2.03,
+      "ban": 6.17,
+      "score": -5.48,
+      "tier": "D",
+      "roles": [
+        "Tank"
+      ],
+      "lanes": [
+        "Roam"
+      ]
+    },
+    {
+      "slug": "grock",
+      "name": "Grock",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_b1963659b31149ae0d4640ff2ad6a6cd.jpg",
+      "win": 46.9,
+      "pick": 0.34,
+      "ban": 0.62,
+      "score": -5.58,
+      "tier": "D",
+      "roles": [
+        "Tank",
+        "Fighter"
+      ],
+      "lanes": [
+        "Roam"
+      ]
+    },
+    {
+      "slug": "luo-yi",
+      "name": "Luo Yi",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_45ed52f05d2288e0c87ca858d7f66f23.jpg",
+      "win": 47.04,
+      "pick": 0.13,
+      "ban": 0.05,
+      "score": -5.75,
+      "tier": "D",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "pharsa",
+      "name": "Pharsa",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_7104968f6a2006df3b593fb9dfb4fe1a.jpg",
+      "win": 46.82,
+      "pick": 0.27,
+      "ban": 0.12,
+      "score": -5.99,
+      "tier": "D",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "lancelot",
+      "name": "Lancelot",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_09e352c183e12e34ea4c9ecce82c69be.jpg",
+      "win": 46.08,
+      "pick": 0.91,
+      "ban": 1.29,
+      "score": -6.3,
+      "tier": "D",
+      "roles": [
+        "Assassin"
+      ],
+      "lanes": [
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "chou",
+      "name": "Chou",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_5a72a356046a7345112c52b79b7372e3.jpg",
+      "win": 45.04,
+      "pick": 1.02,
+      "ban": 2.87,
+      "score": -7.69,
+      "tier": "D",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "EXP",
+        "Roam"
+      ]
+    },
+    {
+      "slug": "franco",
+      "name": "Franco",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_d02349fec3a4ebd4986743d32c95ca17.jpg",
+      "win": 43.84,
+      "pick": 1.17,
+      "ban": 3.45,
+      "score": -9.71,
+      "tier": "D",
+      "roles": [
+        "Tank"
+      ],
+      "lanes": [
+        "Roam"
+      ]
+    },
+    {
+      "slug": "gatotkaca",
+      "name": "Gatotkaca",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_6554b94d8ee14d8eb24ad655c6ea9896.jpg",
+      "win": 44.71,
+      "pick": 0.47,
+      "ban": 0.26,
+      "score": -9.92,
+      "tier": "D",
+      "roles": [
+        "Tank",
+        "Fighter"
+      ],
+      "lanes": [
+        "Roam",
+        "EXP"
+      ]
+    },
+    {
+      "slug": "balmond",
+      "name": "Balmond",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_78258580fdcd4461a47331ddf0526bdd.jpg",
+      "win": 44.61,
+      "pick": 0.54,
+      "ban": 0.33,
+      "score": -10.02,
+      "tier": "D",
+      "roles": [
+        "Fighter"
+      ],
+      "lanes": [
+        "Jungle"
+      ]
+    },
+    {
+      "slug": "granger",
+      "name": "Granger",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_3342c4916fa8afc548bf6f5dc137ef26.jpg",
+      "win": 43.22,
+      "pick": 1.39,
+      "ban": 1.89,
+      "score": -11.23,
+      "tier": "D",
+      "roles": [
+        "Marksman"
+      ],
+      "lanes": [
+        "Gold"
+      ]
+    },
+    {
+      "slug": "valentina",
+      "name": "Valentina",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_f171b947b9c40f0560f191147054facb.jpg",
+      "win": 43.97,
+      "pick": 0.16,
+      "ban": 0.11,
+      "score": -11.83,
+      "tier": "D",
+      "roles": [
+        "Mage"
+      ],
+      "lanes": [
+        "Mid"
+      ]
+    },
+    {
+      "slug": "fanny",
+      "name": "Fanny",
+      "icon": "https://akmweb.youngjoygame.com/web/svnres/file/test/homepage_2_2_16_1232_1/100_d8f0442a59e3a585218223e57372ea8a.jpg",
+      "win": 43.24,
+      "pick": 0.62,
+      "ban": 2.02,
+      "score": -12.07,
+      "tier": "D",
+      "roles": [
+        "Assassin"
+      ],
+      "lanes": [
+        "Jungle"
+      ]
+    }
+  ]
+}

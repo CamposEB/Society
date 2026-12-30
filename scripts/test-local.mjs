@@ -1406,6 +1406,16 @@ async function main() {
     r = await api("GET", `/api/users/${s2Nick}`);
     check("recusado n?o ganha selo de parceiro", r.status === 200 && r.data?.profile?.is_streamer !== true, `is_streamer=${r.data?.profile?.is_streamer}`);
 
+    const s3Nick = `st3${SUFFIX}`.slice(0, 14);
+    r = await api("POST", "/api/auth/register", { body: { nick: s3Nick, email: `streamer3${SUFFIX}@exemplo.com`, password } });
+    const s3Cookie = r.cookie;
+    r = await api("POST", "/api/streamers/apply", { cookie: s3Cookie, body: { platform: "youtube", channel_name: "Canal Teste Horario", channel_url: "https://www.youtube.com/@canalteste3", schedule: "teste" } });
+    const appId3 = r.data?.application?.id;
+    r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "approve_streamer", target_type: "streamer", target_id: appId3 } });
+    check("aprova streamer com horário teste", r.status === 200, `status=${r.status}`);
+    r = await api("GET", "/api/streamers");
+    check("horário teste não aparece como informação", (r.data?.streamers || []).find((a) => a.id === appId3)?.schedule === null);
+
     console.log("Personalizadas oficiais");
     const players = new Map();
     const postGame = (cookie,body)=>api("POST","/api/customs",{cookie,body});
@@ -1447,6 +1457,15 @@ async function main() {
     check("times com avatar resolvido",game && game.roster.every(p=>"avatar_url" in p) && game.roster.find(p=>p.id===comFoto.id)?.avatar_url?.startsWith("/api/media/"));
     const shopJs=await fetch(BASE+"/js/shop.js").then(x=>x.text());
     check("loja sem seção de compras com moedas",!shopJs.includes("Moldura, banner, título e mais") && !shopJs.includes("renderRewards"));
+    const tierData=await fetch(BASE+"/data/tierlist.json").then(x=>x.json());
+    check("tier list gerada dos dados oficiais",tierData.heroes?.length>=130 && ["S","A","B","C","D"].every(t=>tierData.tiers?.[t]?.count>0),`heroes=${tierData.heroes?.length}`);
+    check("tier list soma todos os heróis",Object.values(tierData.tiers||{}).reduce((s,t)=>s+t.count,0)===tierData.heroes.length);
+    check("tier list documenta a fórmula",String(tierData.formula||"").includes("score =") && !!tierData.generated?.source);
+    const streamersHtml=await fetch(BASE+"/views/streamers.html").then(x=>x.text());
+    check("streamers: formulário recolhido por padrão",streamersHtml.includes('id="streamerApplyDetails"') && !/<details[^>]*\sopen[\s>]/.test(streamersHtml));
+    check("streamers: botão Quero ser parceiro",streamersHtml.includes("Quero ser parceiro"));
+    const appJsText=await fetch(BASE+"/js/app.js").then(x=>x.text());
+    check("streamers: card ao vivo com assistir live",appJsText.includes("Assistir live") && appJsText.includes("streamersLiveBanner"));
     check("duas equipes, cinco rotas, capitães, sem MMR bruto",game && ["A","B"].every(team=>{
       const side=game.roster.filter(p=>p.team===team);
       return new Set(side.map(p=>p.lane)).size===5 && side.filter(p=>p.captain).length===1 &&
