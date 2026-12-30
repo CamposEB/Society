@@ -134,8 +134,8 @@ window.SocietyArena = (() => {
       box.append(form);
     }
     if (m.canValidate) box.append(group("arena-actions",
-      button("Validar resultado",()=>confirm("Confirmar placar, MVP e abandonos? Isso atualiza o ranking e paga as recompensas.") && play("validate",{id}),"arena-gold"),
-      button("Devolver para correção",()=>play("reject",{id}))));
+      button("Validar resultado",()=>confirm("Confirmar placar, MVP e abandonos? Isso atualiza o ranking e paga as recompensas.") && play("validate",{id,revision:result.revision}),"arena-gold"),
+      button("Devolver para correção",()=>play("reject",{id,revision:result.revision}))));
     if (staff && m.state!=="validated") box.append(button("Cancelar partida",()=>confirm("Cancelar sem pontuar?") && play("cancel",{id})));
     return box;
   }

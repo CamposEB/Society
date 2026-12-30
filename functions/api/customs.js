@@ -18,7 +18,7 @@ function showMatch(row, viewer) {
   const roster = JSON.parse(row.roster).map(({strength,...player})=>({...player,band:band(strength)}));
   return {
     id:row.id, state:row.state, created:row.created_at, reviewed:row.reviewed_at, roster,
-    result: result && { winner:result.winner, mvp:result.mvp, left:result.left },
+    result: result && { winner:result.winner, mvp:result.mvp, left:result.left, revision:result.revision },
     canReport: row.state==="playing" && roster.some(p=>p.id===viewer?.id && p.captain),
     canValidate: row.state==="reported" && isModOrAbove(viewer || {}) &&
       !roster.some(p=>p.id===viewer.id) && viewer.id!==row.reported_by,
@@ -130,13 +130,17 @@ export async function onRequestPost({request,env}) {
           && JSON.parse(match.roster).some(p=>p.team===winner && !left.includes(p.id)),
           "Confira o vencedor, o MVP e os abandonos.",400);
         saved = await db.prepare(`UPDATE custom_matches SET state='reported',reported_by=?,result=?
-          WHERE id=? AND state='playing'`).bind(user.id,JSON.stringify({winner,mvp,left}),id).run();
+          WHERE id=? AND state='playing'`).bind(user.id,JSON.stringify({winner,mvp,left,revision:uuid()}),id).run();
       } else {
         requireCondition(staff,"Somente a moderação pode revisar partidas.",403);
+        if (action==="validate" || action==="reject") {
+          requireCondition(match.state==="reported" && body.revision &&
+            JSON.parse(match.result).revision===body.revision,"O resultado mudou. Atualize antes de revisar.");
+        }
         if (action==="validate") saved = await validate(db,match,user,now);
         else if (action==="reject") {
           saved = await db.prepare(`UPDATE custom_matches SET state='playing',result=NULL,reported_by=NULL
-            WHERE id=? AND state='reported'`).bind(id).run();
+            WHERE id=? AND state='reported' AND result=?`).bind(id,match.result).run();
         } else if (action==="cancel") {
           saved = await db.prepare(`UPDATE custom_matches SET state='cancelled',reviewed_by=?,reviewed_at=?
             WHERE id=? AND state IN ('playing','reported')`).bind(user.id,now,id).run();

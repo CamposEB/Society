@@ -1416,7 +1416,12 @@ async function main() {
       check("capitão envia resultado",(await postGame(players.get(captain.id),{action:"report",id,mvp,winner:"A",left:[left.id]})).status===200);
       check("pendente fora do ranking",!(await api("GET","/api/customs")).data.ranking.length);
       check("jogador não valida",(await postGame(coinsCookie,{action:"validate",id})).status===403);
-      check("moderação valida",(await postGame(adminCookie,{action:"validate",id})).status===200);
+      const review = async ()=>(await api("GET","/api/customs",{cookie:adminCookie})).data.match.result.revision;
+      const earlier = await review();
+      check("moderação devolve resultado",(await postGame(adminCookie,{action:"reject",id,revision:earlier})).status===200);
+      check("capitão envia nova versão",(await postGame(players.get(captain.id),{action:"report",id,mvp,winner:"A",left:[left.id]})).status===200);
+      check("impede validar versão antiga",(await postGame(adminCookie,{action:"validate",id,revision:earlier})).status===409);
+      check("moderação valida",(await postGame(adminCookie,{action:"validate",id,revision:await review()})).status===200);
       check("impede segundo pagamento",(await postGame(adminCookie,{action:"validate",id})).status===409);
       const final = (await api("GET","/api/customs?sort=mvps")).data;
       check("histórico e ranking após validação",final.history.length===1 && final.ranking.length===10 && final.ranking[0].mvps===1);
