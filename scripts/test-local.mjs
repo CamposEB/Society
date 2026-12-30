@@ -1380,6 +1380,18 @@ async function main() {
     r = await api("GET", "/api/me", { cookie: sCookie });
     check("/api/me exp?e is_streamer ap?s aprova??o", r.status === 200 && r.data?.user?.is_streamer === true, `status=${r.status} streamer=${r.data?.user?.is_streamer}`);
 
+    r = await api("GET", `/api/users/${sNick}`);
+    check("aprovação copia canal para o perfil", r.data?.profile?.stream_url === "https://twitch.tv/canalteste", `stream_url=${r.data?.profile?.stream_url}`);
+    r = await api("POST", "/api/me/stream-live", { cookie: sCookie, body: { live: true } });
+    check("streamer marca ao vivo manual", r.status === 200 && r.data?.live === true, `status=${r.status} ${r.text.slice(0,160)}`);
+    r = await api("GET", "/api/streamers");
+    const pubLive = (r.data?.streamers || []).find((a) => a.id === appId);
+    check("lista pública reflete ao vivo manual", pubLive?.live === true && pubLive?.live_source === "manual" && pubLive?.live_url === "https://twitch.tv/canalteste", `live=${pubLive?.live}/${pubLive?.live_source} url=${pubLive?.live_url}`);
+    r = await api("POST", "/api/me/stream-live", { cookie: sCookie, body: { live: false } });
+    check("encerra live manual", r.status === 200 && r.data?.live === false);
+    r = await api("POST", "/api/me/stream-live", { cookie: coinsCookie, body: { live: true } });
+    check("não-streamer não marca ao vivo", r.status === 403, `status=${r.status}`);
+
     const s2Nick = `st2${SUFFIX}`.slice(0, 14);
     r = await api("POST", "/api/auth/register", { body: { nick: s2Nick, email: `streamer2${SUFFIX}@exemplo.com`, password } });
     const s2Cookie = r.cookie;
