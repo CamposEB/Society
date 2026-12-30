@@ -147,6 +147,7 @@ export async function onRequestPost(context) {
             reason: "admin_adjust", actorId: actor.id, note,
             applyDailyCap: false, idempotencyKey,
           });
+          if (coinResult.reason === "weekly_cap") throw new ApiError("A concessão ultrapassa o teto de 1.000 moedas por semana para esta conta.");
           if (coinResult.reason === "new_account") throw new ApiError("A conta precisa ter sete dias para receber moedas.");
           if (!coinResult.applied && coinResult.reason === "banned") {
             throw new ApiError("Conta suspensa não pode receber moedas.");

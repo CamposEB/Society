@@ -205,7 +205,7 @@ window.SocietyArena = (() => {
       if (n>1) list.append(button("Anterior",()=>wallet(n-1)));
       if (ledger.entries.length===ledger.page_size) list.append(button("Próxima",()=>wallet(n+1)));
       const shop=panel("Usar moedas",node("p","Após 7 dias de conta, ganhe por resultados validados, quiz perfeito e builds aprovadas. Tetos semanais por fonte, de segunda a domingo, no horário de Brasília."),
-        node("p","Vitórias 250 · derrotas 50 · MVPs 100 · builds 90 · quiz 25 · prêmios de torneio 1.000."));
+        node("p","Vitórias 250 · derrotas 50 · MVPs 100 · builds 90 · quiz 25 · prêmios de torneio 1.000 · concessões da equipe 1.000."));
       for (const item of rewards.items) {
         const {key,price,quantity,equipped}=item;
         const owned=quantity>0 && ["frame","banner","title"].includes(key);

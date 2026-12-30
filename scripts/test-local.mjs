@@ -1275,8 +1275,11 @@ async function main() {
     r = await api("PATCH", "/api/mod/shop-items", { cookie: adminCookie, body: { item_id: passeTesteId, price_coins: 888 } });
     check("admin edita o preço do item", r.status === 200 && r.data?.item?.price_coins === 888, `status=${r.status} ${r.text.slice(0, 160)}`);
 
-    r = await api("POST", "/api/mod/action", { cookie: adminCookie, body: { action: "adjust_coins", target_type: "user", target_id: marcoNick, amount: 10000, note: "fundos para teste de pedidos" } });
+    r = await api("POST", "/api/mod/action", { cookie: adminCookie, body: { action: "adjust_coins", target_type: "user", target_id: marcoNick, amount: 1000, note: "fundos para teste de pedidos" } });
     check("admin concede moedas ao comprador da etapa 13", r.status === 200 && r.data?.applied === true, `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("POST","/api/mod/action",{cookie:modCookie,body:{action:"adjust_coins",target_type:"user",target_id:marcoNick,amount:1,note:"Verificar teto semanal"}});
+    check("teto de concessões vale entre moderadores",r.status===400);
+    localUpdate(`UPDATE users SET coins=coins+9000 WHERE nick='${marcoNick}'`);
     const saldoAntesPedido = (await api("GET", "/api/coins", { cookie: marcoCookie })).data?.balance || 0;
 
     r = await api("POST", "/api/shop/buy", { cookie: marcoCookie, body: { item_id: passeTesteId } });
@@ -1384,6 +1387,11 @@ async function main() {
     r = await api("GET", `/api/users/${s2Nick}`);
     check("recusado n?o ganha selo de parceiro", r.status === 200 && r.data?.profile?.is_streamer !== true, `is_streamer=${r.data?.profile?.is_streamer}`);
 
+    // Quatro créditos anteriores além do quiz perfeito já registrado nesta semana.
+    localUpdate(`UPDATE quiz_attempts SET quiz_date='2000-01-02' WHERE user_id=(SELECT id FROM users WHERE nick='${quizUserNick}') AND quiz_date!='2000-01-01'; INSERT INTO coin_ledger(id,user_id,amount,reason,created_at) SELECT 'antes-'||n,id,5,'quiz',unixepoch() FROM users CROSS JOIN (SELECT 1 n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4) WHERE nick='${quizUserNick}'; UPDATE users SET coins=coins+20 WHERE nick='${quizUserNick}'`);
+    await api("GET","/api/quiz/today",{cookie:quizCookie});
+    r = await api("POST","/api/quiz/answer",{cookie:quizCookie,body:{answers:respostas2}});
+    check("sexto quiz perfeito da semana não paga",r.data?.score===5 && r.data?.coins_awarded===0);
     console.log("Personalizadas oficiais");
     const players = new Map();
     const postGame = (cookie,body)=>api("POST","/api/customs",{cookie,body});

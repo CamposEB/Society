@@ -24,7 +24,6 @@
   const BACKEND_RANK = { user: 0, beta: 0, streamer: 0, vip: 0, mod: 1, admin: 2, dev: 3 };
   const canTargetUser = (acc, me) => {
     if (!acc || acc.nick === me) return false;
-    if (S.role === "dev") return true;
     return (BACKEND_RANK[S.role] ?? 0) > (BACKEND_RANK[acc.role || "user"] ?? 0);
   };
   const canSetRole = () => S.role === "admin" || S.role === "dev";

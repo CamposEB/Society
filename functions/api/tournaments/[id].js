@@ -106,7 +106,7 @@ export async function onRequestPatch(context) {
       }
       if ("prize_coins" in body) {
         const prize = Number(body.prize_coins);
-        if (!Number.isInteger(prize) || prize < 0 || prize > 100000) throw new ApiError("Prêmio em moedas inválido.");
+        if (!Number.isInteger(prize) || prize < 0 || prize > 1000) throw new ApiError("O prêmio deve ser de 0 a 1.000 moedas.");
         sets.push("prize_coins = ?"); values.push(prize);
       }
       for (const field of ["registration_deadline", "starts_at"]) {

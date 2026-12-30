@@ -132,20 +132,23 @@ export async function creditCoins(db, userId, amount, opts = {}) {
     db.prepare(
       `INSERT INTO coin_ledger (id, user_id, amount, reason, source_type, source_id,
                                 idempotency_key, actor_id, note, created_at)
-       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ? != 'tournament' OR
-         (SELECT COALESCE(SUM(amount),0) FROM coin_ledger WHERE user_id=? AND reason='tournament' AND created_at>=?) + ? <= 1000
+       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE
+         (SELECT COALESCE(SUM(amount),0) FROM coin_ledger WHERE user_id=? AND reason=? AND amount>0 AND created_at>=?) + ? <= 1000
        ON CONFLICT(idempotency_key) DO NOTHING`,
     ).bind(
       ledgerId, userId, granted, opts.reason || "admin_adjust",
       opts.sourceType || null, opts.sourceId || null, key,
-      opts.actorId || null, opts.note || null, now, opts.reason || "admin_adjust", userId, weekStart(now), granted,
+      opts.actorId || null, opts.note || null, now, userId, opts.reason || "admin_adjust", weekStart(now), granted,
     ),
     db.prepare(
       `UPDATE users SET coins = coins + ? WHERE id = ?
          AND EXISTS (SELECT 1 FROM coin_ledger WHERE id = ?)`,
     ).bind(granted, userId, ledgerId),
   ]);
-  if (!entry.meta.changes) return { applied:false, amount:0, balance, reason:"duplicate_or_cap" };
+  if (!entry.meta.changes) {
+    const duplicate = key && await findByIdempotencyKey(db, key);
+    return { applied:false, amount:0, balance, reason:duplicate?"duplicate":"weekly_cap" };
+  }
   return { applied: true, amount: granted, balance: balance + granted, reason: capped ? "daily_cap" : "ok", capped };
 }
 
