@@ -205,6 +205,8 @@ export function publicUser(user) {
     show_stats: Number(user.show_stats ?? 1) === 1,
     show_activity: Number(user.show_activity ?? 1) === 1,
     stream_url: user.stream_url ?? null,
+    stream_live: Boolean(user.stream_live),
+    stream_live_url: user.stream_live ? (user.stream_live_url || user.stream_url || null) : null,
     stars: user.stars == null ? null : Number(user.stars),
     favorite_heroes: parseFavoriteHeroes(user),
     notifications: parseNotifications(user),
