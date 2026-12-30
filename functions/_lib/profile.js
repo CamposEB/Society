@@ -143,6 +143,7 @@ export function publicProfile(user, stats, cosmetics, viewer = null) {
     is_streamer: isStreamer,
     rank: canSeeDetails ? (user.rank ?? null) : null,
     lane: canSeeDetails ? (user.lane ?? null) : null,
+    alt_lane: canSeeDetails ? (user.alt_lane ?? null) : null,
     main_hero: canSeeDetails ? (user.main_hero ?? null) : null,
     favorite_heroes: canSeeDetails ? favorites : [],
     game_id: canSeeDetails ? (user.game_id ?? null) : null,

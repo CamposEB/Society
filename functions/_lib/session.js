@@ -176,6 +176,7 @@ export function publicUser(user) {
     is_streamer: Number(user.is_streamer) === 1 || user.is_streamer === true,
     rank: user.rank ?? null,
     lane: user.lane ?? null,
+    alt_lane: user.alt_lane ?? null,
     main_hero: user.main_hero ?? null,
     game_id: user.game_id ?? null,
     bio: user.bio ?? null,

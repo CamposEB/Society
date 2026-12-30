@@ -1399,6 +1399,10 @@ async function main() {
     const postGame = (cookie,body)=>api("POST","/api/customs",{cookie,body});
     const lanes = ["Mid","EXP","Jungle","Roam","Gold"];
     const rosterCookies = [coinsCookie,profCookie,authorCookie,quizCookie,marcoCookie];
+    check("inscrição fechada é recusada",(await postGame(rosterCookies[0],{action:"join",rank:"Lenda",main:"Mid",alt:"EXP"})).status===409);
+    check("abrir restrito a staff",(await postGame(coinsCookie,{action:"open"})).status===403);
+    check("moderação abre a lista",(await postGame(modCookie,{action:"open"})).status===200);
+    check("lista aberta aparece no GET",(await api("GET","/api/customs")).data.open===true);
     for (let i=0; i<10; i++) {
       const cookie = rosterCookies[i] || (await api("POST","/api/auth/register",{body:{nick:`game${i}${SUFFIX}`,password}})).cookie;
       const player = (await api("GET","/api/me",{cookie})).data?.user;
@@ -1407,11 +1411,22 @@ async function main() {
       players.set(player.id,cookie);
       const body = {action:"join",rank:"Lenda",main:lanes[i%5],alt:lanes[(i+1)%5]};
       check("inscrição "+i,(await postGame(cookie,body)).status===200);
-      check("check-in "+i,(await postGame(cookie,{action:"check"})).status===200);
     }
+    const extraCookie=(await api("POST","/api/auth/register",{body:{nick:`extra${SUFFIX}`,password}})).cookie;
+    check("lista cheia recusa o 11º",(await postGame(extraCookie,{action:"join",rank:"Lenda",main:"Mid",alt:"EXP"})).status===409);
+    const filaCheia=(await api("GET","/api/customs")).data;
+    check("inscrito entra direto na lista",filaCheia.queue.length===10 && filaCheia.queue.every(p=>"avatar_url" in p));
+    const removidoId=[...players.keys()][0];
+    check("usuário comum não remove outro",(await postGame(coinsCookie,{action:"leave",user_id:[...players.keys()][1]})).status===403);
+    check("staff remove inscrito",(await postGame(modCookie,{action:"leave",user_id:removidoId})).status===200);
+    check("removeu da lista",(await api("GET","/api/customs")).data.queue.length===9);
+    check("volta com um toque usando o perfil salvo",(await postGame(players.get(removidoId),{action:"join"})).status===200);
+    check("draft com convidado excedendo 10 falha",(await postGame(modCookie,{action:"draft",guests:[{name:"Convidado X",rank:"Lenda"}]})).status===400);
     localUpdate("UPDATE users SET created_at=unixepoch()-691200 WHERE id IN (SELECT user_id FROM custom_queue)");
     check("draft restrito",(await postGame(coinsCookie,{action:"draft"})).status===403);
     check("draft oficial",(await postGame(modCookie,{action:"draft"})).status===200);
+    check("sem check-in separado",(await postGame(modCookie,{action:"check"})).status===400);
+    check("lista fecha ao montar os times",(await api("GET","/api/customs")).data.open===false);
     const game = (await api("GET","/api/customs")).data.match;
     check("duas equipes, cinco rotas, capitães, sem MMR bruto",game && ["A","B"].every(team=>{
       const side=game.roster.filter(p=>p.team===team);
@@ -1441,6 +1456,28 @@ async function main() {
         check("mérito individual "+p.nick,total===(p.id===left.id?0:p.id===mvp?35:p.team==="A"?25:0));
       }
     }
+    // Segundo round: 7 inscritos + 3 convidados completam os times.
+    check("reabre a lista",(await postGame(modCookie,{action:"open"})).status===200);
+    for (const cookie of [...players.values()].slice(0,7))
+      check("inscrição com um toque",(await postGame(cookie,{action:"join"})).status===200);
+    check("draft com 9 falha",(await postGame(modCookie,{action:"draft",guests:[{name:"Convidado Um",rank:"Lenda"},{name:"Convidado Dois",rank:"Mestre"}]})).status===400);
+    check("draft oficial com convidados",(await postGame(modCookie,{action:"draft",guests:[{name:"Convidado Um",rank:"Lenda"},{name:"Convidado Dois",rank:"Mestre"},{name:"Convidado Três",rank:"Épico"}]})).status===200);
+    const game2=(await api("GET","/api/customs")).data.match;
+    const convidados2=game2.roster.filter(p=>p.guest);
+    check("convidados marcados no time",convidados2.length===3 && convidados2.every(p=>p.nick.startsWith("Convidado")));
+    check("capitães são contas reais",game2.roster.filter(p=>p.captain).length===2 && game2.roster.filter(p=>p.captain).every(p=>!p.guest));
+    const captain2=game2.roster.find(p=>p.captain);
+    check("capitão registra com MVP convidado",(await postGame(players.get(captain2.id),{action:"report",id:game2.id,mvp:convidados2[0].id,winner:"A",left:[]})).status===200);
+    const review2=(await api("GET","/api/customs",{cookie:adminCookie})).data.match.result.revision;
+    check("moderação valida com convidados",(await postGame(adminCookie,{action:"validate",id:game2.id,revision:review2})).status===200);
+    for (const p of game2.roster.filter(p=>!p.guest)) {
+      const ledger=(await api("GET","/api/coins",{cookie:players.get(p.id)})).data.entries;
+      const total=ledger.filter(e=>e.source_id===game2.id).reduce((s,e)=>s+e.amount,0);
+      check("convidado não altera moedas de "+p.nick,total===(p.team==="A"?25:0));
+    }
+    const ranking2=(await api("GET","/api/customs")).data;
+    check("convidados fora do ranking",!ranking2.ranking.some(p=>String(p.nick).startsWith("Convidado")));
+    check("histórico com duas partidas",ranking2.history.length===2);
     console.log(`\n[test] ${passed} passaram, ${failed} falharam.`);
     if (failed) {
       console.log("Falhas:\n- " + failures.join("\n- "));

@@ -39,7 +39,7 @@ export function draft(players) {
     const choices = best.picks.filter((_,i)=>turns[i]===team);
     return choices[Math.floor(Math.random()*5)].id;
   });
-  return best.picks.map(({id,nick,main,alt,rank,strength},i)=>({
-    id,nick,main,alt,rank,strength,lane:best.slots[i],team:turns[i]?"B":"A",captain:captains.includes(id)
+  return best.picks.map(({id,nick,main,alt,rank,strength,guest},i)=>({
+    id,nick,main,alt,rank,strength,guest:Boolean(guest),lane:best.slots[i],team:turns[i]?"B":"A",captain:captains.includes(id)
   }));
 }

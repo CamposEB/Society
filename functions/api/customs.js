@@ -5,11 +5,19 @@ import { LANES, RANKS, draft, band } from "../_lib/draft.js";
 import { reward } from "../_lib/coins.js";
 
 const ACTIVE = "SELECT * FROM custom_matches WHERE state IN ('playing','reported')";
-const QUEUE = `SELECT q.user_id id,u.nick,q.game_rank rank,q.main_lane main,q.alt_lane alt,
-  q.checked_at checked,s.rating FROM custom_queue q JOIN users u ON u.id=q.user_id
+const QUEUE = `SELECT q.user_id id,u.nick,u.avatar_url,q.game_rank rank,q.main_lane main,q.alt_lane alt,
+  s.rating FROM custom_queue q JOIN users u ON u.id=q.user_id
   LEFT JOIN custom_standings s ON s.user_id=u.id WHERE u.status!='banned'`;
 function requireCondition(ok, message, code=409) {
   if (!ok) throw new ApiError(message,code);
+}
+// A lista de inscritos só aceita entradas enquanto a moderação a mantém aberta.
+// Antes da migration 0009 cair no banco, o estado é tratado como fechado.
+async function isOpen(db) {
+  try {
+    const row = await db.prepare("SELECT is_open FROM custom_open WHERE id=1").first();
+    return Boolean(row?.is_open);
+  } catch { return false; }
 }
 
 function showMatch(row, viewer) {
@@ -41,8 +49,8 @@ export async function onRequestGet({request,env}) {
         WHERE users.status!='banned' ORDER BY ${order},nick LIMIT 100`)
     ]);
     return json({
-      ranks:RANKS, lanes:LANES, me:viewer?.id||null, staff:isModOrAbove(viewer||{}),
-      queue:queue.results.map(({rating,...p})=>({...p,checked:Boolean(p.checked),band:band(rating)})),
+      ranks:RANKS, lanes:LANES, me:viewer?.id||null, staff:isModOrAbove(viewer||{}), open:await isOpen(db),
+      queue:queue.results.map(({rating,...p})=>({...p,band:band(rating)})),
       match:showMatch(current.results[0],viewer),
       ranking:ranking.results.map(({rating,...p})=>({...p,band:band(rating)})),
       history:history.results.slice(0,10).map(m=>showMatch(m,viewer)), more:history.results.length>10
@@ -50,20 +58,68 @@ export async function onRequestGet({request,env}) {
   } catch(e) { return errorResponse(e); }
 }
 
-async function start(db,user,now) {
-  const {results} = await db.prepare(QUEUE+" AND checked_at IS NOT NULL ORDER BY checked_at,q.rowid LIMIT 10").all();
-  requireCondition(results.length===10,"São necessários dez check-ins.");
-  const roster = draft(results.map(p=>({...p,strength:p.rating ?? 800+RANKS.indexOf(p.rank)*40})));
+// Capitão sorteado pode ser convidado; capitão precisa ter conta para
+// registrar o resultado. Se um time ficar só com convidados, troca um
+// convidado dele pelo real mais forte do outro time (trocando a rota junto).
+function fixCaptains(roster) {
+  for (const team of ["A","B"]) {
+    const side = roster.filter(p => p.team === team);
+    if (!side.some(p => p.captain && !p.guest)) {
+      side.forEach(p => { p.captain = false; });
+      const real = side.find(p => !p.guest);
+      if (real) real.captain = true;
+    }
+    if (side.some(p => !p.guest)) continue;
+    const otherTeam = team === "A" ? "B" : "A";
+    const rivals = roster.filter(p => p.team === otherTeam && !p.guest)
+      .sort((a, b) => b.strength - a.strength);
+    const guest = side.filter(p => p.guest).sort((a, b) => a.strength - b.strength)[0];
+    const moved = rivals.find(p => !p.captain) || rivals[0];
+    if (!moved || !guest) continue;
+    const wasCaptain = moved.captain;
+    [moved.team, guest.team] = [guest.team, moved.team];
+    [moved.lane, guest.lane] = [guest.lane, moved.lane];
+    guest.captain = false;
+    moved.captain = true;
+    if (wasCaptain) {
+      const repl = roster.find(p => p.team === otherTeam && !p.guest);
+      if (repl) repl.captain = true;
+    }
+  }
+  return roster;
+}
+
+async function start(db,user,now,guests=[]) {
+  const {results} = await db.prepare(QUEUE+" ORDER BY q.joined_at,q.rowid LIMIT 11").all();
+  requireCondition(results.length>=2,"É preciso pelo menos 2 jogadores com conta.",400);
+  requireCondition(results.length<=10,"Lista cheia: remova inscritos antes de montar os times.",400);
+  const convidados = guests.map(g => {
+    const name = String(g?.name || "").trim().slice(0,30);
+    requireCondition(Boolean(name) && RANKS.includes(g?.rank),"Convidado precisa de nome e elo.",400);
+    return { id:`guest-${uuid()}`, nick:name, rank:g.rank, main:null, alt:null,
+      strength:800+RANKS.indexOf(g.rank)*40, guest:true };
+  });
+  requireCondition(results.length+convidados.length===10,
+    "Inscritos + convidados precisam somar 10.",400);
+  const entries = [
+    ...results.map(p => ({ id:p.id, nick:p.nick, rank:p.rank, main:p.main, alt:p.alt,
+      strength:p.rating ?? 800+RANKS.indexOf(p.rank)*40 })),
+    ...convidados,
+  ];
+  const roster = fixCaptains(draft(entries));
+  for (const p of roster) if (p.guest) { p.main = p.lane; p.alt = p.lane; }
   const id = uuid();
-  // Confere novamente a fila no mesmo batch que retira os dez inscritos.
-  const ready = results.map(() => "(q.user_id=? AND q.checked_at=? AND q.main_lane=? AND q.alt_lane=? AND q.game_rank=?)").join(" OR ");
+  // Confere novamente a fila no mesmo batch que consome a lista e a fecha.
   const [saved] = await db.batch([
     db.prepare(`INSERT INTO custom_matches(id,state,roster,created_by,created_at)
-      SELECT ?,'playing',?,?,? WHERE NOT EXISTS(${ACTIVE}) AND
-      (SELECT count(*) FROM custom_queue q JOIN users u ON u.id=q.user_id WHERE u.status!='banned' AND (${ready}))=10`)
-      .bind(id,JSON.stringify(roster),user.id,now,...results.flatMap(p=>[p.id,p.checked,p.main,p.alt,p.rank])),
+      SELECT ?,'playing',?,?,? WHERE NOT EXISTS(${ACTIVE})
+        AND (SELECT is_open FROM custom_open WHERE id=1)=1
+        AND (SELECT count(*) FROM custom_queue)=?`)
+      .bind(id,JSON.stringify(roster),user.id,now,results.length),
     db.prepare(`DELETE FROM custom_queue WHERE user_id IN (SELECT json_extract(value,'$.id')
-      FROM custom_matches m,json_each(m.roster) WHERE m.id=?)`).bind(id)
+      FROM custom_matches m,json_each(m.roster) WHERE m.id=?)`).bind(id),
+    db.prepare(`UPDATE custom_open SET is_open=0,updated_by=?,updated_at=? WHERE id=1
+      AND EXISTS(SELECT 1 FROM custom_matches WHERE id=? AND state='playing')`).bind(user.id,now,id)
   ]);
   return saved;
 }
@@ -77,6 +133,7 @@ async function validate(db,match,user,now) {
   const statements = [db.prepare(`UPDATE custom_matches SET state='validated',reviewed_by=?,reviewed_at=?,result=?
     WHERE id=? AND state='reported' AND result=?`).bind(user.id,now,receipt,match.id,match.result)];
   for (const p of JSON.parse(match.roster)) {
+    if (p.guest) continue; // convidado não tem conta: sem MMR nem moedas
     const complete = !result.left.includes(p.id);
     const won = p.team===result.winner && complete;
     const mvp = result.mvp===p.id;
@@ -102,22 +159,45 @@ export async function onRequestPost({request,env}) {
     const {action,id} = body;
     const now = nowSec();
     if (action!=="leave") requireNotMuted(user);
+    if (!["join","leave","open","close","draft","report","validate","reject","cancel"].includes(action))
+      throw new ApiError("Ação inválida.",400);
     const staff = isModOrAbove(user);
     let saved;
     if (action==="join") {
-      requireCondition(RANKS.includes(body.rank) && LANES.includes(body.main) && LANES.includes(body.alt)
-        && body.main!==body.alt,"Informe o elo e duas rotas diferentes.",400);
-      saved = await db.prepare(`INSERT OR IGNORE INTO custom_queue(user_id,game_rank,main_lane,alt_lane,joined_at)
-        SELECT ?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM custom_matches m,json_each(m.roster) p
-          WHERE state IN ('playing','reported') AND json_extract(p.value,'$.id')=?)`)
-        .bind(user.id,body.rank,body.main,body.alt,now,user.id).run();
+      // Um toque: usa elo/rotas do perfil; o que vier no corpo é salvo no perfil.
+      requireCondition(await isOpen(db),"Nenhuma personalizada aberta agora.");
+      const given = k => body[k]!==undefined && body[k]!==null && String(body[k]).trim()!=="";
+      const rank = given("rank") ? body.rank : user.rank;
+      const main = given("main") ? body.main : user.lane;
+      const alt = given("alt") ? body.alt : user.alt_lane;
+      requireCondition(RANKS.includes(rank) && LANES.includes(main) && LANES.includes(alt)
+        && main!==alt,"Informe seu elo e suas duas rotas.",400);
+      const statements = [db.prepare(`INSERT INTO custom_queue(user_id,game_rank,main_lane,alt_lane,joined_at,checked_at)
+        SELECT ?,?,?,?, ?,?
+        WHERE (SELECT is_open FROM custom_open WHERE id=1)=1
+          AND NOT EXISTS(${ACTIVE})
+          AND ((SELECT count(*) FROM custom_queue)<10 OR EXISTS(SELECT 1 FROM custom_queue WHERE user_id=?))
+        ON CONFLICT(user_id) DO UPDATE SET game_rank=excluded.game_rank,main_lane=excluded.main_lane,
+          alt_lane=excluded.alt_lane,checked_at=excluded.checked_at`)
+        .bind(user.id,rank,main,alt,now,now,user.id)];
+      if (given("rank") || given("main") || given("alt"))
+        statements.push(db.prepare("UPDATE users SET rank=?,lane=?,alt_lane=? WHERE id=?").bind(rank,main,alt,user.id));
+      saved = (await db.batch(statements))[0];
     } else if (action==="leave") {
-      saved = await db.prepare("DELETE FROM custom_queue WHERE user_id=?").bind(user.id).run();
-    } else if (action==="check") {
-      saved = await db.prepare("UPDATE custom_queue SET checked_at=? WHERE user_id=? AND checked_at IS NULL").bind(now,user.id).run();
+      const target = String(body.user_id || user.id);
+      if (target!==user.id) requireCondition(staff,"Apenas a moderação pode remover inscritos.",403);
+      saved = await db.prepare("DELETE FROM custom_queue WHERE user_id=?").bind(target).run();
+    } else if (action==="open" || action==="close") {
+      requireCondition(staff,"Apenas a moderação pode abrir ou fechar a lista.",403);
+      const activa = await db.prepare("SELECT 1 AS x FROM custom_matches WHERE state IN ('playing','reported')").first();
+      requireCondition(!activa,"Há uma partida em andamento.");
+      const statements = [db.prepare("UPDATE custom_open SET is_open=?,updated_by=?,updated_at=? WHERE id=1")
+        .bind(action==="open" ? 1 : 0,user.id,now)];
+      if (action==="close" || !(await isOpen(db))) statements.push(db.prepare("DELETE FROM custom_queue"));
+      saved = (await db.batch(statements))[0];
     } else if (action==="draft") {
-      requireCondition(staff,"Apenas a moderação pode abrir uma partida.",403);
-      saved = await start(db,user,now);
+      requireCondition(staff,"Apenas a moderação pode montar os times.",403);
+      saved = await start(db,user,now,Array.isArray(body.guests) ? body.guests : []);
     } else {
       const match = await db.prepare(ACTIVE+" AND id=?").bind(String(id||"")).first();
       requireCondition(match,"Partida encerrada ou inexistente.");
