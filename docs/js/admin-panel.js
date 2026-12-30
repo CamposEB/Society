@@ -76,8 +76,8 @@
     return el("span", profileInitials(p), cls);
   }
   function verifiedBadge(profile) {
-    return window.ProfileUI?.createVerifiedBadge
-      ? window.ProfileUI.createVerifiedBadge(profile, "profile-verified-badge-inline") : null;
+    return window.ProfileUI?.createVerifiedRole
+      ? window.ProfileUI.createVerifiedRole(profile, "profile-role-label") : null;
   }
   function joinedLabel(value) {
     if (!value) return "";
@@ -139,6 +139,13 @@
     else if (p.bio) card.append(el("p", p.bio, "adm-profile-bio"));
 
     const actions = el("div", null, "adm-profile-actions");
+    if (["dev", "admin"].includes(String(S.role || "").toLowerCase())) actions.append(btn("Gerar link de recuperação", async () => {
+      try {
+        const result = await window.SocietyApi.api("/api/mod/password-reset-link", { method: "POST", body: { nick } });
+        await navigator.clipboard.writeText(result.url);
+        alert("Link de recuperação de @" + result.nick + " copiado. Válido por 1 hora e de uso único.");
+      } catch (err) { alert(err.message || "Não foi possível gerar o link."); }
+    }, "moderation-secondary"));
     actions.append(btn("Abrir perfil completo", () => {
       const dialog = $("admProfileDialog");
       if (dialog) dialog.close();

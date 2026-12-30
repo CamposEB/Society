@@ -90,8 +90,8 @@
       by.appendChild(document.createTextNode('jogador(a)'));
     }
     by.appendChild(document.createTextNode(' · ' + S.dataCurta(build.created_at)));
-    const authorBadge = window.ProfileUI?.createVerifiedBadge
-      ? window.ProfileUI.createVerifiedBadge({ role: build.author?.role, is_streamer: build.author?.is_streamer }) : null;
+    const authorBadge = window.ProfileUI?.createVerifiedRole
+      ? window.ProfileUI.createVerifiedRole({ role: build.author?.role, is_streamer: build.author?.is_streamer }) : null;
     if (authorBadge) by.appendChild(authorBadge);
     textos.appendChild(by);
     var metas = el('div', null, 'profile-meta');

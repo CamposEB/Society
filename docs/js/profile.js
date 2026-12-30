@@ -593,13 +593,13 @@
   const BADGE_DEFS = {
     dev: { color:"#ff5d6c", label:{dev:"Desenvolvedor (DEV)"}, defaultLabel:"Desenvolvedor verificado",
       svg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.7-4-4 1.5-1.5 2.5 2.5 5.1-5.1 1.5 1.5-6.6 6.6z"/></svg>' },
-    admin: { color:"#f5b942", label:{admin:"Administrador (ADM)"}, defaultLabel:"Administrador verificado",
+    admin: { color:"#5795ff", label:{admin:"Administrador (ADM)"}, defaultLabel:"Administrador verificado",
       svg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2 20 5v6c0 5.2-3.3 9.1-8 11-4.7-1.9-8-5.8-8-11V5l8-3zm-1.1 13.7 5.4-5.4-1.5-1.5-3.9 3.9-1.8-1.8-1.5 1.5 3.3 3.3z"/></svg>' },
-    mod: { color:"#3ddc84", label:{mod:"Moderador (MOD)"}, defaultLabel:"Moderador verificado",
+    mod: { color:"#5795ff", label:{mod:"Moderador (MOD)"}, defaultLabel:"Moderador verificado",
       svg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.7-4-4 1.5-1.5 2.5 2.5 5.1-5.1 1.5 1.5-6.6 6.6z"/></svg>' },
-    vip: { color:"#4c8dff", label:{vip:"VIP verificado"}, defaultLabel:"Conta verificada",
+    vip: { color:"#f0c45a", label:{vip:"VIP"}, defaultLabel:"VIP verificado",
       svg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 1.5l2.85 2.28 3.57-.33 1.07 3.43 3.18 1.62-1.13 3.4 1.13 3.4-3.18 1.62-1.07 3.43-3.57-.33L12 22.5l-2.85-2.28-3.57.33-1.07-3.43-3.18-1.62 1.13-3.4-1.13-3.4 3.18-1.62 1.07-3.43 3.57.33L12 1.5zm-1.4 14.3l6.1-6.1-1.5-1.5-4.6 4.6-2.1-2.1-1.5 1.5 3.6 3.6z"/></svg>' },
-    streamer: { color:"#ff5b65", label:{streamer:"Streamer"}, defaultLabel:"Streamer verificado",
+    streamer: { color:"#bb77ff", label:{streamer:"Streamer"}, defaultLabel:"Streamer verificado",
       svg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.7-4-4 1.5-1.5 2.5 2.5 5.1-5.1 1.5 1.5-6.6 6.6z"/></svg>' },
     beta: { color:"#ff9d2e", label:{beta:"Beta Tester"}, defaultLabel:"Beta Tester",
       svg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.7-4-4 1.5-1.5 2.5 2.5 5.1-5.1 1.5 1.5-6.6 6.6z"/></svg>' },
@@ -667,6 +667,18 @@
     badge.style.filter = `drop-shadow(0 0 5px ${def.color}88)`;
     return badge;
   }
+  function createVerifiedRole(data, className) {
+    const role = typeof data === "string" ? data.toLowerCase() : roleFromProfile(data);
+    const badge = createVerifiedBadge(data);
+    if (!badge) return null;
+    const wrap = document.createElement("span");
+    wrap.className = className || "profile-role-label";
+    wrap.dataset.role = role;
+    wrap.style.color = badgeColorForRole(role);
+    wrap.append(badge, document.createTextNode(badgeLabelForRole(role)));
+    wrap.title = badgeLabelForRole(role);
+    return wrap;
+  }
   const hasAnyBadge       = d => Boolean(badgeDefForRole(roleFromProfile(d)));
   const hasVerifiedRole   = d => hasAnyBadge(d);
   const verifiedRoleKey   = d => roleFromProfile(d) || "user";
@@ -677,6 +689,8 @@
     if (!badge) return;
     const role = roleFromProfile(data);
     const def = badgeDefForRole(role);
+    const oldLabel = badge.parentElement?.querySelector(":scope > .profile-primary-role-label");
+    if (oldLabel) oldLabel.remove();
     if (!def) { badge.hidden = true; badge.removeAttribute("data-badge"); badge.removeAttribute("data-role"); return; }
     badge.hidden = false;
     badge.dataset.badge = ROLE_TO_BADGE[role] || "";
@@ -693,6 +707,12 @@
     }
     const label = badgeLabelForRole(role);
     badge.setAttribute("aria-label", label); badge.setAttribute("title", label);
+    const roleLabel = document.createElement("span");
+    roleLabel.className = "profile-primary-role-label";
+    roleLabel.dataset.role = role;
+    roleLabel.textContent = label;
+    roleLabel.style.color = def.color;
+    badge.after(roleLabel);
     badge.style.animation = "none"; void badge.offsetWidth; badge.style.animation = "";
   }
 
@@ -1509,7 +1529,7 @@
       roles.replaceChildren();
       const primaryRole = roleFromProfile(data);
       rolesFromProfile(data).filter(r => r !== primaryRole).forEach(role => {
-        const badge = createVerifiedBadge(role);
+        const badge = createVerifiedRole(role);
         if (badge) roles.append(badge);
       });
       roles.hidden = roles.childElementCount === 0;
@@ -2550,7 +2570,7 @@
     createAvatar, mount, renderProfile, setProfile, settingsSaved, showError,
     renderOtherProfile, returnToSelf, getMode, getCurrentUserId,
     roleFromProfile, rolesFromProfile, hasAnyBadge,
-    badgeKeyForRole, badgeColorForRole, badgeLabelForRole, badgeSvgForRole, badgeEmojiForRole, createVerifiedBadge,
+    badgeKeyForRole, badgeColorForRole, badgeLabelForRole, badgeSvgForRole, badgeEmojiForRole, createVerifiedBadge, createVerifiedRole,
     renderVerifiedBadge, renderSidebarVerifiedBadge,
     renderSidebarUsername, looksLikeSameName,
     hasVerifiedRole, verifiedRoleKey, verifiedRoleLabel,
