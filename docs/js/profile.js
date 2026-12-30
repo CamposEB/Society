@@ -591,17 +591,17 @@
   // SELOS
   // ─────────────────────────────────────────────────────────
   const BADGE_DEFS = {
-    dev: { color:"#ff5d6c", label:{dev:"Desenvolvedor (DEV)"}, defaultLabel:"Desenvolvedor verificado",
+    dev: { color:"#ff5d6c", label:{dev:"DEV"}, defaultLabel:"DEV",
       svg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.7-4-4 1.5-1.5 2.5 2.5 5.1-5.1 1.5 1.5-6.6 6.6z"/></svg>' },
-    admin: { color:"#5795ff", label:{admin:"Administrador (ADM)"}, defaultLabel:"Administrador verificado",
+    admin: { color:"#5795ff", label:{admin:"ADM"}, defaultLabel:"ADM",
       svg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2 20 5v6c0 5.2-3.3 9.1-8 11-4.7-1.9-8-5.8-8-11V5l8-3zm-1.1 13.7 5.4-5.4-1.5-1.5-3.9 3.9-1.8-1.8-1.5 1.5 3.3 3.3z"/></svg>' },
-    mod: { color:"#5795ff", label:{mod:"Moderador (MOD)"}, defaultLabel:"Moderador verificado",
+    mod: { color:"#5795ff", label:{mod:"MOD"}, defaultLabel:"MOD",
       svg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.7-4-4 1.5-1.5 2.5 2.5 5.1-5.1 1.5 1.5-6.6 6.6z"/></svg>' },
-    vip: { color:"#f0c45a", label:{vip:"VIP"}, defaultLabel:"VIP verificado",
-      svg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 1.5l2.85 2.28 3.57-.33 1.07 3.43 3.18 1.62-1.13 3.4 1.13 3.4-3.18 1.62-1.07 3.43-3.57-.33L12 22.5l-2.85-2.28-3.57.33-1.07-3.43-3.18-1.62 1.13-3.4-1.13-3.4 3.18-1.62 1.07-3.43 3.57.33L12 1.5zm-1.4 14.3l6.1-6.1-1.5-1.5-4.6 4.6-2.1-2.1-1.5 1.5 3.6 3.6z"/></svg>' },
-    streamer: { color:"#bb77ff", label:{streamer:"Streamer"}, defaultLabel:"Streamer verificado",
+    vip: { color:"#f0c45a", label:{vip:"VIP"}, defaultLabel:"VIP",
+      svg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 1.5l2.85 2.28 3.57-.33 1.07 3.43 3.18 1.62-1.13 3.4 1.13 3.4-3.18 1.62-1.07 3.43-3.57-.33L12 22.5l-2.85-2.28-3.57.33-1.07-3.43-3.18-1.62 1.13-3.4 1.13-3.4 3.18-1.62 1.07-3.43 3.57.33L12 1.5zm-1.4 14.3l6.1-6.1-1.5-1.5-4.6 4.6-2.1-2.1-1.5 1.5 3.6 3.6z"/></svg>' },
+    streamer: { color:"#bb77ff", label:{streamer:"Streamer"}, defaultLabel:"Streamer",
       svg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.7-4-4 1.5-1.5 2.5 2.5 5.1-5.1 1.5 1.5-6.6 6.6z"/></svg>' },
-    beta: { color:"#ff9d2e", label:{beta:"Beta Tester"}, defaultLabel:"Beta Tester",
+    beta: { color:"#ff9d2e", label:{beta:"Beta"}, defaultLabel:"Beta",
       svg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.7-4-4 1.5-1.5 2.5 2.5 5.1-5.1 1.5 1.5-6.6 6.6z"/></svg>' },
   };
   const ROLE_TO_BADGE = { dev:"dev", admin:"admin", mod:"mod", vip:"vip", streamer:"streamer", beta:"beta" };
@@ -664,7 +664,7 @@
     badge.setAttribute("aria-label", badgeLabelForRole(role));
     badge.setAttribute("title", badgeLabelForRole(role));
     badge.style.color = def.color;
-    badge.style.filter = `drop-shadow(0 0 5px ${def.color}88)`;
+    badge.style.filter = `drop-shadow(0 0 3px ${def.color}55)`;
     return badge;
   }
   function createVerifiedRole(data, className) {
@@ -674,8 +674,12 @@
     const wrap = document.createElement("span");
     wrap.className = className || "profile-role-label";
     wrap.dataset.role = role;
-    wrap.style.color = badgeColorForRole(role);
-    wrap.append(badge, document.createTextNode(badgeLabelForRole(role)));
+    const pill = document.createElement("span");
+    pill.className = "role-pill";
+    pill.textContent = badgeLabelForRole(role);
+    pill.style.color = badgeColorForRole(role);
+    pill.style.background = badgeColorForRole(role) + "26";
+    wrap.append(badge, pill);
     wrap.title = badgeLabelForRole(role);
     return wrap;
   }
@@ -697,21 +701,22 @@
     badge.dataset.role = role;
     if (def.emoji) {
       badge.innerHTML = ""; badge.textContent = def.emoji;
-      badge.style.color = ""; badge.style.fontSize = "22px"; badge.style.lineHeight = "1";
-      badge.style.filter = `drop-shadow(0 0 6px ${def.color}aa)`;
+      badge.style.color = ""; badge.style.fontSize = "16px"; badge.style.lineHeight = "1";
+      badge.style.filter = `drop-shadow(0 0 3px ${def.color}77)`;
     } else {
       badge.innerHTML = def.svg;
       badge.style.fontSize = ""; badge.style.lineHeight = "";
       badge.style.color = def.color;
-      badge.style.filter = `drop-shadow(0 0 6px ${def.color}88)`;
+      badge.style.filter = `drop-shadow(0 0 3px ${def.color}55)`;
     }
     const label = badgeLabelForRole(role);
     badge.setAttribute("aria-label", label); badge.setAttribute("title", label);
     const roleLabel = document.createElement("span");
-    roleLabel.className = "profile-primary-role-label";
+    roleLabel.className = "profile-primary-role-label role-pill";
     roleLabel.dataset.role = role;
     roleLabel.textContent = label;
     roleLabel.style.color = def.color;
+    roleLabel.style.background = def.color + "26";
     badge.after(roleLabel);
     badge.style.animation = "none"; void badge.offsetWidth; badge.style.animation = "";
   }
@@ -725,15 +730,16 @@
     s.textContent = `
       #sidebarDisplayName.has-verified-badge-support{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0;max-width:100%}
       #sidebarDisplayName > .sidebar-display-name-text{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      .profile-verified-badge-inline{display:inline-grid;place-items:center;width:18px;height:18px;flex:0 0 auto;color:#4c8dff;filter:drop-shadow(0 0 5px rgba(76,141,255,.55));animation:profile-verified-pop 320ms cubic-bezier(.34,1.56,.64,1);pointer-events:auto;vertical-align:middle}
+      .profile-verified-badge-inline{display:inline-grid;place-items:center;width:16px;height:16px;flex:0 0 auto;color:#5795ff;filter:drop-shadow(0 0 3px rgba(87,149,255,.4));animation:profile-verified-pop 320ms cubic-bezier(.34,1.56,.64,1);pointer-events:auto;vertical-align:middle}
       .profile-verified-badge-inline svg{display:block;width:100%;height:100%}
       .profile-verified-badge-inline[hidden]{display:none!important}
-      .profile-verified-badge-inline[data-badge="dev"]{color:#ff5d6c;filter:drop-shadow(0 0 6px rgba(255,93,108,.55))}
-      .profile-verified-badge-inline[data-badge="admin"]{color:#f5b942;filter:drop-shadow(0 0 6px rgba(245,185,66,.5))}
-      .profile-verified-badge-inline[data-badge="mod"]{color:#3ddc84;filter:drop-shadow(0 0 6px rgba(61,220,132,.5))}
-      .profile-verified-badge-inline[data-badge="vip"]{color:#4c8dff;filter:drop-shadow(0 0 6px rgba(76,141,255,.55))}
-      .profile-verified-badge-inline[data-badge="streamer"]{color:#ff0000;filter:drop-shadow(0 0 6px rgba(255,0,0,.55))}
-      .profile-verified-badge-inline[data-badge="beta"]{font-size:18px;line-height:1;filter:drop-shadow(0 0 6px rgba(255,157,46,.65))}
+      .profile-verified-badge-inline[data-badge="dev"]{color:#ff5d6c}
+      .profile-verified-badge-inline[data-badge="admin"],.profile-verified-badge-inline[data-badge="mod"]{color:#5795ff}
+      .profile-verified-badge-inline[data-badge="vip"]{color:#f0c45a}
+      .profile-verified-badge-inline[data-badge="streamer"]{color:#bb77ff}
+      .profile-verified-badge-inline[data-badge="beta"]{color:#ff9d2e;font-size:16px;line-height:1}
+      .profile-role-label{display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
+      .role-pill{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:.62rem;font-weight:700;line-height:1.4;letter-spacing:.02em;white-space:nowrap}
       @keyframes profile-verified-pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
     `;
     document.head.appendChild(s);
@@ -753,7 +759,7 @@
     }
     textSpan.textContent = name;
     if (window.RoleColors) window.RoleColors.apply(textSpan, data);
-    nameEl.querySelectorAll(":scope > .profile-verified-badge-inline").forEach(b => b.remove());
+    nameEl.querySelectorAll(":scope > .profile-verified-badge-inline, :scope > .role-pill").forEach(b => b.remove());
     const role = roleFromProfile(data);
     const def = badgeDefForRole(role);
     if (!def) { nameEl.classList.remove("has-verified-badge-support"); return true; }
@@ -764,17 +770,22 @@
     b.dataset.role = role;
     if (def.emoji) {
       b.textContent = def.emoji;
-      b.style.color=""; b.style.fontSize="18px"; b.style.lineHeight="1";
-      b.style.filter=`drop-shadow(0 0 5px ${def.color}aa)`;
+      b.style.color=""; b.style.fontSize="16px"; b.style.lineHeight="1";
+      b.style.filter=`drop-shadow(0 0 3px ${def.color}77)`;
     } else {
       b.innerHTML = def.svg;
       b.style.color = def.color;
-      b.style.filter = `drop-shadow(0 0 5px ${def.color}88)`;
+      b.style.filter = `drop-shadow(0 0 3px ${def.color}55)`;
     }
     const label = badgeLabelForRole(role);
     b.setAttribute("aria-label", label); b.setAttribute("title", label);
+    const pill = document.createElement("span");
+    pill.className = "role-pill";
+    pill.textContent = label;
+    pill.style.color = def.color;
+    pill.style.background = def.color + "26";
     nameEl.classList.add("has-verified-badge-support");
-    nameEl.append(b);
+    nameEl.append(b, pill);
     b.style.animation = "none"; void b.offsetWidth; b.style.animation = "";
     return true;
   }

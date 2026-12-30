@@ -1397,10 +1397,12 @@ html[data-perf="lite"] :is(.profile-card,.profile-preview-card):is(
 .profile-banner:not(.has-banner) {
   background: linear-gradient(135deg, #202735, #11151c 76%);
 }
-/* Cargo verificado com ícone SVG e nome acessível ao lado. */
-.profile-primary-role-label,.profile-role-label{display:inline-flex;align-items:center;gap:5px;font-size:.7rem;font-weight:750;letter-spacing:.035em;line-height:1.25;white-space:nowrap}
+/* Nome branco e forte; cargo vai no selo pequeno + pílula só com a sigla. */
+#profileDisplayName{font-weight:800}
+.profile-primary-role-label,.profile-role-label{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;white-space:nowrap}
 .profile-role-label .profile-verified-badge-inline,.profile-role-label svg{width:16px;height:16px;flex:0 0 16px}
 .profile-role-label[data-role="dev"],.profile-primary-role-label[data-role="dev"]{color:#ff5d6c}
 .profile-role-label[data-role="admin"],.profile-role-label[data-role="mod"],.profile-primary-role-label[data-role="admin"],.profile-primary-role-label[data-role="mod"]{color:#5795ff}
 .profile-role-label[data-role="streamer"],.profile-primary-role-label[data-role="streamer"]{color:#bb77ff}
 .profile-role-label[data-role="vip"],.profile-primary-role-label[data-role="vip"]{color:#f0c45a}
+.role-pill{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:.62rem;font-weight:700;line-height:1.4;letter-spacing:.02em;white-space:nowrap}

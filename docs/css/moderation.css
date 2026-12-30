@@ -9,10 +9,10 @@
 :root {
   --role-user:     #5a8ddc;   /* azul */
   --role-beta:     #b8bdc7;   /* cinza claro */
-  --role-streamer: #b46bff;   /* roxo */
-  --role-vip:      #f2b84b;   /* dourado */
-  --role-admin:    #e0b64e;   /* amarelo/dourado */
-  --role-mod:      #e08a3c;   /* laranja */
+  --role-streamer: #bb77ff;   /* roxo */
+  --role-vip:      #f0c45a;   /* dourado */
+  --role-admin:    #5795ff;   /* azul */
+  --role-mod:      #5795ff;   /* azul */
   --role-dev:      #d24a5a;   /* vermelho */
 }
 
@@ -156,8 +156,8 @@
 .role-badge.is-beta     { background: rgba(184, 189, 199, .14);  border-color: rgba(184, 189, 199, .35);  color: var(--role-beta); }
 .role-badge.is-streamer { background: rgba(180, 107, 255, .14);  border-color: rgba(180, 107, 255, .35);  color: var(--role-streamer); }
 .role-badge.is-vip      { background: rgba(242, 184, 75, .14);   border-color: rgba(242, 184, 75, .35);   color: var(--role-vip); }
-.role-badge.is-admin    { background: rgba(224, 182, 78, .14);   border-color: rgba(224, 182, 78, .35);   color: var(--role-admin); }
-.role-badge.is-mod      { background: rgba(224, 138, 60, .14);   border-color: rgba(224, 138, 60, .35);   color: var(--role-mod); }
+.role-badge.is-admin    { background: rgba(87, 149, 255, .14);   border-color: rgba(87, 149, 255, .35);   color: var(--role-admin); }
+.role-badge.is-mod      { background: rgba(87, 149, 255, .14);   border-color: rgba(87, 149, 255, .35);   color: var(--role-mod); }
 .role-badge.is-dev      { background: rgba(210, 74, 90, .16);    border-color: rgba(210, 74, 90, .4);     color: var(--role-dev); }
 
 .role-dot {

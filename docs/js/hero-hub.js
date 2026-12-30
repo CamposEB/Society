@@ -66,8 +66,8 @@
 
   /* Selo do cargo do autor (users.role no D1, via adapter). */
   function roleBadge(role, isStreamer) {
-    if (!window.ProfileUI || !window.ProfileUI.createVerifiedBadge) return null;
-    return window.ProfileUI.createVerifiedBadge({ role: role, is_streamer: Boolean(isStreamer) }, 'profile-verified-badge-inline hh-author-role');
+    if (!window.ProfileUI || !window.ProfileUI.createVerifiedRole) return null;
+    return window.ProfileUI.createVerifiedRole({ role: role, is_streamer: Boolean(isStreamer) }, 'profile-role-label hh-author-role');
   }
 
   function laneName(lane) { return S().laneName(lane); }
