@@ -1797,7 +1797,7 @@
         const item = byKey[key];
         const owned = Boolean(item && item.quantity > 0);
         btn.disabled = !owned;
-        btn.textContent = !owned ? "Comprar na Loja" : item.equipped ? "Remover" : "Equipar";
+        btn.textContent = !owned ? "Não desbloqueado" : item.equipped ? "Remover" : "Equipar";
         if (!owned) return;
         btn.onclick = async () => {
           btn.disabled = true;

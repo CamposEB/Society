@@ -1,13 +1,15 @@
 import { ApiError, assertSameOrigin, errorResponse, json, parseJsonBody } from "../_lib/respond.js";
 import { requireDb, nowSec, uuid } from "../_lib/db.js";
-import { getSessionUser, requireUser, requireNickDefined, requireNotMuted, isModOrAbove } from "../_lib/session.js";
+import { getSessionUser, requireUser, requireNickDefined, requireNotMuted, isModOrAbove, mediaUrlForKey } from "../_lib/session.js";
 import { LANES, RANKS, draft, band } from "../_lib/draft.js";
 import { reward } from "../_lib/coins.js";
 
 const ACTIVE = "SELECT * FROM custom_matches WHERE state IN ('playing','reported')";
-const QUEUE = `SELECT q.user_id id,u.nick,u.avatar_url,q.game_rank rank,q.main_lane main,q.alt_lane alt,
+const QUEUE = `SELECT q.user_id id,u.nick,u.avatar_url,u.avatar_r2_key,q.game_rank rank,q.main_lane main,q.alt_lane alt,
   s.rating FROM custom_queue q JOIN users u ON u.id=q.user_id
   LEFT JOIN custom_standings s ON s.user_id=u.id WHERE u.status!='banned'`;
+// Foto enviada mora em avatar_r2_key; avatar_url legado pode vir nulo.
+const avatarOf = u => mediaUrlForKey(u?.avatar_r2_key) || u?.avatar_url || null;
 function requireCondition(ok, message, code=409) {
   if (!ok) throw new ApiError(message,code);
 }
@@ -33,6 +35,19 @@ function showMatch(row, viewer) {
   };
 }
 
+// Anexa a foto atual de quem tem conta ao roster exibido (convidado: null).
+async function withAvatars(db,matches) {
+  const ids = new Set();
+  for (const m of matches) for (const p of m?.roster || [])
+    if (!p.guest && p.id && !String(p.id).startsWith("guest-")) ids.add(p.id);
+  if (!ids.size) return;
+  const found = await db.prepare(`SELECT id,avatar_url,avatar_r2_key FROM users
+    WHERE id IN (${[...ids].map(() => "?").join(",")})`).bind(...ids).all();
+  const byId = new Map(found.results.map(u => [u.id,avatarOf(u)]));
+  for (const m of matches) for (const p of m?.roster || [])
+    if (!p.guest) p.avatar_url = byId.get(p.id) || null;
+}
+
 export async function onRequestGet({request,env}) {
   try {
     const db = requireDb(env);
@@ -48,12 +63,15 @@ export async function onRequestGet({request,env}) {
       db.prepare(`SELECT nick,rating,games,wins,mvps FROM custom_standings JOIN users ON users.id=user_id
         WHERE users.status!='banned' ORDER BY ${order},nick LIMIT 100`)
     ]);
+    const match = showMatch(current.results[0],viewer);
+    const shown = history.results.slice(0,10).map(m=>showMatch(m,viewer));
+    await withAvatars(db,[match,...shown]);
     return json({
       ranks:RANKS, lanes:LANES, me:viewer?.id||null, staff:isModOrAbove(viewer||{}), open:await isOpen(db),
-      queue:queue.results.map(({rating,...p})=>({...p,band:band(rating)})),
-      match:showMatch(current.results[0],viewer),
+      queue:queue.results.map(({rating,avatar_r2_key,...p})=>({...p,avatar_url:mediaUrlForKey(avatar_r2_key)||p.avatar_url||null,band:band(rating)})),
+      match,
       ranking:ranking.results.map(({rating,...p})=>({...p,band:band(rating)})),
-      history:history.results.slice(0,10).map(m=>showMatch(m,viewer)), more:history.results.length>10
+      history:shown, more:history.results.length>10
     });
   } catch(e) { return errorResponse(e); }
 }
