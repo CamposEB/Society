@@ -627,7 +627,8 @@
       var officialDateLabel = isNaN(officialDate.getTime()) ? d.updated : String(officialDate.getUTCDate()).padStart(2, '0') + '/' + String(officialDate.getUTCMonth() + 1).padStart(2, '0') + '/' + officialDate.getUTCFullYear();
       var freshness = d._dataFreshness || {};
       var parts = ['Ficha e habilidades: ' + officialDateLabel];
-      if (freshness.hero_stats_updated) {
+      var heroStats = d.stats || {};
+      if (freshness.hero_stats_updated && ['win', 'pick', 'ban'].some(function (key) { return heroStats[key] != null; })) {
         var statsDateObj = new Date(freshness.hero_stats_updated + 'T00:00:00Z');
         var statsLabel = isNaN(statsDateObj.getTime()) ? freshness.hero_stats_updated : String(statsDateObj.getUTCDate()).padStart(2, '0') + '/' + String(statsDateObj.getUTCMonth() + 1).padStart(2, '0') + '/' + statsDateObj.getUTCFullYear();
         parts.push('win/pick/ban: ' + statsLabel);
