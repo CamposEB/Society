@@ -1,26 +1,26 @@
 /* Tier List — Meta Season 43 (dados oficiais, preto com dourado). */
-.tierlist-page{display:grid;gap:16px;min-width:0}
-.tierlist-hero{display:grid;gap:6px}
+.tierlist-page{display:grid;gap:12px;min-width:0}
+.tierlist-hero{display:grid;gap:4px}
 .tierlist-hero h2{margin:0;font-size:clamp(1.6rem,4vw,2.4rem)}
 .tierlist-summary{margin:0;font-weight:600;color:#f3e3ae}
 .tierlist-note{margin:0;color:var(--muted,#8e98b4);font-size:.9rem;max-width:72ch}
 .tierlist-goto{background:none;border:0;padding:0;color:#ebc76c;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
 .tierlist-goto:hover{color:#f5d98b}
-.tierlist-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
-.tierlist-filters label{display:grid;gap:5px;font-size:.85rem;color:#ced4de}
-.tierlist-filters input,.tierlist-filters select{border:1px solid #343945;background:#0c0e12;color:inherit;font:inherit;padding:10px 13px;border-radius:9px;min-height:44px;max-width:100%}
-.tierlist-count{align-self:center;margin-left:auto;font-weight:700;color:#ebc76c}
-.tier-row{display:grid;grid-template-columns:118px minmax(0,1fr);gap:14px;padding:16px;border:1px solid rgba(208,220,238,.13);border-radius:16px;background:linear-gradient(145deg,#171b24,#101218 70%)}
+.tierlist-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tierlist-filters label{display:flex;align-items:center;gap:8px;font-size:.85rem;color:#ced4de}
+.tierlist-filters input,.tierlist-filters select{border:1px solid #343945;background:#0c0e12;color:inherit;font:inherit;padding:8px 11px;border-radius:9px;min-height:38px;max-width:100%}
+.tierlist-count{align-self:center;margin-left:auto;font-weight:600;font-size:.85rem;color:#8e98b4}
+.tier-row{display:grid;grid-template-columns:152px minmax(0,1fr);gap:16px;padding:14px 16px;border:1px solid rgba(208,220,238,.13);border-radius:16px;background:linear-gradient(145deg,#171b24,#101218 70%)}
 .tier-side{display:grid;align-content:start;gap:2px;min-width:0}
-.tier-letter{font-size:2.6rem;font-weight:800;line-height:1;font-family:Rajdhani,system-ui,sans-serif}
+.tier-letter{font-size:3rem;font-weight:800;line-height:1;font-family:Rajdhani,system-ui,sans-serif}
 .tier-s .tier-letter{color:#ff5d6d}
 .tier-a .tier-letter{color:#f5a623}
 .tier-b .tier-letter{color:#ebc76c}
 .tier-c .tier-letter{color:#7dd3a8}
 .tier-d .tier-letter{color:#8e98b4}
-.tier-name{font-weight:700}
-.tier-desc{color:#b5becf;font-size:.8rem}
-.tier-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:12px 8px;align-content:start}
+.tier-name{font-weight:700;white-space:nowrap}
+.tier-count-line{color:#8e98b4;font-size:.78rem}
+.tier-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px 6px;align-content:start}
 .tier-hero{background:transparent;border:0;color:inherit;display:grid;justify-items:center;gap:2px;cursor:pointer;padding:6px 2px;border-radius:12px;font:inherit;min-width:0}
 .tier-hero:hover{background:rgba(255,255,255,.05)}
 .tier-hero img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.14);background:#1a1f2e}
@@ -33,6 +33,9 @@
 .tier-empty{color:#8e98b4;margin:8px 0}
 .tierlist-source{color:#8e98b4;font-size:.78rem;margin:0}
 @media (max-width:600px){
+  .tierlist-filters{flex-direction:column;align-items:stretch}
+  .tierlist-filters label{justify-content:space-between}
+  .tierlist-filters input,.tierlist-filters select{flex:1}
   .tier-row{grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}
   .tier-side{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
   .tier-letter{font-size:1.9rem}
