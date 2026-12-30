@@ -811,6 +811,26 @@
       profileDialog.addEventListener("close", () => { S.previewNick = ""; });
     }
     $("admLogClear").onclick = () => { S.log = []; renderLog(); };
+    const copaSave = $("admCopaSave");
+    if (copaSave && !copaSave._bound) {
+      copaSave._bound = true;
+      window.SocietyApi?.api?.("/api/copa").then((d) => {
+        if ($("admCopaInscritas")) $("admCopaInscritas").value = d.inscritas;
+        if ($("admCopaTotal")) $("admCopaTotal").value = d.total;
+      }).catch(() => {});
+      copaSave.onclick = async () => {
+        const msgEl = $("admCopaMsg");
+        const inscritas = Number($("admCopaInscritas")?.value);
+        const total = Number($("admCopaTotal")?.value);
+        try {
+          const d = await window.SocietyApi.api("/api/admin/copa-settings", { method: "POST", body: { inscritas, total } });
+          if (msgEl) { msgEl.textContent = "Vagas atualizadas: " + d.inscritas + "/" + d.total + " equipes."; msgEl.classList.remove("is-error"); }
+          if (window.SocietyCopa?.apply) window.SocietyCopa.apply();
+        } catch (err) {
+          if (msgEl) { msgEl.textContent = err.message || "Não foi possível salvar."; msgEl.classList.add("is-error"); }
+        }
+      };
+    }
     $("admAuto").onchange = (e) => { clearInterval(S.timer); if (e.target.checked) S.timer = setInterval(() => { if ($("tab-admin")?.classList.contains("on")) refresh(); }, 30000); };
     $("admExportReports").onclick = () => csv([["id", "status", "categoria", "denunciado", "denunciante", "data", "detalhes", "revisado_por"], ...visibleReports().map((r) => [r.id, r.status, CAT[r.category] || r.category, r.target, r.reporter, new Date(r.created_at * 1000).toISOString(), r.details, r.reviewed_by || ""])], "denuncias.csv");
     $("admExportAcc").onclick = () => csv([["nick", "nome", "cargo", "moedas", "status", "desde", "google"], ...S.accounts.map((a) => [a.nick, a.display_name || "", a.role, Number(a.coins || 0), a.status || "", a.created_at ? new Date(Number(a.created_at) * 1000).toISOString() : "", a.google_linked ? "sim" : "nao"])], "contas.csv");

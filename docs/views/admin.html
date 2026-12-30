@@ -255,6 +255,22 @@
   </section>
 
   <!-- ═══════════ LOG DE AÇÕES (ADM+) ═══════════ -->
+  <section class="moderation-section" data-min="admin" id="admCopaSection">
+    <header class="moderation-section-header">
+      <div>
+        <p class="moderation-eyebrow">CAMPANHA PARCEIRA</p>
+        <h3>Copa do Infinito — vagas</h3>
+        <p class="adm-hint">Atualiza o card dos Torneios, a página da Copa e o atalho da home de uma vez. Ao completar o total, as inscrições somem sozinhas.</p>
+      </div>
+    </header>
+    <div class="adm-copa-form">
+      <label>Equipes inscritas <input id="admCopaInscritas" type="number" min="0" max="500" step="1"></label>
+      <label>Total de equipes <input id="admCopaTotal" type="number" min="1" max="500" step="1"></label>
+      <button id="admCopaSave" type="button" class="moderation-secondary">Salvar vagas</button>
+    </div>
+    <p id="admCopaMsg" class="moderation-message" role="status"></p>
+  </section>
+
   <section class="moderation-section" data-min="admin">
     <header class="moderation-section-header">
       <div>

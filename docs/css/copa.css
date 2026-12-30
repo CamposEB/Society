@@ -1,6 +1,6 @@
 /* Copa do Infinito — card parceiro e página (preto com dourado). */
-.copa-card{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;align-items:stretch;overflow:hidden}
-.copa-card-art{width:100%;height:100%;min-height:180px;object-fit:cover;border-radius:12px}
+.copa-card{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;align-items:start;overflow:hidden}
+.copa-card-art{width:100%;height:auto;aspect-ratio:1200/630;object-fit:contain;background:#160b2e;border-radius:12px}
 .copa-card-body{display:grid;gap:8px;align-content:start;min-width:0}
 .copa-card-body h3{margin:0;font-size:1.35rem}
 .copa-partner-seal{display:inline-flex;justify-self:start;align-items:center;gap:6px;margin:0;padding:4px 12px;border-radius:999px;border:1px solid rgba(235,199,108,.5);background:rgba(235,199,108,.1);color:#ebc76c;font-weight:700;font-size:.82rem}
@@ -10,7 +10,8 @@
 .copa-page{display:grid;gap:16px;min-width:0}
 .copa-hero{display:grid;gap:6px}
 .copa-hero h2{margin:0;font-size:clamp(1.6rem,4vw,2.4rem)}
-.copa-hero-art{width:100%;height:auto;max-height:460px;object-fit:cover;border-radius:16px;border:1px solid rgba(235,199,108,.3)}
+.copa-hero-art{width:100%;height:auto;object-fit:contain;background:#160b2e;border-radius:16px;border:1px solid rgba(235,199,108,.3)}
+.copa-soldout{display:inline-flex;justify-self:start;margin:0;padding:4px 12px;border-radius:999px;background:#e03131;color:#fff;font-weight:700;font-size:.82rem}
 .copa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
 .copa-info dl{display:grid;gap:10px;margin:14px 0 0}
 .copa-info dl div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid rgba(208,220,238,.12);padding-bottom:8px}
@@ -26,9 +27,7 @@
 .copa-sponsor-row img{height:34px;width:auto;max-width:150px;object-fit:contain}
 .copa-rules summary{cursor:pointer;font-weight:700;font-size:1.05rem;list-style:none}
 .copa-rules summary::-webkit-details-marker{display:none}
-.copa-rules-imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:12px}
-.copa-rules-imgs a{display:grid;gap:8px;color:inherit;text-decoration:none;font-weight:700}
-.copa-rules-imgs img{width:100%;height:auto;border-radius:12px;border:1px solid rgba(208,220,238,.15)}
+.copa-rules-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .copa-cta-row{display:flex;justify-content:flex-start}
 .copa-cta{font-size:1.05rem;padding:13px 26px}
 .copa-disclaimer{color:#8e98b4;font-size:.88rem;margin:0;max-width:75ch}
