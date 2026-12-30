@@ -1416,6 +1416,10 @@ async function main() {
     check("lista cheia recusa o 11º",(await postGame(extraCookie,{action:"join",rank:"Lenda",main:"Mid",alt:"EXP"})).status===409);
     const filaCheia=(await api("GET","/api/customs")).data;
     check("inscrito entra direto na lista",filaCheia.queue.length===10 && filaCheia.queue.every(p=>"avatar_url" in p));
+    const comFoto=filaCheia.queue[0];
+    localUpdate(`UPDATE users SET avatar_r2_key='avatars/${comFoto.id}/avatar.jpg' WHERE id='${comFoto.id}'`);
+    const filaFoto=(await api("GET","/api/customs")).data.queue.find(p=>p.id===comFoto.id);
+    check("foto enviada aparece na fila",filaFoto.avatar_url==="/api/media/"+encodeURIComponent(`avatars/${comFoto.id}/avatar.jpg`),`avatar=${filaFoto.avatar_url}`);
     const removidoId=[...players.keys()][0];
     check("usuário comum não remove outro",(await postGame(coinsCookie,{action:"leave",user_id:[...players.keys()][1]})).status===403);
     check("staff remove inscrito",(await postGame(modCookie,{action:"leave",user_id:removidoId})).status===200);
@@ -1428,6 +1432,9 @@ async function main() {
     check("sem check-in separado",(await postGame(modCookie,{action:"check"})).status===400);
     check("lista fecha ao montar os times",(await api("GET","/api/customs")).data.open===false);
     const game = (await api("GET","/api/customs")).data.match;
+    check("times com avatar resolvido",game && game.roster.every(p=>"avatar_url" in p) && game.roster.find(p=>p.id===comFoto.id)?.avatar_url?.startsWith("/api/media/"));
+    const shopJs=await fetch(BASE+"/js/shop.js").then(x=>x.text());
+    check("loja sem seção de compras com moedas",!shopJs.includes("Moldura, banner, título e mais") && !shopJs.includes("renderRewards"));
     check("duas equipes, cinco rotas, capitães, sem MMR bruto",game && ["A","B"].every(team=>{
       const side=game.roster.filter(p=>p.team===team);
       return new Set(side.map(p=>p.lane)).size===5 && side.filter(p=>p.captain).length===1 &&
