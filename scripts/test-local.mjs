@@ -902,6 +902,13 @@ async function main() {
     check("seed: loja SEM catálogo fictício de exemplo", !(r.data?.items || []).some((i) => ["frame-dourada", "frame-rubi", "frame-sombria", "banner-campeao", "titulo-lenda"].includes(i.slug)), JSON.stringify((r.data?.items || []).map((i) => i.slug)).slice(0, 200));
     const itensReais = (r.data?.items || []).filter((i) => i.item_type === "game");
     check("seed: itens reais do jogo com preços significativos", ["membro-estrela", "passe-semanal", "passe-mensal", "skin-epica", "diamantes-86"].every((s) => itensReais.some((i) => i.slug === s && i.price_coins >= 300)), JSON.stringify(itensReais.map((i) => [i.slug, i.price_coins])).slice(0, 240));
+    check("seed: imagens de itens da loja apontam para o R2 próprio", ["membro-estrela", "passe-semanal", "passe-mensal", "skin-epica", "diamantes-86"].every((slug) => {
+      const item = itensReais.find((i) => i.slug === slug);
+      return item?.image_url?.startsWith("/api/media/shop%2F");
+    }), JSON.stringify(itensReais.map((i) => [i.slug, i.image_url])));
+    const { serializeShopItem } = await import("../functions/_lib/profile.js");
+    const legacyShopImage = serializeShopItem({ id: "legacy", slug: "diamantes-86", item_type: "game", image_url: "/img/assets/shop/diamonds.webp", stock: null, active: 1 });
+    check("serializador encaminha URL antiga da loja para o R2", legacyShopImage.image_url === "/api/media/shop%2Fdiamonds.webp", legacyShopImage.image_url);
     check("seed: passe semanal tem estoque limitado e membro ilimitado", itensReais.find((i) => i.slug === "passe-semanal")?.stock === 20 && itensReais.find((i) => i.slug === "membro-estrela")?.stock === null);
     r = await api("GET", "/api/meta?lane=EXP");
     check("seed: meta inicial de conteudo/meta.json (Barats EXP) com votos zerados", (r.data?.entries || []).some((e) => e.hero === "Barats" && e.author === null && e.useful_count === 0 && e.disagree_count === 0), JSON.stringify(r.data?.entries || []).slice(0, 200));
@@ -1060,6 +1067,11 @@ async function main() {
     r = await api("POST", "/api/auth/login", { body: { identifier: devNick, password } });
     const devCookie = r.cookie;
     check("login dev reflete role=dev do banco", r.status === 200 && r.data?.user?.role === "dev");
+    execSync(`npx wrangler d1 execute mlbb-society --local ${PERSIST} --command "UPDATE users SET avatar_url = NULL, avatar_r2_key = 'avatars/test-dev.jpg', avatar_focal_x = 0.73, avatar_focal_y = 0.31, avatar_zoom = 1.6 WHERE lower(nick) = '${devNick.toLowerCase()}'"`, {
+      stdio: "ignore",
+      env: { ...process.env, WRANGLER_HIDE_BANNER: "true" },
+      cwd: new URL("..", import.meta.url),
+    });
     r = await api("GET", `/api/users/${devNick}`);
     check("perfil público expõe role dev (badge)", r.data?.profile?.role === "dev");
     r = await api("POST", "/api/builds", { cookie: devCookie, body: { hero: "Chou", lane: "EXP", items: items3 } });
@@ -1074,6 +1086,12 @@ async function main() {
     r = await api("GET", "/api/mod/users?limit=100", { cookie: devCookie });
     check("dev lista contas com cargos reais", r.status === 200 && (r.data?.users || []).some((u) => u.nick === devNick && u.role === "dev") &&
       !(r.data?.users || []).some((u) => "email" in u || "password_hash" in u), `status=${r.status}`);
+    const devModerationProfile = (r.data?.users || []).find((u) => u.nick === devNick);
+    check("Central recebe avatar R2 e enquadramento salvo do perfil",
+      devModerationProfile?.avatar_url === "/api/media/avatars%2Ftest-dev.jpg" &&
+      devModerationProfile?.avatar_focal_x === 0.73 && devModerationProfile?.avatar_focal_y === 0.31 &&
+      devModerationProfile?.avatar_zoom === 1.6,
+      JSON.stringify({ avatar_url: devModerationProfile?.avatar_url, avatar_focal_x: devModerationProfile?.avatar_focal_x, avatar_focal_y: devModerationProfile?.avatar_focal_y, avatar_zoom: devModerationProfile?.avatar_zoom }));
     r = await api("GET", `/api/mod/users?role=dev&q=${encodeURIComponent(devNick)}`, { cookie: devCookie });
     check("mod/users filtra por cargo e busca (nick/nome)", r.status === 200 && (r.data?.users || []).length >= 1 && (r.data?.users || []).every((u) => u.role === "dev"), `status=${r.status} ${r.text.slice(0, 160)}`);
     r = await api("GET", "/api/mod/users?sort=coins_desc&limit=100", { cookie: modCookie });
