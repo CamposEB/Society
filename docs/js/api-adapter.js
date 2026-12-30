@@ -459,7 +459,7 @@
           var p = data.profile;
           var shape = profileShape(
             { nick: p.nick, created_at:p.created_at, equipped_frame:p.equipped_frame, equipped_banner:p.equipped_banner, display_name: p.display_name, avatar_url: p.avatar_url, banner_url: p.banner_url,
-              role: p.role, rank: p.rank, lane: p.lane, main_hero: p.main_hero,
+              role: p.role, is_streamer: p.is_streamer, rank: p.rank, lane: p.lane, main_hero: p.main_hero,
               favorite_heroes: p.favorite_heroes, game_id: p.game_id, bio: p.bio,
               profile_frame: p.profile_frame, profile_theme: p.profile_theme,
               profile_accent: p.profile_accent, profile_title: p.profile_title,

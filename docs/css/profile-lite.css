@@ -97,8 +97,20 @@
 }
 .profile-page .profile-name-row h1 { max-width: 100%; overflow-wrap: anywhere; }
 .profile-page .profile-username { max-width: 100%; overflow-wrap: anywhere; }
-.profile-page .profile-community-roles { justify-content: center; }
-.profile-page .profile-status { align-self: center; margin-top: 2px; }
+.profile-page .profile-presence, .profile-page .profile-community-roles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  gap: 8px;
+}
+.profile-page .profile-community-roles[hidden] { display: none; }
+.profile-page .profile-community-roles .role-pill { font-size: .73rem; padding: 3px 10px; }
+.profile-page .profile-presence .profile-username { margin: 0; }
+.profile-page .profile-presence .profile-status { margin: 0; padding: 0; background: none; border: 0; font-size: .78rem; }
+.profile-page .profile-presence .profile-status i { width: 6px; height: 6px; }
+.profile-page .profile-name-block { gap: 8px; }
 .profile-page .profile-stream-btn { align-self: center; }
 .profile-page .profile-game-details { grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); }
 .profile-page #profileAvatar::after,
