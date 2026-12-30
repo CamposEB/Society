@@ -1406,6 +1406,16 @@ async function main() {
     r = await api("GET", `/api/users/${s2Nick}`);
     check("recusado n?o ganha selo de parceiro", r.status === 200 && r.data?.profile?.is_streamer !== true, `is_streamer=${r.data?.profile?.is_streamer}`);
 
+    const s3Nick = `st3${SUFFIX}`.slice(0, 14);
+    r = await api("POST", "/api/auth/register", { body: { nick: s3Nick, email: `streamer3${SUFFIX}@exemplo.com`, password } });
+    const s3Cookie = r.cookie;
+    r = await api("POST", "/api/streamers/apply", { cookie: s3Cookie, body: { platform: "youtube", channel_name: "Canal Teste Horario", channel_url: "https://www.youtube.com/@canalteste3", schedule: "teste" } });
+    const appId3 = r.data?.application?.id;
+    r = await api("POST", "/api/mod/action", { cookie: modCookie, body: { action: "approve_streamer", target_type: "streamer", target_id: appId3 } });
+    check("aprova streamer com horário teste", r.status === 200, `status=${r.status}`);
+    r = await api("GET", "/api/streamers");
+    check("horário teste não aparece como informação", (r.data?.streamers || []).find((a) => a.id === appId3)?.schedule === null);
+
     console.log("Personalizadas oficiais");
     const players = new Map();
     const postGame = (cookie,body)=>api("POST","/api/customs",{cookie,body});
