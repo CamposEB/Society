@@ -82,7 +82,9 @@ export async function userStats(db, userId) {
   ).bind(userId).first();
 
   const quizBest = await db.prepare(
-    `SELECT MAX(score) AS best, COUNT(*) AS answered
+    `SELECT MAX(score) AS best, COUNT(*) AS answered,
+            COALESCE(SUM(score), 0) AS hits,
+            COALESCE(SUM(json_array_length(question_ids_json)), 0) AS questions
        FROM quiz_attempts WHERE user_id = ? AND finished_at IS NOT NULL`,
   ).bind(userId).first();
 
@@ -104,6 +106,8 @@ export async function userStats(db, userId) {
     likes_received: Number(builds?.likes_received || 0),
     quiz_best_score: quizBest?.best == null ? null : Number(quizBest.best),
     quiz_days_answered: Number(quizBest?.answered || 0),
+    quiz_questions_answered: Number(quizBest?.questions || 0),
+    quiz_total_hits: Number(quizBest?.hits || 0),
     quiz_best_streak: streaks.best,
     quiz_current_streak: streaks.current,
     tournaments_won: Number(won?.n || 0),
