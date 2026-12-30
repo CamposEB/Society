@@ -17,7 +17,7 @@
   function preview(item) {
     var box = el('div', null, 'shop-preview');
     var rotulos = { frame: 'Moldura', banner: 'Banner', title: 'Título', badge: 'Emblema', membership: 'Membro', pass: 'Passe', skin: 'Skin', diamonds: 'Diamantes' };
-    var gameImage = item.image_url || (GAME_SHOP_IMAGES[item.slug] ? '/img/assets/shop/' + GAME_SHOP_IMAGES[item.slug] + '.webp' : '');
+    var gameImage = item.image_url || (GAME_SHOP_IMAGES[item.slug] ? '/api/media/shop%2F' + GAME_SHOP_IMAGES[item.slug] + '.webp' : '');
     if (gameImage) {
       var img = el('img', null, 'shop-item-img');
       img.src = gameImage; img.alt = item.name; img.loading = 'lazy'; img.title = item.name;
