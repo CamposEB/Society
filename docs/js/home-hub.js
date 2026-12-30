@@ -147,7 +147,7 @@
     [
       ["É grátis?", "Sim. Meta, heróis, builds e ferramentas são abertos para consultar."],
       ["Preciso de conta?", "Para publicar build, votar, sugerir meta e responder o quiz, sim."],
-      ["Como ganho moedas?", "Após 7 dias de conta, ganhe por partidas oficiais validadas, builds aprovadas, quiz perfeito, torneios e concessões da equipe. Confira o extrato no perfil."],
+      ["Como ganho moedas?", "Após 7 dias de conta, ganhe por partidas oficiais validadas, builds aprovadas, quiz perfeito, torneios e concessões da equipe."],
       ["De onde vem a meta?", "Das indicações e votos da comunidade — não são dados oficiais nem estatísticas inventadas."],
       ["É oficial?", "Não. A Society é um projeto independente, sem vínculo com a Moonton."]
     ].forEach(function (qa) {

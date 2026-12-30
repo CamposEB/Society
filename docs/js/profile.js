@@ -693,8 +693,6 @@
     if (!badge) return;
     const role = roleFromProfile(data);
     const def = badgeDefForRole(role);
-    const oldLabel = badge.parentElement?.querySelector(":scope > .profile-primary-role-label");
-    if (oldLabel) oldLabel.remove();
     if (!def) { badge.hidden = true; badge.removeAttribute("data-badge"); badge.removeAttribute("data-role"); return; }
     badge.hidden = false;
     badge.dataset.badge = ROLE_TO_BADGE[role] || "";
@@ -711,13 +709,6 @@
     }
     const label = badgeLabelForRole(role);
     badge.setAttribute("aria-label", label); badge.setAttribute("title", label);
-    const roleLabel = document.createElement("span");
-    roleLabel.className = "profile-primary-role-label role-pill";
-    roleLabel.dataset.role = role;
-    roleLabel.textContent = label;
-    roleLabel.style.color = def.color;
-    roleLabel.style.background = def.color + "26";
-    badge.after(roleLabel);
     badge.style.animation = "none"; void badge.offsetWidth; badge.style.animation = "";
   }
 
@@ -1374,19 +1365,10 @@
     section.hidden = profile.show_stats === false;
     container.replaceChildren();
     if (section.hidden) return;
-    [
-      ["coin", "Moedas", Number.isFinite(Number(stats.coins)) ? Number(stats.coins).toLocaleString("pt-BR") : "—"],
-      ["🧠", "Quizzes respondidos", Number.isFinite(Number(stats.quizzes)) ? Number(stats.quizzes).toLocaleString("pt-BR") : "—"],
-    ].forEach(([i, l, v]) => {
-      const c = node("article", null, "profile-stat-card");
-      // Moedas: mesmo SVG do topo (#i-coin) — o emoji 🪙 virava um quadrado
-      // vazio ("tofu") em plataformas sem o glifo.
-      const icon = i === "coin"
-        ? Object.assign(node("span", null, "profile-stat-icon"), { innerHTML: '<svg class="ico profile-coin-icon" aria-hidden="true" focusable="false"><use href="#i-coin"/></svg>' })
-        : node("span", i, "profile-stat-icon");
-      c.append(icon, node("span", l, "profile-stat-label"), node("b", v));
-      container.append(c);
-    });
+    const card = node("article", null, "profile-stat-card");
+    card.append(node("span", "🧠", "profile-stat-icon"), node("span", "Quizzes respondidos", "profile-stat-label"),
+      node("b", Number(stats.quizzes ?? 0).toLocaleString("pt-BR")));
+    container.append(card);
   }
   function renderAchievements() {
     const section = safe("profileAchievementsSection"), container = safe("profileAchievements");
@@ -1519,28 +1501,6 @@
     if (!ok) context?.toast?.("A conexão caiu. Reconecte-se antes de continuar.");
   }
 
-  function renderTitles(data) {
-    const root = safe("profileTitles");
-    if (!root) return;
-    const titles = Array.isArray(data?.titles) ? data.titles : null;
-    if (!titles || !titles.length) { root.hidden = true; root.replaceChildren(); return; }
-    root.hidden = false;
-    root.replaceChildren();
-    const head = document.createElement("h3");
-    head.textContent = "Títulos";
-    root.appendChild(head);
-    const grid = document.createElement("div");
-    grid.className = "titles-grid";
-    for (const t of titles) {
-      const chip = document.createElement("span");
-      chip.className = "titles-chip" + (t.unlocked ? " is-unlocked" : " is-locked");
-      chip.textContent = t.unlocked
-        ? "🏆 " + t.label
-        : (t.manual ? "🔒 " + t.label + " — concessão da equipe" : `🔒 ${t.label} — ${t.current}/${t.total} ${t.unit}`);
-      grid.appendChild(chip);
-    }
-    root.appendChild(grid);
-  }
 
   function applyProfileCard(data, username, options = {}) {
     const displayName = data.display_name || username || "Jogador";
@@ -1548,7 +1508,6 @@
     if (window.RoleColors) window.RoleColors.apply(safe("profileDisplayName"), data);
     renderVerifiedBadge(data);
     renderStreamButton(data);
-    renderTitles(data);
     setText("profileUsername", "@" + (data.username || username || "jogador"));
 
     if (data.details_hidden) {
@@ -1566,10 +1525,9 @@
     const roles = safe("profileCommunityRoles");
     if (roles) {
       roles.replaceChildren();
-      const primaryRole = roleFromProfile(data);
-      rolesFromProfile(data).filter(r => r !== primaryRole).forEach(role => {
+      rolesFromProfile(data).forEach(role => {
         const badge = createVerifiedRole(role);
-        if (badge) roles.append(badge);
+        if (badge) roles.append(badge.querySelector(".role-pill"));
       });
       roles.hidden = roles.childElementCount === 0;
     }
@@ -1842,29 +1800,6 @@
         titleInput.readOnly = false;
         titleInput.placeholder = "Seu título";
       }
-      const wire = (btnId, key) => {
-        const btn = safe(btnId);
-        if (!btn) return;
-        const item = byKey[key];
-        const owned = Boolean(item && item.quantity > 0);
-        btn.disabled = !owned;
-        btn.textContent = !owned ? "Não desbloqueado" : item.equipped ? "Remover" : "Equipar";
-        if (!owned) return;
-        btn.onclick = async () => {
-          btn.disabled = true;
-          try {
-            await window.SocietyApi.api("/api/rewards", { method: "POST", body: { key, equip: !item.equipped } });
-            item.equipped = !item.equipped;
-            btn.textContent = item.equipped ? "Remover" : "Equipar";
-            window.ProfileUI?.updateCosmetic?.(key === "frame" ? "eclipse" : "aurora", item.equipped);
-            const me = window.SocietyApi.me?.();
-            if (me) me["equipped_" + key] = item.equipped ? "society-" + key : null;
-          } catch (err) { showImageError(err.message); }
-          btn.disabled = false;
-        };
-      };
-      wire("profileEquipFrame", "frame");
-      wire("profileEquipBanner", "banner");
     } catch { /* sem recompensas: título segue bloqueado */ }
   }
 

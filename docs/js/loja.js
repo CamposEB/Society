@@ -111,7 +111,7 @@
       }
       data.items.forEach(function (item) { grid.appendChild(cartao(item)); });
       saldoEl.textContent = usuario
-        ? 'Seu saldo: ' + (data.balance || 0) + ' moedas · Confira as origens no extrato do perfil.'
+        ? 'Seu saldo: ' + (data.balance || 0) + ' moedas'
         : 'Entre para ver seu saldo e comprar. Moedas são ganhas em torneios e, excepcionalmente, concedidas pela moderação.';
     } catch (err) {
       grid.replaceChildren();

@@ -1,13 +1,8 @@
-// Personalizadas, ranking e extrato. Conteúdo dos jogadores sempre como texto.
+// Personalizadas e ranking.
 window.SocietyArena = (() => {
   const $ = id => document.getElementById(id);
   const api = (...args) => window.SocietyApi.api(...args);
   const date = n => new Date(n*1000).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
-  const names = {custom_win:"Vitória 5v5",custom_loss:"Partida completa",custom_mvp:"MVP",
-    build_approved:"Build aprovada",quiz:"Quiz perfeito",entry:"Inscrição de torneio",
-    tournament:"Prêmio de torneio",shop_buy:"Compra na loja",admin_adjust:"Ajuste da equipe",clawback:"Estorno",
-    frame:"Moldura Eclipse",banner:"Banner Aurora",title:"Título personalizado",
-    boost:"Build em destaque por 7 dias",ticket:"Ticket de sorteio"};
   let page=1, sort="rating", version=0;
 
   function node(tag,content,cls) {
@@ -261,35 +256,6 @@ window.SocietyArena = (() => {
   }
 
 
-  let walletVersion=0;
-  function ownProfile() {
-    return $("tab-profile")?.classList.contains("on") && $("profileRoot")?.dataset.profileMode==="self" && !window.SocietyApi.isGuest();
-  }
-  async function wallet(n=1) {
-    const root=$("coinWallet");
-    const current=++walletVersion;
-    if (!ownProfile()) { root.hidden=true; root.replaceChildren(); return; }
-    root.hidden=false;
-    try {
-      const ledger=await api("/api/coins?page="+n);
-      if (current!==walletVersion || !ownProfile()) return;
-      window.Society.balance(ledger.balance);
-      const list=panel("Moedas",node("strong",ledger.balance+" moedas disponíveis","positive"));
-      if (!ledger.entries.length) list.append(node("p","Nenhuma movimentação nesta página."));
-      for (const e of ledger.entries) {
-        const info=[date(e.created_at),e.actor_nick && "@"+e.actor_nick,e.note!==names[e.reason] && e.note,
-          e.reason==="ticket" && e.source_id,["boost","build_approved","custom_win","custom_loss","custom_mvp"].includes(e.reason) && "#"+e.source_id?.slice(0,8)];
-        list.append(group("arena-row",group("",node("b",names[e.reason]||e.reason),
-          node("small",info.filter(Boolean).join(" · "))),node("strong",(e.amount>0?"+":"")+e.amount,e.amount>0?"positive":"")));
-      }
-      if (n>1) list.append(button("Anterior",()=>wallet(n-1)));
-      if (ledger.entries.length===ledger.page_size) list.append(button("Próxima",()=>wallet(n+1)));
-      root.replaceChildren(list);
-    } catch(err) {
-      if (current===walletVersion) root.replaceChildren(node("p",err.message),button("Atualizar extrato",()=>wallet()));
-    }
-  }
-
   function init() {
     const form=$("quickWr");
     form.onsubmit=e=>{
@@ -300,11 +266,9 @@ window.SocietyArena = (() => {
         +goal===100?"Com derrotas no histórico, não é possível atingir 100%.":
         "Estimativa de "+wins+(wins===1?" vitória seguida.":" vitórias seguidas.");
     };
-    new MutationObserver(()=>wallet()).observe($("profileRoot"),{attributes:true,attributeFilter:["data-profile-mode"]});
     window.addEventListener("society:tab",({detail})=>{
       if (detail==="tournaments") loadCustoms();
       if (detail==="ranking") { page=1; loadRanking(); }
-      if (detail==="profile") wallet();
     });
     const current=document.querySelector(".tab.on")?.id.slice(4);
     if (current==="tournaments") loadCustoms();
