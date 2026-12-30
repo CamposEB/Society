@@ -30,19 +30,38 @@
     if (aba) aba.hidden = true;
   }
 
-  function mostrarResultados(data) {
+  async function mostrarResultados(data) {
     box.replaceChildren();
     box.appendChild(el('h2', 'Quiz de hoje: ' + data.score + '/' + data.total + ' acertos'));
+    var perfeito = data.score === data.total;
+    var resumo;
+    if (perfeito && data.coins_awarded > 0) {
+      var saldo = null;
+      try { saldo = (await S.api('/api/coins')).balance; } catch (e) { /* saldo opcional */ }
+      resumo = 'Quiz perfeito! +2 moedas creditadas.' + (saldo != null ? ' Saldo: ' + saldo + ' moedas.' : '');
+    } else if (perfeito) {
+      resumo = 'Quiz perfeito! Crédito a partir de 7 dias de conta, até 10 por semana.';
+    } else {
+      resumo = 'Você acertou ' + data.score + ' de ' + data.total + '. Para ganhar as 2 moedas, é preciso acertar todas (' + data.total + '/' + data.total + ').';
+    }
+    var resumoEl = el('p', resumo, 'social-muted');
+    if (perfeito) { resumoEl.style.color = 'var(--q-ok, #3ecf8e)'; resumoEl.style.fontWeight = '700'; }
+    box.appendChild(resumoEl);
     box.appendChild(el('p', 'Quiz concluído. Amanhã tem mais!', 'social-muted'));
+    var LETRAS = 'ABCDEFGH';
     (data.results || []).forEach(function (r, i) {
-      var item = el('div', null, 'mini-build');
-      item.appendChild(el('h3', (i + 1) + '. ' + r.question));
+      var item = el('div', null, 'mini-build quiz-result-q' + (r.correct ? ' is-correct' : ' is-wrong'));
+      var head = el('h3', null, 'quiz-result-head');
+      head.appendChild(el('span', r.correct ? '✓ Correta' : '✗ Errada', 'quiz-result-mark'));
+      head.appendChild(el('span', (i + 1) + '. ' + r.question));
+      item.appendChild(head);
       (r.options || []).forEach(function (op, j) {
         var cls = 'api-quiz-opt' + (j === r.correct_index ? ' correct' : j === r.selected_index ? ' wrong' : '');
         var linha = el('div', op, cls);
         linha.style.cursor = 'default';
         item.appendChild(linha);
       });
+      if (!r.correct) item.appendChild(el('p', 'Sua resposta: ' + LETRAS[r.selected_index] + ' — correta: ' + LETRAS[r.correct_index], 'social-muted'));
       if (r.explanation) item.appendChild(el('p', r.explanation, 'social-muted'));
       box.appendChild(item);
     });

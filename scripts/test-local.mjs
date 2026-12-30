@@ -740,6 +740,11 @@ async function main() {
     const respostas2 = r.data.questions.map(() => 1);
     r = await api("POST", "/api/quiz/answer", { cookie: quizCookie, body: { answers: respostas2 } });
     check("quiz perfeito elegível paga duas", r.status === 200 && r.data?.coins_awarded === 2, `status=${r.status} ${r.text.slice(0, 160)}`);
+    r = await api("GET", `/api/users/${quizUserNick}`);
+    check("contadores do quiz contam perguntas e acertos", (r.data?.profile?.stats?.quiz_questions_answered || 0) >= 5 && (r.data?.profile?.stats?.quiz_total_hits || 0) >= 5, `stats=${JSON.stringify(r.data?.profile?.stats)}`);
+    const quizJsText = await fetch(BASE + "/js/quiz.js").then((x) => x.text());
+    check("resultado do quiz explica a regra das moedas", quizJsText.includes("Para ganhar as 2 moedas, é preciso acertar todas") && quizJsText.includes("moedas creditadas"));
+    check("resultado do quiz tem gabarito por pergunta", quizJsText.includes("quizResults") && quizJsText.includes("quiz-result-opt"));
 
     // ---------- F2 Etapa 5: torneios ----------
     console.log("F2 Etapa 5 — torneios");
