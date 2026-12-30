@@ -62,7 +62,7 @@ export function serializeStreamer(row, liveInfo = null) {
     channel_url: row.channel_url,
     lane: row.lane ?? null,
     main_hero: row.main_hero ?? null,
-    schedule: row.schedule ?? null,
+    schedule: row.schedule && !/^(teste|test)$/i.test(String(row.schedule).trim()) ? row.schedule : null,
     live,
     live_source: liveInfo?.source ?? (live ? "manual" : null),
     live_url: liveInfo?.url ?? (live ? (row.stream_live_url || row.channel_url) : null),

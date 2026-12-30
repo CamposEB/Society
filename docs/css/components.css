@@ -130,6 +130,25 @@ canvas{border:1px solid var(--border);box-shadow:none}
 .streamer-thumb{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#1a1f2e}
 .streamer-watch.is-live{background:#e03131;color:#fff}
 .streamer-watch.is-live:hover{background:#c92a2a}
+.streamers-head{align-items:flex-start}
+.streamer-partner-btn{flex:0 0 auto}
+.streamers-live-banner{margin:0 0 16px;padding:12px 16px;border-radius:12px;border:1px solid rgba(235,199,108,.35);border-left:4px solid #ebc76c;background:rgba(235,199,108,.07);font-weight:600}
+.streamers-grid.showcase{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.streamers-grid.showcase .streamer-card{padding:20px;gap:14px}
+.streamers-grid.showcase .streamer-avatar-wrap{width:84px;height:84px;flex-basis:84px}
+.streamers-grid.showcase .streamer-avatar{width:100%;height:100%}
+.streamer-name{font-size:1.15rem}
+.streamer-platform{display:inline-flex;align-items:center;gap:6px}
+.streamer-platform-icon{display:inline-flex;flex:0 0 auto}
+.streamer-platform-icon svg{width:16px;height:16px;display:block}
+.streamer-watch .streamer-platform-icon svg{width:18px;height:18px}
+.streamer-chip{padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.06);font-weight:600;font-size:12px}
+.streamer-card.is-live{animation:streamer-live-pulse 2s ease-in-out infinite}
+@keyframes streamer-live-pulse{0%,100%{box-shadow:0 0 0 1px rgba(255,70,70,.35)}50%{box-shadow:0 0 18px 2px rgba(255,70,70,.45)}}
+.streamer-apply-summary{cursor:pointer;font-weight:700;font-size:1.05rem;list-style:none}
+.streamer-apply-summary::-webkit-details-marker{display:none}
+.streamer-apply-panel{margin-top:18px}
+@media (max-width:600px){.streamers-grid.showcase{grid-template-columns:1fr}.streamer-partner-btn{align-self:flex-start}}
 .streamer-my-wrap{margin-top:18px}
 .streamer-my-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .streamer-my-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04)}

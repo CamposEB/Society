@@ -1,0 +1,40 @@
+<section class="tierlist-page">
+  <header class="tierlist-hero">
+    <p class="eyebrow">META SEASON 43 · PELOS NÚMEROS</p>
+    <h2>Tier List — Meta Season 43</h2>
+    <p id="tierlistMeta" class="section-sub">Carregando dados…</p>
+    <p id="tierlistSummary" class="tierlist-summary"></p>
+    <p class="tierlist-note">Esta é a tier dos dados (win/pick/ban do snapshot oficial). A tier da aba <button type="button" class="tierlist-goto" data-goto="meta">Meta</button> é a opinião da comunidade — são listas diferentes.</p>
+  </header>
+
+  <div class="tierlist-filters panel">
+    <label>Buscar
+      <input id="tierlistSearch" type="search" placeholder="Nome do herói" autocomplete="off">
+    </label>
+    <label>Rota
+      <select id="tierlistLane">
+        <option value="">Todas as rotas</option>
+        <option value="EXP">EXP</option>
+        <option value="Jungle">Selva</option>
+        <option value="Mid">Mid</option>
+        <option value="Gold">Gold</option>
+        <option value="Roam">Roam</option>
+      </select>
+    </label>
+    <label>Função
+      <select id="tierlistRole">
+        <option value="">Todas as funções</option>
+        <option value="Tank">Tank</option>
+        <option value="Fighter">Fighter</option>
+        <option value="Assassin">Assassin</option>
+        <option value="Mage">Mage</option>
+        <option value="Marksman">Marksman</option>
+        <option value="Support">Support</option>
+      </select>
+    </label>
+    <span id="tierlistCount" class="tierlist-count" aria-live="polite"></span>
+  </div>
+
+  <div id="tierlistRows"></div>
+  <p id="tierlistSource" class="tierlist-source"></p>
+</section>
