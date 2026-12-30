@@ -75,10 +75,15 @@
     var copaPhase = (window.SocietyCopa && window.SocietyCopa.phase) ? window.SocietyCopa.phase()
       : (Date.now() <= Date.parse('2027-01-06T02:59:59Z') ? 'open' : 'closed');
     if (copaPhase === 'open') decisionItems.unshift(["Copa do Infinito", "copa", "Últimas 5 vagas — inscreva sua equipe"]);
+    var DECISION_ICONS = { copa: "#i-trophy", heroes: "#i-swords", builds: "#i-build", ranking: "#i-flame", tierlist: "#i-chart" };
     decisionItems.forEach(function (item) {
       var b = document.createElement("button");
       b.type = "button";
-      b.innerHTML = "<b></b><small></small>";
+      b.className = "hub-decision-card" + (item[1] === "copa" ? " is-copa" : "");
+      b.innerHTML = '<span class="hub-decision-icon" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="' + (DECISION_ICONS[item[1]] || "#i-chart") + '"/></svg></span>'
+        + '<span class="hub-decision-copy"><b></b><small></small></span>'
+        + '<span class="hub-decision-arrow" aria-hidden="true">›</span>'
+        + (item[1] === "copa" ? '<span class="hub-decision-badge">Últimas vagas</span>' : "");
       b.querySelector("b").textContent = item[0];
       b.querySelector("small").textContent = item[2];
       b.addEventListener("click", function () { go(item[1]); });

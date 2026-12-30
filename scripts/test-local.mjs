@@ -1477,6 +1477,7 @@ async function main() {
     const copaHtml=await fetch(BASE+"/views/copa.html").then(x=>x.text());
     check("página da Copa com parceiro e inscrição oficial",copaHtml.includes("Parceiro Society") && copaHtml.includes("https://copadoinfinito.com.br/mlbb"));
     check("atalho da home da Copa com inscrições abertas",(await fetch(BASE+"/js/home-hub.js").then(x=>x.text())).includes("Copa do Infinito"));
+    check("cards de decisão da home com ícone e destaque da Copa",(await fetch(BASE+"/js/home-hub.js").then(x=>x.text())).includes("hub-decision-card") && (await fetch(BASE+"/css/home-hub.css").then(x=>x.text())).includes("is-copa"));
     check("regulamentos PT/ES/EN hospedados e ligados",(await fetch(BASE+"/assets/copa/regulamento-pt.pdf").then(x=>x.status))===200 && (await fetch(BASE+"/assets/copa/regulamento-es.pdf").then(x=>x.status))===200 && (await fetch(BASE+"/assets/copa/regulamento-en.pdf").then(x=>x.status))===200 && copaHtml.includes("regulamento-pt.pdf") && copaHtml.includes("regulamento-es.pdf") && copaHtml.includes("regulamento-en.pdf"));
     r = await api("GET", "/api/copa");
     check("config pública de vagas da Copa", r.status === 200 && r.data?.total === 32 && Number.isInteger(r.data?.inscritas), `cfg=${JSON.stringify(r.data)}`);
