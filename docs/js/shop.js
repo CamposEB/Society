@@ -99,7 +99,6 @@
           });
           section.append(box);
         }).catch(function () { /* pedidos são complemento; a loja já renderizou */ });
-        renderRewards(section, msg);
       }
     }).catch(function (err) {
       msg.textContent = "Não foi possível carregar a loja: " + err.message;
@@ -109,69 +108,6 @@
     api("/api/me/items", { method: "POST", body: { slot: item.slot, item_id: on ? item.id : null } })
       .then(function () { renderShop(); })
       .catch(function (err) { if (msg) msg.textContent = err.message; });
-  }
-
-  /* Compras com moedas que moravam no perfil: moldura, banner, título, boost e ticket. */
-  function renderRewards(section, msg) {
-    Promise.all([
-      api("/api/rewards"),
-      api("/api/me/builds").catch(function () { return { builds: [] }; }),
-    ]).then(function (res) {
-      var rd = res[0];
-      var builds = (res[1].builds || []).filter(function (b) { return b.status === "approved" && !b.featured_until; });
-      var box = el("div", null, "tournament-card");
-      box.append(el("h3", "Moldura, banner, título e mais"));
-      box.append(el("p", "Compre com moedas. Equipar fica no seu perfil, em Editar perfil.", "tournament-description"));
-      var grid = el("div", null, "tournament-team-list");
-      (rd.items || []).forEach(function (item) {
-        var card = el("article", null, "tournament-card");
-        card.append(el("h4", item.label));
-        var owned = item.quantity > 0 && ["frame", "banner", "title"].indexOf(item.key) >= 0;
-        if (item.key === "ticket") card.append(el("p", "Você tem " + item.quantity + " ticket(s).", "tournament-description"));
-        if (owned) {
-          card.append(el("span", item.equipped ? "Equipado no perfil" : "No seu perfil", "shop-stock-label"));
-          grid.append(card);
-          return;
-        }
-        var select = null;
-        if (item.key === "boost") {
-          if (!builds.length) {
-            card.append(el("p", item.price + " moedas · Requer uma build aprovada sem destaque ativo.", "tournament-description"));
-            grid.append(card);
-            return;
-          }
-          select = el("select");
-          builds.forEach(function (b) {
-            var opt = el("option", b.hero + " · " + new Date(b.created_at * 1000).toLocaleDateString("pt-BR"));
-            opt.value = b.id;
-            select.appendChild(opt);
-          });
-          card.append(select);
-        }
-        var btn = el("button", item.price + " moedas", "tournament-button-primary");
-        btn.type = "button";
-        btn.addEventListener("click", function () {
-          var body = { key: item.key, requestId: crypto.randomUUID() };
-          if (item.key === "boost") {
-            body.build = select.value;
-            if (!body.build) { msg.textContent = "Selecione uma build aprovada sem destaque ativo."; return; }
-          }
-          if (!confirm(item.label + " por " + item.price + " moedas?")) return;
-          btn.disabled = true;
-          api("/api/rewards", { method: "POST", body })
-            .then(function () {
-              shopNotice = "Compra registrada no extrato.";
-              if (window.Society && window.Society.balance) api("/api/coins").then(function (c) { window.Society.balance(c.balance); }).catch(function () {});
-              renderShop();
-            })
-            .catch(function (err) { msg.textContent = err.message; btn.disabled = false; });
-        });
-        card.append(btn);
-        grid.append(card);
-      });
-      box.append(grid);
-      section.append(box);
-    }).catch(function () { /* recompensas são complemento; a loja já renderizou */ });
   }
 
   window.addEventListener("society:tab", function (ev) {
